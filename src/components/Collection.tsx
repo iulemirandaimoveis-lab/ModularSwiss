@@ -30,7 +30,7 @@ export default function Collection() {
                     <Isometric composition={m.composition} twoFloors={m.composition.length > 5} />
                   </motion.div>
                   <span className="eyebrow absolute left-5 top-5 rounded-full bg-white/80 px-3 py-1.5 backdrop-blur">{m.tagline}</span>
-                  <span className="eyebrow absolute right-5 top-5 text-swiss">0{i + 1}</span>
+                  <span className="eyebrow absolute right-5 top-5 text-accent">0{i + 1}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-7">
                   <div className="flex items-baseline justify-between">
@@ -52,7 +52,7 @@ export default function Collection() {
                   <a
                     href="#configurador"
                     onClick={() => configStore.loadComposition(m.composition, m.composition.length > 5 ? 2 : 1)}
-                    className="mt-auto flex items-center justify-between border-t border-ink/10 pt-5 text-sm font-medium transition-colors group-hover:text-swiss"
+                    className="mt-auto flex items-center justify-between border-t border-ink/10 pt-5 text-sm font-medium transition-colors group-hover:text-accent"
                   >
                     <span className="flex items-center gap-2"><Box size={15} /> Abrir no configurador</span>
                     <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -105,7 +105,7 @@ function Isometric({ composition, twoFloors }: { composition: ModuleKind[]; twoF
             <polygon points={poly(side)} fill={b.k === 'deck' ? 'none' : '#D9D3C8'} />
             <polygon points={poly(front)} fill={b.k === 'deck' ? 'none' : glass ? '#B8C7CE' : '#C9A27A'} fillOpacity={glass ? 0.8 : 1} />
             <polygon points={poly(top)} fill="#1A1A1A" />
-            {b.k === 'core' && <polygon points={poly([iso(b.x + b.w * 0.6, b.y + 0.25, D), iso(b.x + b.w * 0.85, b.y + 0.25, D), iso(b.x + b.w * 0.85, b.y + 2.3, D), iso(b.x + b.w * 0.6, b.y + 2.3, D)])} fill="#E1251B" stroke="none" />}
+            {b.k === 'core' && <polygon points={poly([iso(b.x + b.w * 0.6, b.y + 0.25, D), iso(b.x + b.w * 0.85, b.y + 0.25, D), iso(b.x + b.w * 0.85, b.y + 2.3, D), iso(b.x + b.w * 0.6, b.y + 2.3, D)])} fill="#B71C1C" stroke="none" />}
           </g>
         )
       })}

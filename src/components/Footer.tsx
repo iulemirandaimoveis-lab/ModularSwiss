@@ -6,17 +6,17 @@ export default function Footer() {
     <footer className="bg-ink text-paper">
       <div className="container-x py-20">
         <div className="display select-none text-[clamp(64px,17vw,280px)] leading-[0.8] text-white/[0.06]" aria-hidden>
-          ModularSwiss
+          Modular Swiss
         </div>
         <div className="mt-16 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Logo />
+            <Logo dark tagline />
             <p className="mt-4 max-w-sm text-sm text-white/50">
-              Arquitetura modular de alto padrão. Fabricada em ambiente controlado, montada com precisão.
+              Precisão suíça. Engenharia brasileira. Steel frame de alto desempenho para residências e empreendimentos.
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-3 text-sm text-white/60 md:col-span-4" aria-label="Rodapé">
-            {[['#processo', 'Processo'], ['#configurador', 'Configurador'], ['#colecao', 'Coleção'], ['#tecnologia', 'Engenharia'], ['#investidores', 'Incorporadores'], ['#faq', 'FAQ']].map(([h, l]) => (
+            {[['#bougainville', 'Bougainville'], ['#processo', 'Processo'], ['#configurador', 'Configurador'], ['#colecao', 'Coleção'], ['#tecnologia', 'Engenharia'], ['#investidores', 'Incorporadores'], ['#faq', 'FAQ']].map(([h, l]) => (
               <a key={h} href={h} className="hover:text-white">{l}</a>
             ))}
           </nav>
@@ -26,7 +26,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-16 flex flex-wrap justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
-          <span>© {new Date().getFullYear()} ModularSwiss</span>
+          <span>© {new Date().getFullYear()} Modular Swiss</span>
           <span>Valores e prazos apresentados são referenciais</span>
         </div>
       </div>

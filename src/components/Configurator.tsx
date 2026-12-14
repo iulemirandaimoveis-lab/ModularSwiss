@@ -87,7 +87,7 @@ export default function Configurator() {
                     key={f.id}
                     onClick={() => configStore.set({ finish: f.id })}
                     aria-pressed={active}
-                    className={`rounded-2xl border p-3 text-left transition-all duration-300 ${active ? 'border-swiss bg-white/5' : 'border-white/10 hover:border-white/30'}`}
+                    className={`rounded-2xl border p-3 text-left transition-all duration-300 ${active ? 'border-accent-light bg-white/5' : 'border-white/10 hover:border-white/30'}`}
                   >
                     <span className="mb-3 flex h-8 overflow-hidden rounded-lg">
                       <span className="flex-[2]" style={{ background: f.swatch[0] }} />

@@ -3,14 +3,21 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  --color-paper: #F4F2EE;
-  --color-paper-2: #EAE6DF;
-  --color-ink: #0E0E0E;
-  --color-ink-2: #161616;
-  --color-ink-3: #232323;
-  --color-stone: #8A857C;
-  --color-stone-light: #B9B3A8;
-  --color-swiss: #E1251B;
+  /* Paleta oficial Modular Swiss: #1A1D1F · #4B4F52 · #A6AAAD · #2E4B3F · #B71C1C */
+  --color-paper: #F2F2F0;
+  --color-paper-2: #E4E5E3;
+  --color-ink: #1A1D1F;
+  --color-ink-2: #212528;
+  --color-ink-3: #2B2F32;
+  --color-graphite: #4B4F52;
+  --color-stone: #6B6F72;
+  --color-stone-light: #A6AAAD;
+  --color-silver: #A6AAAD;
+  /* destaque principal: verde-floresta; variante clara para fundos escuros (AA) */
+  --color-accent: #2E4B3F;
+  --color-accent-light: #7FA892;
+  /* vermelho suíço: reservado à cruz, foco e estados de erro */
+  --color-swiss: #B71C1C;
   --color-wood: #C9A27A;
 
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
@@ -26,7 +33,7 @@
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
   }
-  ::selection { @apply bg-swiss text-white; }
+  ::selection { @apply bg-accent text-white; }
   :focus-visible { outline: 2px solid var(--color-swiss); outline-offset: 3px; }
 }
 
@@ -37,7 +44,7 @@
   @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss;
 }
 @utility btn-primary {
-  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-swiss text-white hover:bg-ink;
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-accent text-white hover:bg-ink;
 }
 @utility btn-ghost {
   @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current;
@@ -51,7 +58,7 @@ html.lenis, html.lenis body { height: auto; }
 /* grade suíça de fundo */
 .swiss-grid {
   background-image:
-    linear-gradient(to right, rgb(14 14 14 / 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgb(26 29 31 / 0.06) 1px, transparent 1px);
   background-size: calc(100% / 12) 100%;
 }
 .swiss-grid-dark {
