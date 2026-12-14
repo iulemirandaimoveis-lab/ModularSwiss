@@ -48,7 +48,7 @@ function Fallback() {
           <g key={i} transform={`translate(${30 + i * 46} ${60 - i * 0})`}>
             <polygon points="0,20 40,0 80,20 40,40" fill="none" stroke="currentColor" strokeWidth="0.8" />
             <polygon points="0,20 0,50 40,70 40,40" fill="none" stroke="currentColor" strokeWidth="0.8" />
-            <polygon points="40,40 40,70 80,50 80,20" fill={i === 2 ? '#E1251B' : 'none'} fillOpacity="0.15" stroke="currentColor" strokeWidth="0.8" />
+            <polygon points="40,40 40,70 80,50 80,20" fill={i === 2 ? '#B71C1C' : 'none'} fillOpacity="0.15" stroke="currentColor" strokeWidth="0.8" />
           </g>
         ))}
       </svg>

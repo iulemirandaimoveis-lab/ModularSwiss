@@ -70,13 +70,13 @@ export default function Contact() {
   }
 
   return (
-    <section id="contato" className="relative overflow-hidden bg-swiss py-28 text-white">
+    <section id="contato" className="relative overflow-hidden bg-accent py-28 text-white">
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
-      <div className="container-x relative grid gap-16 lg:grid-cols-12">
+      <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionLabel n="08" dark accent="text-ink"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
-            <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-ink">com precisão.</span>]} />
+            <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>
           <p className="mt-8 max-w-md text-white/80">
             Envie seus dados e, se quiser, a configuração montada no site. Retornamos com uma análise preliminar de
@@ -93,7 +93,7 @@ export default function Contact() {
           <AnimatePresence mode="wait">
             {status === 'sent' ? (
               <motion.div key="ok" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[520px] flex-col items-start justify-center rounded-[28px] bg-ink p-10 text-paper">
-                <span className="grid h-14 w-14 place-items-center rounded-full bg-swiss"><Check /></span>
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-accent"><Check /></span>
                 <h3 className="mt-8 text-4xl font-semibold tracking-tight">Solicitação registrada.</h3>
                 <p className="mt-3 max-w-md text-white/60">Nossa equipe técnica entra em contato em até 2 dias úteis.</p>
                 <button onClick={() => setStatus('idle')} className="btn-ghost mt-10">Enviar outra solicitação</button>
@@ -112,25 +112,25 @@ export default function Contact() {
                   </div>
                 </fieldset>
 
-                <div className="mt-8 grid gap-x-6 gap-y-2 md:grid-cols-2">
+                <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
                   <Field name="name" label="Nome completo" error={errors.name} autoComplete="name" />
                   <Field name="email" label="E-mail" type="email" error={errors.email} autoComplete="email" />
                   <Field name="phone" label="WhatsApp" type="tel" error={errors.phone} autoComplete="tel" placeholder="(11) 90000-0000" />
                   <Field name="city" label="Cidade do terreno" autoComplete="address-level2" />
                   <label className="block md:col-span-2">
                     <span className="eyebrow text-stone">Horizonte do projeto</span>
-                    <select name="timing" className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-swiss">
+                    <select name="timing" className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent">
                       {TIMING.map((t) => <option key={t}>{t}</option>)}
                     </select>
                   </label>
                   <label className="mt-4 block md:col-span-2">
                     <span className="eyebrow text-stone">Mensagem (opcional)</span>
-                    <textarea name="message" rows={3} className="mt-2 w-full resize-none border-b border-ink/20 bg-transparent py-3 outline-none focus:border-swiss" />
+                    <textarea name="message" rows={3} className="mt-2 w-full resize-none border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent" />
                   </label>
                 </div>
 
                 <label className="mt-8 flex cursor-pointer items-start gap-4 rounded-2xl border border-ink/10 bg-white p-4">
-                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-1 h-4 w-4 accent-[#E1251B]" />
+                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-1 h-4 w-4 accent-[#2E4B3F]" />
                   <span className="text-sm">
                     <span className="font-medium">Anexar minha configuração</span>
                     <span className="mt-1 block text-xs text-ink/55">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
@@ -138,7 +138,7 @@ export default function Contact() {
                 </label>
 
                 <label className="mt-4 flex items-start gap-3 text-xs text-ink/60">
-                  <input type="checkbox" name="consent" value="sim" className="mt-0.5 h-4 w-4 accent-[#E1251B]" />
+                  <input type="checkbox" name="consent" value="sim" className="mt-0.5 h-4 w-4 accent-[#2E4B3F]" />
                   <span>
                     Autorizo o uso dos meus dados para contato sobre esta solicitação, conforme a LGPD.
                     {errors.consent && <span className="block text-swiss">{errors.consent}</span>}
@@ -146,7 +146,7 @@ export default function Contact() {
                 </label>
 
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                  <button disabled={status === 'sending'} className="btn !bg-ink !text-paper hover:!bg-swiss">
+                  <button disabled={status === 'sending'} className="btn !bg-ink !text-paper hover:!bg-accent">
                     {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : null}
                     Solicitar estudo técnico <ArrowUpRight size={16} />
                   </button>
@@ -168,7 +168,7 @@ function Field({ name, label, error, ...rest }: { name: string; label: string; e
       <input
         name={name}
         aria-invalid={!!error}
-        className={`mt-2 w-full border-b bg-transparent py-3 text-lg outline-none transition-colors placeholder:text-ink/25 focus:border-swiss ${error ? 'border-swiss' : 'border-ink/20'}`}
+        className={`mt-2 w-full border-b bg-transparent py-3 text-lg outline-none transition-colors placeholder:text-ink/25 focus:border-accent ${error ? 'border-swiss' : 'border-ink/20'}`}
         {...rest}
       />
       {error && <span className="mt-1 block text-xs text-swiss">{error}</span>}

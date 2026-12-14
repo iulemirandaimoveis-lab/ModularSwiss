@@ -53,7 +53,7 @@ export const FINISHES: Finish[] = [
     pricePerM2: 5200,
     panel: '#C9A27A',
     frame: '#151515',
-    accent: '#E1251B',
+    accent: '#B71C1C',
     swatch: ['#C9A27A', '#151515'],
   },
   {
@@ -64,7 +64,7 @@ export const FINISHES: Finish[] = [
     pricePerM2: 6600,
     panel: '#2E2F31',
     frame: '#0B0B0B',
-    accent: '#E1251B',
+    accent: '#B71C1C',
     swatch: ['#2E2F31', '#8C8C8C'],
   },
   {
@@ -162,23 +162,23 @@ export const MODELS = [
 
 export const TECHNOLOGY = [
   {
-    title: 'Estrutura metálica galvanizada',
-    text: 'Perfis de aço galvanizado a fogo, dimensionados para transporte, içamento e empilhamento em até três pavimentos.',
-    metric: 'até 3 pav.',
+    title: 'Steel frame galvanizado',
+    text: 'Estrutura em perfis de aço galvanizado: leve, precisa, incombustível e imune a cupins. Menos carga na fundação e montagem rápida e limpa.',
+    metric: 'aço galvanizado',
   },
   {
-    title: 'Envelope de alto desempenho',
-    text: 'Fachada ventilada, isolamento contínuo em lã mineral e esquadrias com vidro duplo. Conforto térmico e acústico mensurável.',
-    metric: 'vidro duplo',
+    title: 'Envelope em sete camadas',
+    text: 'Revestimento externo, placa cimentícia, membrana hidrófuga e isolamento termoacústico contínuo: estanqueidade e desempenho mensuráveis.',
+    metric: '7 camadas',
   },
   {
-    title: 'Instalações pré-testadas',
-    text: 'Elétrica, hidráulica e dados executadas e testadas em fábrica, com laudos por módulo antes do embarque.',
-    metric: '100% testado',
+    title: 'Projetado para o clima de Garanhuns',
+    text: 'Conforto térmico e acústico calibrado para o clima de altitude: noites frias, umidade e amplitude térmica, com resistência à umidade em todo o sistema.',
+    metric: 'clima de altitude',
   },
   {
     title: 'Pronto para energia limpa',
-    text: 'Cobertura dimensionada para fotovoltaica, preparação para bomba de calor, carregador veicular e automação.',
+    text: 'Cobertura dimensionada para fotovoltaica, captação de água da chuva e automação residencial, como opcionais de projeto.',
     metric: 'solar-ready',
   },
 ]
@@ -213,6 +213,14 @@ export const SEGMENTS = [
 
 export const FAQ = [
   {
+    q: 'Onde fica o Bougainville?',
+    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana. As residências Modular Swiss ocupam a quadra da Rua Projetada 03, em três tipologias: terreno padrão (1 lote), duplo (2 lotes) e de esquina (4 lotes).',
+  },
+  {
+    q: 'As imagens do empreendimento são fotos reais?',
+    a: 'São perspectivas ilustrativas do projeto. Acabamentos, paisagismo, mobiliário e veículos são sugestões de decoração e não fazem parte do produto. Áreas são aproximadas e dependem do projeto aprovado.',
+  },
+  {
     q: 'Uma casa modular é tão durável quanto uma construção convencional?',
     a: 'Sim. A estrutura é dimensionada para esforços de transporte e içamento, que são superiores aos de uso. A vida útil de projeto da estrutura é equivalente à de uma edificação convencional bem executada, com manutenção previsível.',
   },
@@ -232,4 +240,123 @@ export const FAQ = [
     q: 'Os valores do configurador são uma proposta?',
     a: 'Não. São faixas ilustrativas para orientar a conversa inicial. A proposta formal considera terreno, fundação, logística, aprovações e especificações finais.',
   },
+]
+
+/* ------------------------------------------------------------------ */
+/* Empreendimento Bougainville — Garanhuns · PE                        */
+/* Fonte: pranchas comerciais Modular Swiss. Áreas aproximadas, sujeitas */
+/* ao projeto aprovado. Imagens são perspectivas ilustrativas.         */
+/* ------------------------------------------------------------------ */
+
+const IMG = '/images/bougainville'
+
+export interface Shot {
+  src: string
+  alt: string
+  w: number
+  h: number
+}
+
+export interface Typology {
+  id: 'padrao' | 'dupla' | 'esquina'
+  code: string
+  name: string
+  lot: string
+  lotArea: number
+  builtArea: number
+  bedrooms: string
+  baths: number
+  parking: number
+  highlights: string[]
+  cover: Shot
+  thumb: Shot
+  gallery: Shot[]
+}
+
+export const BOUGAINVILLE = {
+  name: 'Bougainville',
+  city: 'Garanhuns · PE',
+  nickname: 'A Suíça Pernambucana',
+  street: 'Rua Projetada 03',
+  claim: 'Mais que terrenos. Um legado para o futuro.',
+  pillars: ['Natureza', 'Arquitetura', 'Qualidade de vida'],
+  optionals: ['Automação residencial', 'Energia solar (opcional)', 'Captação de água da chuva (opcional)'],
+  implantation: { src: `${IMG}/implantacao.webp`, alt: 'Vista aérea da Rua Projetada 03 com as três tipologias implantadas lado a lado: terreno padrão, duplo e de esquina', w: 1030, h: 303 } as Shot,
+  block: { src: `${IMG}/quadra.webp`, alt: 'Vista aérea noturna da quadra entre as Ruas Projetadas 01, 02, 03 e 04, com residências Modular Swiss e coberturas solares', w: 1090, h: 635 } as Shot,
+}
+
+export const TYPOLOGIES: Typology[] = [
+  {
+    id: 'padrao',
+    code: '01',
+    name: 'Residência Padrão',
+    lot: '1 lote',
+    lotArea: 200,
+    builtArea: 128,
+    bedrooms: '3 dormitórios',
+    baths: 3,
+    parking: 2,
+    highlights: ['Living integrado', 'Área gourmet', 'Piscina privativa', 'Jardim'],
+    cover: { src: `${IMG}/padrao-fachada.webp`, alt: 'Fachada da Residência Padrão em dois pavimentos, steel frame com revestimento grafite, madeira e pedra', w: 993, h: 550 },
+    thumb: { src: `${IMG}/tip-padrao.webp`, alt: 'Residência Padrão, vista frontal', w: 372, h: 326 },
+    gallery: [
+      { src: `${IMG}/padrao-gourmet.webp`, alt: 'Área gourmet e piscina', w: 312, h: 156 },
+      { src: `${IMG}/padrao-living.webp`, alt: 'Living integrado', w: 348, h: 156 },
+      { src: `${IMG}/padrao-suite.webp`, alt: 'Suíte master', w: 297, h: 156 },
+    ],
+  },
+  {
+    id: 'dupla',
+    code: '02',
+    name: 'Residência Dupla',
+    lot: '2 lotes',
+    lotArea: 400,
+    builtArea: 265,
+    bedrooms: '4 suítes',
+    baths: 5,
+    parking: 3,
+    highlights: ['Piscina privativa', 'Área gourmet', 'Home office', 'Jardim amplo'],
+    cover: { src: `${IMG}/dupla-fachada.webp`, alt: 'Fachada da Residência Dupla com garagem para três carros e volume superior em balanço', w: 796, h: 428 },
+    thumb: { src: `${IMG}/tip-dupla.webp`, alt: 'Residência Dupla, vista do jardim e piscina', w: 521, h: 326 },
+    gallery: [
+      { src: `${IMG}/dupla-living.webp`, alt: 'Living integrado à piscina', w: 490, h: 175 },
+      { src: `${IMG}/dupla-gourmet.webp`, alt: 'Área gourmet', w: 296, h: 175 },
+      { src: `${IMG}/dupla-suite.webp`, alt: 'Suíte master', w: 250, h: 158 },
+      { src: `${IMG}/dupla-piscina.webp`, alt: 'Piscina privativa', w: 298, h: 158 },
+      { src: `${IMG}/dupla-office.webp`, alt: 'Home office', w: 233, h: 158 },
+    ],
+  },
+  {
+    id: 'esquina',
+    code: '03',
+    name: 'Residência Esquina',
+    lot: '4 lotes · esquina',
+    lotArea: 800,
+    builtArea: 420,
+    bedrooms: '5 suítes',
+    baths: 6,
+    parking: 4,
+    highlights: ['Piscina privativa', 'Espaço wellness', 'Adega', 'Jardim integrado'],
+    cover: { src: `${IMG}/esquina-fachada.webp`, alt: 'Residência Esquina em terreno de quatro lotes, com piscina, paisagismo e totem Modular Swiss', w: 1020, h: 428 },
+    thumb: { src: `${IMG}/tip-esquina.webp`, alt: 'Residência Esquina, vista aérea', w: 636, h: 326 },
+    gallery: [
+      { src: `${IMG}/esquina-gourmet.webp`, alt: 'Área gourmet e piscina', w: 322, h: 147 },
+      { src: `${IMG}/esquina-living.webp`, alt: 'Living com lareira', w: 308, h: 147 },
+      { src: `${IMG}/esquina-cozinha.webp`, alt: 'Cozinha gourmet', w: 309, h: 147 },
+      { src: `${IMG}/esquina-suite.webp`, alt: 'Suíte master', w: 274, h: 147 },
+      { src: `${IMG}/esquina-wellness.webp`, alt: 'Espaço wellness', w: 311, h: 147 },
+      { src: `${IMG}/esquina-aerea.webp`, alt: 'Implantação na esquina das Ruas Projetadas 02 e 03', w: 490, h: 272 },
+    ],
+  },
+]
+
+/** Camadas do sistema de vedação steel frame (de fora para dentro) */
+export const WALL_LAYERS = [
+  'Revestimento externo',
+  'Placa cimentícia',
+  'Membrana hidrófuga',
+  'Isolamento termoacústico',
+  'Steel frame galvanizado',
+  'Placa cimentícia interna',
+  'Acabamento interno',
 ]

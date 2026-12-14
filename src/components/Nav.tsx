@@ -4,7 +4,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { Logo } from './Primitives'
 
 const LINKS = [
-  { href: '#sistema', label: 'Sistema' },
+  { href: '#bougainville', label: 'Bougainville' },
   { href: '#processo', label: 'Processo' },
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },
@@ -34,12 +34,12 @@ export default function Nav() {
         }`}
       >
         <div className="container-x flex h-[72px] items-center justify-between">
-          <a href="#top" aria-label="ModularSwiss — início"><Logo /></a>
+          <a href="#top" aria-label="Modular Swiss — início"><Logo /></a>
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
             {LINKS.map((l) => (
               <a key={l.href} href={l.href} className="group relative text-[13px] text-ink/70 transition-colors hover:text-ink">
                 {l.label}
-                <span className="absolute -bottom-1 left-0 h-px w-0 bg-swiss transition-all duration-300 group-hover:w-full" />
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
               </a>
             ))}
           </nav>
@@ -49,7 +49,7 @@ export default function Nav() {
             </a>
             <button
               onClick={() => setOpen((o) => !o)}
-              className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full border border-ink/15 lg:hidden"
               aria-label={open ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={open}
             >
@@ -57,7 +57,7 @@ export default function Nav() {
             </button>
           </div>
         </div>
-        <motion.div style={{ scaleX: scrollYProgress }} className="h-px origin-left bg-swiss" />
+        <motion.div style={{ scaleX: scrollYProgress }} className="h-px origin-left bg-accent" />
       </motion.header>
 
       <AnimatePresence>
@@ -81,7 +81,7 @@ export default function Nav() {
                   className="flex items-baseline justify-between border-b border-white/10 py-5 text-4xl font-semibold tracking-tight"
                 >
                   {l.label}
-                  <span className="eyebrow text-swiss">0{i + 1}</span>
+                  <span className="eyebrow text-accent-light">0{i + 1}</span>
                 </motion.a>
               ))}
               <a href="#contato" onClick={() => setOpen(false)} className="btn-primary mt-10 self-start">

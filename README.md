@@ -1,4 +1,4 @@
-# ModularSwiss — site institucional e configurador 3D
+# Modular Swiss — site institucional e configurador 3D
 
 Landing page de alto padrão para uma marca de **arquitetura modular** (residencial, hospitalidade e incorporação),
 com configurador 3D em tempo real e captação qualificada de leads.
@@ -17,6 +17,17 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Acessibilidade | `prefers-reduced-motion`, fallback sem WebGL, foco visível, skip link, `aria-*` |
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.
+
+## Marca e empreendimento
+
+- **Identidade:** paleta oficial (`#1A1D1F` grafite, `#4B4F52`, `#A6AAAD` prata, `#2E4B3F` verde-floresta, `#B71C1C` vermelho suíço)
+  em `src/index.css`. O verde é o destaque; o vermelho fica restrito à cruz suíça, ao foco e aos erros.
+  O logotipo em `src/components/Primitives.tsx` (`LogoMark`) é uma **vetorização de referência**: substituir pelo SVG oficial.
+- **Bougainville · Garanhuns-PE:** seção `src/components/Bougainville.tsx`, dados em `TYPOLOGIES`/`BOUGAINVILLE`
+  (`src/data/content.ts`). Imagens em `public/images/bougainville/`, recortadas das pranchas comerciais (WebP).
+  São **perspectivas ilustrativas** e o site as identifica como tal.
+- **Pendências de conteúdo:** renders originais em alta resolução (os ambientes internos têm ~150 px de altura),
+  validação das áreas/quantitativos de cada tipologia e SVG oficial do logotipo.
 
 ## Rodando
 
