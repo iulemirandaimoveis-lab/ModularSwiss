@@ -1,0 +1,57 @@
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
+import { hasWebGL } from '../lib/motion'
+
+const HeroScene = lazy(() => import('../three/HeroScene'))
+const ConfiguratorScene = lazy(() => import('../three/ConfiguratorScene'))
+
+/**
+ * Monta o canvas 3D apenas quando a área se aproxima da viewport
+ * (economia de GPU/bateria) e oferece fallback estático sem WebGL.
+ */
+export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | 'configurator'; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
+  const still = useReducedMotion() ?? false
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '200px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const Scene = scene === 'hero' ? HeroScene : ConfiguratorScene
+
+  return (
+    <div ref={ref} className={className}>
+      {webgl ? (
+        visible && (
+          <Suspense fallback={<Fallback />}>
+            <Scene still={still} />
+          </Suspense>
+        )
+      ) : (
+        <Fallback />
+      )}
+    </div>
+  )
+}
+
+function Fallback() {
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <svg viewBox="0 0 200 120" className="w-2/3 max-w-md opacity-70" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${30 + i * 46} ${60 - i * 0})`}>
+            <polygon points="0,20 40,0 80,20 40,40" fill="none" stroke="currentColor" strokeWidth="0.8" />
+            <polygon points="0,20 0,50 40,70 40,40" fill="none" stroke="currentColor" strokeWidth="0.8" />
+            <polygon points="40,40 40,70 80,50 80,20" fill={i === 2 ? '#E1251B' : 'none'} fillOpacity="0.15" stroke="currentColor" strokeWidth="0.8" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}

@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --color-paper: #F4F2EE;
+  --color-paper-2: #EAE6DF;
+  --color-ink: #0E0E0E;
+  --color-ink-2: #161616;
+  --color-ink-3: #232323;
+  --color-stone: #8A857C;
+  --color-stone-light: #B9B3A8;
+  --color-swiss: #E1251B;
+  --color-wood: #C9A27A;
+
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { scroll-behavior: auto; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { @apply bg-swiss text-white; }
+  :focus-visible { outline: 2px solid var(--color-swiss); outline-offset: 3px; }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-[1440px] px-5 md:px-10; }
+@utility eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.18em]; }
+@utility display { @apply font-semibold tracking-[-0.045em] leading-[0.88]; }
+@utility btn {
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss;
+}
+@utility btn-primary {
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-swiss text-white hover:bg-ink;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current;
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* grade suíça de fundo */
+.swiss-grid {
+  background-image:
+    linear-gradient(to right, rgb(14 14 14 / 0.06) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+.swiss-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee { animation: none; }
+}
