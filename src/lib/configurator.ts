@@ -1,9 +1,19 @@
 import { useSyncExternalStore } from 'react'
 import {
-  DECK_PRICE_PER_M2, FINISHES, GARAGE_MAX, GARAGE_PRICE_PER_SPACE, MODULE_DEPTH as D, MODULE_TYPES,
+  DECK_PRICE_PER_M2, FINISHES, GARAGE_MAX, GARAGE_PRICE_PER_SPACE, LOT_SETBACKS as SB, MODULE_DEPTH as D, MODULE_TYPES,
   POOL_PRICE, SITE_WORKS_FACTOR, SOLAR_PRICE,
   type FinishId, type ModuleKind,
 } from '../data/content'
+
+/** Lote(s) reais do Bougainville escolhidos na planta */
+export interface SelectedLot {
+  q: number
+  ns: number[]
+  /** testada × profundidade (m) */
+  w: number
+  d: number
+  area: number
+}
 
 export interface ConfigState {
   counts: Record<ModuleKind, number>
@@ -13,6 +23,7 @@ export interface ConfigState {
   garage: number
   pool: boolean
   solar: boolean
+  lot: SelectedLot | null
 }
 
 const EMPTY: Record<ModuleKind, number> = { core: 0, living: 0, suite: 0, studio: 0, deck: 0 }
@@ -24,6 +35,7 @@ export const DEFAULT_CONFIG: ConfigState = {
   garage: 2,
   pool: true,
   solar: false,
+  lot: null,
 }
 
 /** Pontos de partida inspirados nas tipologias do Bougainville (área resultante é recalculada ao vivo). */
@@ -71,7 +83,7 @@ export const configStore = {
     configStore.set((s) => ({ garage: Math.min(GARAGE_MAX, Math.max(0, s.garage + delta)) }))
   },
   reset() {
-    configStore.set(DEFAULT_CONFIG)
+    configStore.set((st) => ({ ...DEFAULT_CONFIG, lot: st.lot }))
   },
   loadComposition(kinds: ModuleKind[], floors: 1 | 2 = 1) {
     const counts = { ...EMPTY }
@@ -107,31 +119,47 @@ export interface PlacedModule {
 
 export interface Rect { x: number; z: number; w: number; d: number }
 
+export interface Fit {
+  /** implantação no lote real escolhido */
+  real: boolean
+  /** faixa edificável (testada e profundidade descontados os recuos) */
+  buildW: number
+  buildD: number
+  usedW: number
+  usedD: number
+  fits: boolean
+  /** projeção no térreo (módulos + carport) */
+  footprint: number
+  /** taxa de ocupação e coeficiente de aproveitamento (só no lote real) */
+  occupancy: number | null
+  far: number | null
+  poolFits: boolean
+}
+
 export interface Massing {
   modules: PlacedModule[]
   carport: (Rect & { covered: boolean }) | null
   pool: Rect | null
   lot: Rect
+  /** faixa edificável (recuos) — desenhada no terreno quando o lote é real */
+  envelope: Rect | null
   /** raio do conjunto (para enquadramento da câmera) */
   radius: number
   height: number
+  fit: Fit
 }
 
 const widthOf = (k: ModuleKind) => MODULE_TYPES.find((m) => m.kind === k)!.width
 const lengthOf = (ks: ModuleKind[]) => ks.reduce((a, k) => a + widthOf(k), 0)
 
-/** Distribui os módulos em barras paralelas de comprimento equilibrado. */
-function packRows(kinds: ModuleKind[], maxLen: number): ModuleKind[][] {
-  if (!kinds.length) return []
-  const total = lengthOf(kinds)
-  const n = Math.max(1, Math.ceil(total / maxLen))
-  const target = total / n
+/** Quebra gulosa da sequência em barras de até `limit` metros (módulo maior que o limite fica sozinho). */
+function splitRows(kinds: ModuleKind[], limit: number): ModuleKind[][] {
   const rows: ModuleKind[][] = [[]]
   let len = 0
   kinds.forEach((k) => {
     const w = widthOf(k)
     const row = rows[rows.length - 1]
-    if (row.length && len + w > target + 1.6 && rows.length < n + 1) {
+    if (row.length && len + w > limit + 0.01) {
       rows.push([k])
       len = w
     } else {
@@ -142,28 +170,50 @@ function packRows(kinds: ModuleKind[], maxLen: number): ModuleKind[][] {
   return rows
 }
 
+/**
+ * Distribui os módulos no menor número de barras que respeita `maxLen` e, entre essas,
+ * escolhe o menor comprimento de barra (barras equilibradas, ex.: 30 m → 12 + 12 + 6, não 6 + 6 + 9 + 3).
+ */
+function packRows(kinds: ModuleKind[], maxLen: number): ModuleKind[][] {
+  if (!kinds.length) return []
+  const best = splitRows(kinds, maxLen)
+  const total = lengthOf(kinds)
+  for (let limit = total / best.length; limit < maxLen; limit += 0.5) {
+    const rows = splitRows(kinds, limit)
+    if (rows.length <= best.length) return rows
+  }
+  return best
+}
+
 const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0)
 
 /**
- * Implantação no lote, calibrada pelas perspectivas do Bougainville:
- *  - térreo social (living + core) em barras de até ~13,5 m; decks prolongam a barra frontal;
+ * Implantação calibrada pelas perspectivas do Bougainville:
+ *  - térreo social (living + core) em barras; decks prolongam a barra frontal (ou a dos fundos, no lote real);
  *  - carport à esquerda da barra frontal;
- *  - no sobrado, o bloco íntimo sobe, cobre o carport e avança 1,5 m em balanço sobre a fachada,
+ *  - no sobrado, o bloco íntimo sobe, cobre o carport e avança em balanço sobre a fachada,
  *    com varanda e guarda-corpo de vidro nas suítes frontais;
- *  - piscina lateral, junto ao deck.
+ *  - com lote real: barras limitadas à faixa edificável (recuos), piscina no quintal e
+ *    verificação de ocupação.
  */
 export function layoutMassing(s: ConfigState): Massing {
   const list = (k: ModuleKind) => Array.from({ length: s.counts[k] }, () => k)
   const privateKinds = [...list('suite'), ...list('studio')]
   const socialKinds = [...list('living'), ...list('core')]
   const twoFloors = s.floors === 2 && privateKinds.length > 0 && socialKinds.length > 0
-
-  const groundKinds = twoFloors ? socialKinds : [...socialKinds, ...privateKinds]
-  const groundRows = packRows(groundKinds, 13.5)
-  if (!groundRows.length) groundRows.push([])
-  groundRows[0].push(...list('deck'))
+  const real = !!s.lot
+  const buildW = real ? s.lot!.w - 2 * SB.side : Infinity
+  const buildD = real ? s.lot!.d - SB.front - SB.back : Infinity
 
   const cw = s.garage * 3
+  const groundKinds = twoFloors ? socialKinds : [...socialKinds, ...privateKinds]
+  const groundRows = real
+    ? packRows(groundKinds, Math.max(3, buildW - cw))
+    : packRows(groundKinds, 13.5)
+  if (!groundRows.length) groundRows.push([])
+  // no lote real o deck vai para os fundos, voltado ao quintal e à piscina
+  groundRows[real ? groundRows.length - 1 : 0].push(...list('deck'))
+
   const modules: PlacedModule[] = []
 
   const placeRows = (rows: ModuleKind[][], level: 0 | 1, startX: (r: number) => number, zShift: number) => {
@@ -189,19 +239,19 @@ export function layoutMassing(s: ConfigState): Massing {
     })
   }
 
-  // barras do térreo, alternadas em 1,5 m para quebrar a volumetria
-  placeRows(groundRows, 0, (r) => (r % 2 ? 1.5 : 0), 0)
+  // barras do térreo; sem lote real, alternadas em 1,5 m para quebrar a volumetria
+  placeRows(groundRows, 0, (r) => (!real && r % 2 ? 1.5 : 0), 0)
 
   if (twoFloors) {
     const front = lengthOf(groundRows[0])
-    const upperRows = packRows(privateKinds, Math.max(9, front + cw))
+    const upperRows = real
+      ? packRows(privateKinds, Math.max(4.5, buildW))
+      : packRows(privateKinds, Math.max(9, front + cw))
     // o bloco íntimo começa sobre o carport (ou avança 1,5 m em balanço lateral)
-    placeRows(upperRows, 1, () => (cw ? -cw : -1.5), 1.5)
+    placeRows(upperRows, 1, () => (cw ? -cw : real ? 0 : -1.5), real ? 1 : 1.5)
   }
 
-  const carport = cw
-    ? { x: -cw / 2, z: 0, w: cw, d: D, covered: false }
-    : null
+  const carport = cw ? { x: -cw / 2, z: 0, w: cw, d: D, covered: false } : null
 
   // cobertura exposta / apoio do pavimento superior
   const ground = modules.filter((m) => m.level === 0)
@@ -224,30 +274,66 @@ export function layoutMassing(s: ConfigState): Massing {
     if (onCarport && carport) carport.covered = true
   })
 
-  // limites construídos
+  // limites construídos (o térreo define o recuo frontal; o balanço superior pode avançar sobre ele)
   const xs: number[] = []
   const zs: number[] = []
+  const gz: number[] = []
   modules.forEach((m) => {
     xs.push(m.x - m.width / 2, m.x + m.width / 2)
     zs.push(m.z - D / 2, m.z + D / 2)
+    if (m.level === 0) gz.push(m.z + D / 2)
   })
   if (carport) {
     xs.push(carport.x - cw / 2)
     zs.push(carport.z + D / 2)
+    gz.push(carport.z + D / 2)
   }
   let minX = Math.min(...xs)
   let maxX = Math.max(...xs)
   const minZ = Math.min(...zs)
   const maxZ = Math.max(...zs)
+  const groundFront = Math.max(...gz)
+  const usedW = maxX - minX
+  const usedD = groundFront - minZ
 
-  // piscina ao lado do deck/térreo, na metade frontal do lote
-  const pool = s.pool ? { x: maxX + 1.5 + 2, z: (maxZ + Math.max(minZ, maxZ - 9)) / 2, w: 4, d: Math.min(8.5, Math.max(6, maxZ - minZ - 1)) } : null
-  if (pool) maxX = pool.x + pool.w / 2
+  const footprint = ground.reduce((a, m) => a + m.width * D, 0) + (carport ? cw * D : 0)
 
-  // lote: recuos laterais/fundos de 2 m e jardim frontal de 5 m
-  minX -= 2
-  maxX += 2
-  const lot = { x: (minX + maxX) / 2, z: (minZ - 2 + maxZ + 5) / 2, w: maxX - minX, d: maxZ + 5 - (minZ - 2) }
+  let lot: Rect
+  let envelope: Rect | null = null
+  let pool: Rect | null = null
+  let poolFits = true
+
+  if (real) {
+    const L = s.lot!
+    const left = minX - SB.side
+    const front = groundFront + SB.front
+    lot = { x: left + L.w / 2, z: front - L.d / 2, w: L.w, d: L.d }
+    envelope = { x: left + SB.side + buildW / 2, z: front - SB.front - buildD / 2, w: buildW, d: buildD }
+    if (s.pool) {
+      // piscina no quintal (fundos) ou na lateral livre
+      const back = lot.z - L.d / 2
+      const yard = minZ - back
+      const sideFree = left + L.w - maxX
+      if (yard >= 4.6) {
+        const pw = Math.min(9, L.w - 2.4)
+        const pd = Math.min(4, yard - 1.6)
+        pool = { x: lot.x, z: back + 0.8 + pd / 2, w: pw, d: pd }
+      } else if (sideFree >= 5) {
+        const pw = Math.min(4, sideFree - 1.2)
+        pool = { x: maxX + 0.6 + pw / 2, z: (groundFront + minZ) / 2, w: pw, d: Math.min(8, usedD - 1) }
+      } else {
+        poolFits = false
+      }
+    }
+  } else {
+    // piscina ao lado do deck/térreo, na metade frontal do lote
+    pool = s.pool ? { x: maxX + 1.5 + 2, z: (maxZ + Math.max(minZ, maxZ - 9)) / 2, w: 4, d: Math.min(8.5, Math.max(6, maxZ - minZ - 1)) } : null
+    if (pool) maxX = pool.x + pool.w / 2
+    // lote genérico: recuos laterais/fundos de 2 m e jardim frontal de 5 m
+    minX -= 2
+    maxX += 2
+    lot = { x: (minX + maxX) / 2, z: (minZ - 2 + maxZ + 5) / 2, w: maxX - minX, d: maxZ + 5 - (minZ - 2) }
+  }
 
   // centraliza o conjunto no lote
   const cx = lot.x
@@ -258,13 +344,35 @@ export function layoutMassing(s: ConfigState): Massing {
   })
   const shift = (r: Rect) => ({ ...r, x: r.x - cx, z: r.z - cz })
 
+  const lotArea = s.lot?.area ?? 0
+  const builtArea = modules.filter((m) => m.kind !== 'deck').reduce((a, m) => a + m.width * D, 0)
+  // no lote real, o enquadramento cobre o terreno e qualquer volume que o exceda
+  const ext = Math.max(
+    lot.w / 2,
+    lot.d / 2,
+    ...modules.map((m) => Math.max(Math.abs(m.x) + m.width / 2, Math.abs(m.z) + D / 2)),
+  )
+
   return {
     modules,
     carport: carport ? { ...shift(carport), covered: carport.covered } : null,
     pool: pool ? shift(pool) : null,
     lot: { ...lot, x: 0, z: 0 },
-    radius: Math.hypot(lot.w, lot.d) / 2,
+    envelope: envelope ? shift(envelope) : null,
+    radius: real ? Math.max(14, ext * 1.3 + 4) : Math.hypot(lot.w, lot.d) / 2,
     height: twoFloors ? 2 : 1,
+    fit: {
+      real,
+      buildW,
+      buildD,
+      usedW,
+      usedD,
+      fits: !real || (usedW <= buildW + 0.01 && usedD <= buildD + 0.01),
+      footprint,
+      occupancy: real ? footprint / lotArea : null,
+      far: real ? builtArea / lotArea : null,
+      poolFits,
+    },
   }
 }
 
@@ -306,5 +414,8 @@ export function summary(s: ConfigState) {
     s.pool ? 'piscina' : '',
     s.solar ? 'energia solar' : '',
   ].filter(Boolean)
-  return `${parts.join(', ')} · acabamento ${e.finish.name} · ${s.floors} pavimento(s) · ${e.built} m² construídos${e.deck ? ` + ${e.deck} m² de deck` : ''}${extras.length ? ` · ${extras.join(', ')}` : ''}`
+  const lot = s.lot
+    ? ` · Bougainville, Quadra ${s.lot.q}, ${s.lot.ns.length > 1 ? 'lotes' : 'lote'} ${[...s.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join(', ')} (${s.lot.area} m², ${s.lot.w} × ${s.lot.d} m)`
+    : ''
+  return `${parts.join(', ')} · acabamento ${e.finish.name} · ${s.floors} pavimento(s) · ${e.built} m² construídos${e.deck ? ` + ${e.deck} m² de deck` : ''}${extras.length ? ` · ${extras.join(', ')}` : ''}${lot}`
 }

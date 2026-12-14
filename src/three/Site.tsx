@@ -44,6 +44,9 @@ export default function Site({ massing, finish, tone }: { massing: Massing; fini
         <planeGeometry args={[lot.w, lot.d]} />
       </mesh>
 
+      {/* faixa edificável (recuos) no lote real */}
+      {massing.envelope && <Envelope r={massing.envelope} ok={massing.fit.fits} />}
+
       {/* acesso de pedestres e acesso de veículos */}
       <mesh rotation-x={-Math.PI / 2} position={[pathX(massing), 0.02, front - 2.2]} receiveShadow material={siteMat('paving', 1.6, 4.4)}>
         <planeGeometry args={[1.6, 4.4]} />
@@ -107,6 +110,26 @@ export default function Site({ massing, finish, tone }: { massing: Massing; fini
 function pathX(m: Massing) {
   const core = m.modules.find((x) => x.kind === 'core' && x.level === 0)
   return core ? core.x + core.width / 2 - 0.95 : m.lot.x
+}
+
+function Envelope({ r, ok }: { r: NonNullable<Massing['envelope']>; ok: boolean }) {
+  const m = flat(ok ? '#9fd3b4' : '#e0524a', 0.6)
+  const t = 0.12
+  const segs: [number, number, number, number][] = [
+    [r.x, r.z - r.d / 2, r.w, t],
+    [r.x, r.z + r.d / 2, r.w, t],
+    [r.x - r.w / 2, r.z, t, r.d],
+    [r.x + r.w / 2, r.z, t, r.d],
+  ]
+  return (
+    <>
+      {segs.map(([x, z, w, d], i) => (
+        <mesh key={i} position={[x, 0.03, z]} rotation-x={-Math.PI / 2} material={m}>
+          <planeGeometry args={[w, d]} />
+        </mesh>
+      ))}
+    </>
+  )
 }
 
 function Wall({ x, z, w, rot, mats }: { x: number; z: number; w: number; rot: number; mats: ReturnType<typeof finishMats> }) {

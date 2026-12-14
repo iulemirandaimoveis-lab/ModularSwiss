@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d } from 'lucide-react'
 import SceneSlot from './SceneSlot'
+import LotPicker from './LotPicker'
 import { SectionLabel, SplitTitle } from './Primitives'
-import { FINISHES, GARAGE_MAX, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
-import { PRESETS, configStore, estimate, useConfig } from '../lib/configurator'
+import { FINISHES, GARAGE_MAX, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
+import { useMemo } from 'react'
+import { PRESETS, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { compactBrl } from '../lib/site'
 
 export default function Configurator() {
   const config = useConfig()
   const e = estimate(config)
+  const fit = useMemo(() => layoutMassing(config).fit, [config])
   const upperDisabled = config.counts.suite + config.counts.studio === 0
 
   return (
@@ -20,13 +23,25 @@ export default function Configurator() {
             <SplitTitle lines={['Componha.', <span key="b" className="text-white/40">Veja em tempo real.</span>]} />
           </h2>
           <p className="max-w-sm text-white/60 lg:col-span-4">
-            Parta de uma tipologia do Bougainville ou componha módulo a módulo. Volumetria, implantação no lote,
-            área e faixa de investimento se atualizam instantaneamente.
+            Escolha o lote real na planta do Bougainville, parta de uma tipologia e componha módulo a módulo.
+            Volumetria, implantação, ocupação e faixa de investimento se atualizam instantaneamente.
           </p>
         </div>
       </div>
 
-      <div className="container-x grid gap-6 pb-28 pt-12 lg:grid-cols-12">
+      <div className="container-x pt-12">
+        <div className="mb-5 flex items-baseline gap-3">
+          <span className="font-mono text-xs text-accent-light">01</span>
+          <span className="eyebrow text-white/70">Terreno · planta real do loteamento</span>
+        </div>
+        <LotPicker />
+        <div className="mb-0 mt-14 flex items-baseline gap-3">
+          <span className="font-mono text-xs text-accent-light">02</span>
+          <span className="eyebrow text-white/70">Projeto · motor de configuração</span>
+        </div>
+      </div>
+
+      <div className="container-x grid gap-6 pb-28 pt-5 lg:grid-cols-12">
         {/* palco 3D */}
         <div className="relative min-h-[520px] overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-ink-3 to-ink lg:col-span-8 lg:min-h-[640px]">
           <SceneSlot scene="configurator" className="absolute inset-0" />
@@ -34,6 +49,8 @@ export default function Configurator() {
             <Tag>{e.modules} módulos</Tag>
             <Tag>{config.floors === 2 ? 'Sobrado' : 'Térreo'}</Tag>
             <Tag>{e.finish.name}</Tag>
+            {config.lot && <Tag>Q{config.lot.q} · L{[...config.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}</Tag>}
+            {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 text-[#f0a49e] backdrop-blur">Excede o lote</span>}
           </div>
           <span className="eyebrow pointer-events-none absolute right-6 top-7 hidden items-center gap-1.5 !text-[9px] text-white/40 sm:flex">
             <Move3d size={12} /> Arraste para girar
@@ -52,7 +69,7 @@ export default function Configurator() {
               {PRESETS.map((p) => (
                 <button
                   key={p.id}
-                  onClick={() => configStore.set({ ...p.config, finish: config.finish })}
+                  onClick={() => configStore.set({ ...p.config, finish: config.finish, lot: config.lot })}
                   className="rounded-full border border-white/15 py-2.5 text-sm text-white/80 transition-colors hover:border-white/40 hover:text-white"
                 >
                   {p.name}
@@ -154,6 +171,29 @@ export default function Configurator() {
               <Toggle on={config.pool} onClick={() => configStore.set({ pool: !config.pool })}>Piscina</Toggle>
               <Toggle on={config.solar} onClick={() => configStore.set({ solar: !config.solar })}>Energia solar</Toggle>
             </div>
+            {fit.real ? (
+              <div className="mt-4 border-t border-white/10 pt-4 text-xs text-white/60">
+                <div className="grid grid-cols-2 gap-3">
+                  <FitInfo label="Faixa edificável" value={`${fit.buildW.toFixed(1)} × ${fit.buildD.toFixed(1)} m`} />
+                  <FitInfo label="Ocupada" value={`${fit.usedW.toFixed(1)} × ${fit.usedD.toFixed(1)} m`} warn={!fit.fits} />
+                  <FitInfo label="Taxa de ocupação" value={`${Math.round((fit.occupancy ?? 0) * 100)}%`} />
+                  <FitInfo label="Coef. aproveitamento" value={(fit.far ?? 0).toFixed(2)} />
+                </div>
+                {!fit.fits && (
+                  <p className="mt-3 text-[#f0a49e]">
+                    O programa não cabe na faixa edificável deste terreno. Reduza módulos ou vagas, use o sobrado ou some um lote vizinho.
+                  </p>
+                )}
+                {config.pool && !fit.poolFits && <p className="mt-2 text-[#f0a49e]">Sem espaço livre para a piscina neste terreno.</p>}
+                <p className="mt-3 text-[11px] text-white/35">
+                  Recuos de estudo: frontal {LOT_SETBACKS.front} m, laterais {LOT_SETBACKS.side} m, fundos {LOT_SETBACKS.back} m — validar com a legislação de Garanhuns e o regulamento do loteamento.
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 border-t border-white/10 pt-4 text-xs text-white/45">
+                Terreno genérico. Escolha um lote na planta acima para verificar recuos e ocupação reais.
+              </p>
+            )}
           </Panel>
 
           <a href="#contato" className="btn-primary justify-between !py-4">
@@ -188,6 +228,15 @@ function Step({ children, onClick, disabled, label }: { children: React.ReactNod
     <button aria-label={label} disabled={disabled} onClick={onClick} className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-white/10 disabled:opacity-25 disabled:hover:bg-transparent">
       {children}
     </button>
+  )
+}
+
+function FitInfo({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
+  return (
+    <div>
+      <span className="eyebrow block !text-[9px] text-white/40">{label}</span>
+      <span className={`mt-0.5 block font-mono text-sm ${warn ? 'text-[#f0a49e]' : 'text-white/85'}`}>{value}</span>
+    </div>
   )
 }
 

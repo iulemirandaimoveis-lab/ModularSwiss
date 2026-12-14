@@ -101,6 +101,11 @@ export const DECK_PRICE_PER_M2 = 1900
 /** itens de implantação — valores ILUSTRATIVOS */
 export const GARAGE_PRICE_PER_SPACE = 42000
 export const GARAGE_MAX = 3
+/**
+ * Recuos ILUSTRATIVOS para o estudo de implantação no lote real (m).
+ * Validar com o Código de Obras/Plano Diretor de Garanhuns e o regulamento do loteamento.
+ */
+export const LOT_SETBACKS = { front: 4, side: 1.5, back: 2 }
 export const POOL_PRICE = 98000
 export const SOLAR_PRICE = 34000
 /** fundação, transporte, içamento e ligações (percentual sobre o total) */
