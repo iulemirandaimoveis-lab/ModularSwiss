@@ -36,7 +36,7 @@ export default function Bougainville() {
       <div className="container-x">
         <SectionLabel n="01" dark accent="text-accent-light">Empreendimento em destaque</SectionLabel>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <h2 className="display text-[clamp(52px,8vw,132px)]">
               <SplitTitle lines={['Bougainville']} />
@@ -56,7 +56,7 @@ export default function Bougainville() {
         </div>
 
         {/* seletor de tipologias */}
-        <div role="tablist" aria-label="Tipologias do Bougainville" onKeyDown={onKey} className="mt-16 grid gap-3 sm:grid-cols-3">
+        <div role="tablist" aria-label="Tipologias do Bougainville" onKeyDown={onKey} className="mt-16 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {TYPOLOGIES.map((ty, i) => {
             const on = i === active
             return (
@@ -95,7 +95,7 @@ export default function Bougainville() {
             transition={{ duration: 0.5, ease: EASE }}
             className="mt-6"
           >
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
                 <Img shot={t.cover} eager={active === 0} className="aspect-[16/9] h-full w-full object-cover" />
                 <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-[9px] text-white/70 backdrop-blur">
@@ -145,7 +145,7 @@ export default function Bougainville() {
         </AnimatePresence>
 
         {/* implantação */}
-        <div className="mt-20 grid gap-6 lg:grid-cols-12">
+        <div className="mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
             <figure className="overflow-hidden rounded-[28px] border border-white/10">
               <Img shot={BOUGAINVILLE.block} className="h-full w-full object-cover" />

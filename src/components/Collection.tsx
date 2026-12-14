@@ -9,7 +9,7 @@ export default function Collection() {
     <section id="colecao" className="bg-paper py-28">
       <div className="container-x">
         <SectionLabel n="04">Coleção</SectionLabel>
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
             <SplitTitle lines={['Pontos de partida,', <span key="b" className="text-stone">não limites.</span>]} />
           </h2>
@@ -18,7 +18,7 @@ export default function Collection() {
           </p>
         </div>
 
-        <div className="mt-16 grid gap-5 md:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
           {MODELS.map((m, i) => (
             <Reveal key={m.id} delay={i * 0.1}>
               <motion.article

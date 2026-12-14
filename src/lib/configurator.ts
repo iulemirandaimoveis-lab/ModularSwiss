@@ -75,9 +75,12 @@ export const configStore = {
   },
   setCount(kind: ModuleKind, delta: number) {
     const t = MODULE_TYPES.find((m) => m.kind === kind)!
-    configStore.set((s) => ({
-      counts: { ...s.counts, [kind]: Math.min(t.max, Math.max(t.min, s.counts[kind] + delta)) },
-    }))
+    configStore.set((s) => {
+      const counts = { ...s.counts, [kind]: Math.min(t.max, Math.max(t.min, s.counts[kind] + delta)) }
+      // sem suíte/studio não há o que elevar: volta ao térreo para não exibir estado inválido
+      const floors = counts.suite + counts.studio === 0 ? 1 : s.floors
+      return { counts, floors }
+    })
   },
   setGarage(delta: number) {
     configStore.set((s) => ({ garage: Math.min(GARAGE_MAX, Math.max(0, s.garage + delta)) }))
