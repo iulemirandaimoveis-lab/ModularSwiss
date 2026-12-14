@@ -15,7 +15,7 @@ export default function Stats() {
           ))}
         </div>
       </div>
-      <div className="container-x grid gap-px py-20 md:grid-cols-2 lg:grid-cols-4">
+      <div className="container-x grid grid-cols-1 gap-px py-20 md:grid-cols-2 lg:grid-cols-4">
         {STATS.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08} className="border-t border-white/15 pr-8 pt-6">
             <Counter to={s.value} suffix={s.suffix} className="display block text-6xl md:text-7xl" />

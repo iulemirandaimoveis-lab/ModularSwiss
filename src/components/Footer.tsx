@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="display select-none text-[clamp(64px,17vw,280px)] leading-[0.8] text-white/[0.06]" aria-hidden>
           Modular Swiss
         </div>
-        <div className="mt-16 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-12">
+        <div className="mt-16 grid grid-cols-1 gap-10 border-t border-white/10 pt-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo dark tagline />
             <p className="mt-4 max-w-sm text-sm text-white/50">

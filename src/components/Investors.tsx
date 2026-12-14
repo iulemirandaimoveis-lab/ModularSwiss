@@ -37,7 +37,7 @@ export default function Investors() {
       </figure>
       <div className="container-x pt-20">
         <SectionLabel n="06" dark>Incorporadores e investidores</SectionLabel>
-        <div className="mt-8 grid gap-16 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 className="display text-[clamp(44px,5.5vw,88px)]">
               <SplitTitle lines={['Tempo de obra', <span key="b" className="text-accent-light">é custo de capital.</span>]} />
@@ -46,7 +46,7 @@ export default function Investors() {
               Ao comprimir o ciclo de produção, o sistema modular antecipa a geração de receita, reduz a exposição
               de caixa e permite lançar empreendimentos em fases — com produto padronizado e preço fechado por escopo.
             </p>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-[24px] border border-white/10 sm:grid-cols-2">
+            <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[24px] border border-white/10 sm:grid-cols-2">
               {SEGMENTS.map((s, i) => (
                 <Reveal key={s.title} delay={i * 0.06} className="bg-white/[0.02] p-6">
                   <h3 className="flex items-center gap-3 text-xl font-semibold"><span className="h-1.5 w-1.5 bg-accent-light" />{s.title}</h3>

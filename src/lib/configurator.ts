@@ -32,9 +32,15 @@ export const configStore = {
   },
   setCount(kind: ModuleKind, delta: number) {
     const t = MODULE_TYPES.find((m) => m.kind === kind)!
-    configStore.set((s) => ({
-      counts: { ...s.counts, [kind]: Math.min(t.max, Math.max(t.min, s.counts[kind] + delta)) },
-    }))
+    configStore.set((s) => {
+      const counts = { ...s.counts, [kind]: Math.min(t.max, Math.max(t.min, s.counts[kind] + delta)) }
+      // sem suíte/studio não há o que elevar: volta ao térreo para não exibir estado inválido
+      const floors = counts.suite + counts.studio === 0 ? 1 : s.floors
+      return { counts, floors }
+    })
+  },
+  reset() {
+    configStore.set({ ...DEFAULT, counts: { ...DEFAULT.counts } })
   },
   loadComposition(kinds: ModuleKind[], floors: 1 | 2 = 1) {
     const counts: Record<ModuleKind, number> = { core: 0, living: 0, suite: 0, studio: 0, deck: 0 }

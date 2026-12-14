@@ -49,7 +49,7 @@ export default function Nav() {
             </a>
             <button
               onClick={() => setOpen((o) => !o)}
-              className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full border border-ink/15 lg:hidden"
               aria-label={open ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={open}
             >
