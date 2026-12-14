@@ -84,7 +84,7 @@ export default function Contact() {
   return (
     <section id="contato" className="relative overflow-hidden bg-accent py-28 text-white">
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
-      <div className="container-x relative grid gap-16 lg:grid-cols-12">
+      <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionLabel n="08" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
@@ -139,7 +139,7 @@ export default function Contact() {
                   </div>
                 )}
 
-                <div className="mt-8 grid gap-x-6 gap-y-2 md:grid-cols-2">
+                <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
                   <Field name="name" label="Nome completo" error={errors.name} autoComplete="name" />
                   <Field name="email" label="E-mail" type="email" error={errors.email} autoComplete="email" />
                   <Field name="phone" label="WhatsApp" type="tel" error={errors.phone} autoComplete="tel" placeholder="(11) 90000-0000" />

@@ -9,6 +9,10 @@ com configurador 3D em tempo real e captação qualificada de leads.
 |---|---|
 | Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
 | Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
+| Motor de implantação fiel às perspectivas do Bougainville | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
+| Planta real do loteamento: escolha de 1 a 4 lotes confrontantes | `public/data/bougainville-lotes.json` (3.609 lotes, 126 quadras, gerado da planta topográfica em AutoCAD, 1:2000) + `src/components/LotPicker.tsx` (SVG com zoom/pinça, busca por quadra/lote) |
+| Implantação no lote real | Testada/profundidade do terreno limitam as barras; recuos de estudo (`LOT_SETBACKS`), taxa de ocupação, coeficiente de aproveitamento e alerta quando o programa não cabe |
+| Render realista sem assets externos | Câmera em perspectiva com enquadramento automático, sol de fim de tarde, reflexos procedurais (`Lightformer`), texturas de pedra/ripado/deck geradas em canvas (`src/three/textures.ts`) |
 | Área, faixa de investimento e prazo recalculados ao vivo | `src/lib/configurator.ts` |
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
@@ -26,31 +30,37 @@ com configurador 3D em tempo real e captação qualificada de leads.
 - **Empreendimentos (loteamentos):** a operação é orientada a dados em `src/data/developments/`.
   O **Bougainville · Garanhuns-PE** (`bougainville.ts`) é o empreendimento em foco (`focus: true`).
   Imagens em `public/images/empreendimentos/<slug>/`. São **perspectivas ilustrativas** e o site as identifica como tal.
+- **Planta do loteamento:** polígonos reconstruídos automaticamente do PDF da planta topográfica (divisas traçadas em ~72% dos lotes,
+  estimadas pela numeração nos demais). Áreas ±3%. Antes de uso comercial: validar com a planta registrada, confirmar recuos
+  reais (Código de Obras de Garanhuns / regulamento do loteamento) e integrar a disponibilidade de cada lote.
 - **Pendências de conteúdo:** renders originais em alta resolução (os ambientes internos têm ~150 px de altura),
-  validação das áreas/quantitativos de cada tipologia, SVG oficial do logotipo e **planta de parcelamento do
-  Bougainville** (o mapa atual da Quadra A é esquemático, reconstituído da vista aérea).
+  validação das áreas/quantitativos de cada tipologia, SVG oficial do logotipo e conferência da planta reconstruída
+  contra a **planta registrada** do Bougainville.
 
 ## Como adicionar um loteamento
 
 1. Copie `src/data/developments/bougainville.ts` para `src/data/developments/<slug>.ts` e ajuste os dados:
    status operacional (`prospeccao` → `pre-lancamento` → `lancamento` → `em-obras` → `entregue`), fase, tipologias e mídia.
 2. Coloque as imagens em `public/images/empreendimentos/<slug>/` (WebP).
-3. Mapa de lotes (`map`, opcional): para quadras em grade use `gridBlock()`; para quadras irregulares informe o
-   polígono de cada lote (`shape`, **em metros, nunca em pixels**) direto da planta de parcelamento.
-   `source: 'planta-aprovada'` remove o selo de "mapa esquemático". Preencha `geo` (origem WGS84, rotação e fonte) e
-   `north` **somente** a partir de levantamento topográfico: a rosa dos ventos só aparece quando `north` existe.
+3. Planta de lotes (`plan`, opcional): gere `public/data/<slug>-lotes.json` no mesmo formato de
+   `bougainville-lotes.json` (polígonos **em metros, nunca em pixels**, `units: "m"`, ids únicos) e informe
+   `plan: { src, source, status }`. Use `status: 'registrada'` somente quando a geometria vier da planta registrada;
+   `'reconstruida'` mantém o aviso de que as áreas são aproximadas.
 4. Registre o objeto em `DEVELOPMENTS` (`src/data/developments/index.ts`).
 
-Com isso o site exibe automaticamente: seletor de empreendimentos (a partir de 2), card no portfólio, mapa de lotes
-com filtro "onde cabe" por tipologia e o empreendimento no formulário de contato.
+Com isso o site exibe automaticamente: seletor de empreendimentos (a partir de 2), card no portfólio, bloco
+"Planta do loteamento" com acesso ao seletor de lotes e o empreendimento no formulário de contato.
+O seletor de lotes do configurador lê a planta do empreendimento em foco (`FOCUS_DEVELOPMENT.plan.src`).
 
-**Regras de implantação:** cada tipologia declara `fit: { lots, corner? }` — quantos lotes contíguos da mesma frente
-ocupa e se exige esquina. O cálculo está em `src/lib/lots.ts`.
+**Regras de lotes:** a combinação de lotes vizinhos e o cálculo de frente/área estão em `src/lib/lots.ts`.
+Dois lotes só são considerados vizinhos quando compartilham divisa (mais de 2 m de contato); lotes que se tocam
+apenas por um vértice (diagonal) não podem ser unificados.
 
-**Disponibilidade de lotes:** hoje é estática (`status` por lote). Para venda real, a fonte da verdade deve ser o
-controle comercial (planilha/CRM) — o próximo passo é carregar os status via endpoint em vez de editar o código.
+**Disponibilidade de lotes:** ainda não é exibida. Para venda real, a fonte da verdade deve ser o controle
+comercial (planilha/CRM), com reserva validada no servidor — nunca status editado no código.
 
-**Deep links:** `#<slug>` abre o empreendimento; `#<slug>-lotes` vai direto ao mapa.
+**Deep links:** `#<slug>` abre o empreendimento; `#<slug>-lotes` vai ao bloco da planta;
+`?empreendimento=<slug>` também seleciona o empreendimento.
 
 ## Rodando
 

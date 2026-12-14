@@ -4,7 +4,6 @@ import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } fr
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
-import SiteMapView from './SiteMapView'
 
 function Img({ shot, className = '', eager = false }: { shot: Shot; className?: string; eager?: boolean }) {
   return (
@@ -35,7 +34,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
 
   return (
     <div id={dev.slug} className="scroll-mt-24">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-accent-light/40 px-3 py-1.5 text-accent-light">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-light" /> {DEVELOPMENT_STATUS_LABEL[dev.status]}{dev.phase && ` · ${dev.phase}`}
@@ -55,7 +54,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
         </div>
 
         {/* seletor de tipologias */}
-        <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-16 grid gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-16 grid grid-cols-1 gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {TYPOLOGIES.map((ty, i) => {
             const on = i === active
             return (
@@ -94,7 +93,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
             transition={{ duration: 0.5, ease: EASE }}
             className="mt-6"
           >
-            <div className="grid gap-6 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
                 <Img shot={t.cover} eager={active === 0} className="aspect-[16/9] h-full w-full object-cover" />
                 <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-[9px] text-white/70 backdrop-blur">
@@ -143,26 +142,39 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           </motion.div>
         </AnimatePresence>
 
-        {/* mapa de lotes */}
-        {dev.map && (
-          <div id={`${dev.slug}-lotes`} className="mt-24 scroll-mt-24">
-            <Reveal className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        {/* planta real do loteamento → escolha de lote no configurador */}
+        {dev.plan && (
+          <Reveal className="mt-24">
+            <div id={`${dev.slug}-lotes`} className="grid scroll-mt-24 grid-cols-1 gap-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-7 md:p-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
-                <span className="eyebrow text-accent-light">Mapa de lotes</span>
-                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Escolha o terreno, veja o que cabe nele.</h3>
+                <span className="eyebrow text-accent-light">Planta do loteamento</span>
+                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Escolha o lote real e veja a casa implantada nele.</h3>
+                <p className="mt-4 max-w-xl text-white/65">
+                  Busque sua quadra e seu lote, some lotes confrontantes e o motor 3D implanta o projeto com as medidas
+                  do terreno: testada, profundidade e área.
+                </p>
               </div>
-              <p className="text-white/55 lg:col-span-5">
-                Cada tipologia ocupa uma combinação de lotes contíguos. O mapa mostra onde cada residência pode ser
-                implantada e encaminha seu interesse direto ao comercial.
-              </p>
-            </Reveal>
-            <SiteMapView key={dev.slug} dev={dev} />
-          </div>
+              <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
+                {dev.focus ? (
+                  <a href="#configurador" className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                    Escolher lote na planta <ArrowUpRight size={16} />
+                  </a>
+                ) : (
+                  <span className="eyebrow text-white/60">Planta disponível com o comercial</span>
+                )}
+                <span className="text-xs text-white/55 lg:text-right">
+                  Fonte: {dev.plan.source}.{' '}
+                  {dev.plan.status === 'reconstruida' ? 'Traçado reconstruído, áreas aproximadas (±3%).' : 'Planta registrada.'}{' '}
+                  Disponibilidade confirmada pelo comercial.
+                </span>
+              </div>
+            </div>
+          </Reveal>
         )}
 
         {/* implantação */}
         {(dev.media.block || dev.media.implantation) && (
-          <div className="mt-20 grid gap-6 lg:grid-cols-12">
+          <div className="mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {dev.media.block && (
               <Reveal className="lg:col-span-7">
                 <figure className="overflow-hidden rounded-[28px] border border-white/10">

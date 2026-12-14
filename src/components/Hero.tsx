@@ -56,7 +56,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9, duration: 1, ease: EASE }}
-          className="pointer-events-auto mt-12 grid gap-8 md:grid-cols-12 md:items-end"
+          className="pointer-events-auto mt-12 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end"
         >
           <p className="max-w-md text-[17px] leading-relaxed text-ink/70 md:col-span-5">
             Precisão suíça, engenharia brasileira. Residências e empreendimentos em steel frame de alto desempenho,

@@ -78,7 +78,6 @@ export default function Developments() {
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {DEVELOPMENTS.map((d) => {
-              const available = d.map?.lots.filter((l) => l.status === 'disponivel').length
               return (
                 <li key={d.slug}>
                   <a
@@ -108,7 +107,7 @@ export default function Developments() {
                         {d.name} <ArrowUpRight size={18} className="text-white/55 transition-colors group-hover:text-accent-light" />
                       </span>
                       <span className="mt-auto pt-4 font-mono text-xs text-white/50">
-                        {[d.phase, `${d.typologies.length} tipologias`, available !== undefined && `${available} lotes disponíveis`].filter(Boolean).join(' · ')}
+                        {[d.phase, `${d.typologies.length} tipologias`, d.plan && 'planta de lotes'].filter(Boolean).join(' · ')}
                       </span>
                     </div>
                   </a>

@@ -1,66 +1,55 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gridBlock } from '../../data/developments/geometry'
 import { DEVELOPMENTS } from '../../data/developments'
-import { fitGroups, groupForLot, lotRange } from '../lots'
+import { adjacent, combine, connected, lotId, lotsLabel, type Lot, type Pt } from '../lots'
 
-const lots = gridBlock({
-  block: 'T', x: 0, width: 10, depth: 20, count: 6,
-  rows: [{ row: 'r', street: 'Rua Teste', y: 0, firstNumber: 1 }],
-  status: { 'T-03': 'vendido' },
-})
+/** lote retangular sintético (metros) */
+function rect(q: number, n: number, x: number, y: number, w = 10, d = 20): Lot {
+  const pts: Pt[] = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]
+  return { id: lotId(q, n), q, n, area: w * d, w, d, traced: true, pts, path: '', cx: x + w / 2, cy: y + d / 2 }
+}
 
-describe('gridBlock', () => {
-  it('gera lotes com área, testada e esquinas', () => {
-    expect(lots).toHaveLength(6)
-    expect(lots[0]).toMatchObject({ id: 'T-01', area: 200, front: 10, corner: true, status: 'disponivel' })
-    expect(lots[2].status).toBe('vendido')
-    expect(lots.filter((l) => l.corner).map((l) => l.id)).toEqual(['T-01', 'T-06'])
-  })
-})
+const a = rect(1, 1, 0, 0)
+const b = rect(1, 2, 10, 0) // divisa com a
+const c = rect(1, 3, 20, 0) // divisa com b
+const far = rect(1, 9, 200, 0)
+const corner = rect(1, 4, 10, 20) // só toca a num vértice
 
-describe('fitGroups', () => {
-  it('não combina lotes através de um lote indisponível', () => {
-    const ids = fitGroups(lots, { lots: 2 }).map((g) => g.map((l) => l.id).join('+'))
-    expect(ids).toEqual(['T-01+T-02', 'T-04+T-05', 'T-05+T-06'])
+describe('geometria de lotes', () => {
+  it('lotes que dividem uma divisa são confrontantes', () => {
+    expect(adjacent(a, b)).toBe(true)
+    expect(adjacent(b, c)).toBe(true)
   })
-
-  it('exige o lote de esquina quando a regra pede', () => {
-    const ids = fitGroups(lots, { lots: 3, corner: true }).map((g) => g.map((l) => l.id).join('+'))
-    expect(ids).toEqual(['T-04+T-05+T-06'])
+  it('tocar apenas um vértice não conta como confrontante', () => {
+    expect(adjacent(a, corner)).toBe(false)
   })
-
-  it('não mistura frentes diferentes da quadra', () => {
-    const twoRows = gridBlock({
-      block: 'R', x: 0, width: 10, depth: 20, count: 1,
-      rows: [{ row: 'a', street: 'A', y: 0, firstNumber: 1 }, { row: 'b', street: 'B', y: 20, firstNumber: 2 }],
-    })
-    expect(fitGroups(twoRows, { lots: 2 })).toHaveLength(0)
+  it('lotes distantes não são confrontantes', () => {
+    expect(adjacent(a, far)).toBe(false)
   })
-})
-
-describe('groupForLot', () => {
-  it('prioriza a combinação que começa no lote clicado', () => {
-    expect(groupForLot(lots, { lots: 2 }, 'T-05')!.map((l) => l.id)).toEqual(['T-05', 'T-06'])
+  it('conjunto conectado exige cadeia de divisas', () => {
+    expect(connected([a, b, c])).toBe(true)
+    expect(connected([a, c])).toBe(false)
+    expect(connected([a])).toBe(true)
   })
-  it('usa o lote como fim quando não cabe a partir dele', () => {
-    expect(groupForLot(lots, { lots: 2 }, 'T-02')!.map((l) => l.id)).toEqual(['T-01', 'T-02'])
+  it('combina testada, profundidade e área', () => {
+    expect(combine([a, b])).toEqual({ w: 20, d: 20, area: 400 })
   })
-  it('retorna undefined quando a tipologia não cabe', () => {
-    expect(groupForLot(lots, { lots: 4 }, 'T-01')).toBeUndefined()
-  })
-  it('descreve o intervalo de lotes', () => {
-    expect(lotRange(lots.slice(0, 1))).toBe('Lote T-01')
-    expect(lotRange(lots.slice(0, 2))).toBe('Lotes T-01 a T-02')
+  it('rótulo ordena e formata os lotes', () => {
+    expect(lotsLabel(27, [5, 4])).toBe('Quadra 27 · Lotes 04, 05')
+    expect(lotsLabel(3, [1])).toBe('Quadra 3 · Lote 01')
   })
 })
 
 describe('integridade dos empreendimentos', () => {
-  it.each(DEVELOPMENTS.map((d) => [d.slug, d] as const))('%s: ids únicos, unidades em metros e tipologias implantáveis', (_, d) => {
+  it.each(DEVELOPMENTS.map((d) => [d.slug, d] as const))('%s: slug, tipologias e planta válidos', (_, d) => {
     expect(d.slug).toMatch(/^[a-z0-9-]+$/)
     expect(new Set(d.typologies.map((t) => t.id)).size).toBe(d.typologies.length)
-    if (!d.map) return
-    expect(d.map.units).toBe('m')
-    expect(new Set(d.map.lots.map((l) => l.id)).size).toBe(d.map.lots.length)
-    d.typologies.forEach((t) => expect(t.fit.lots).toBeGreaterThan(0))
+    if (!d.plan) return
+    const raw = JSON.parse(readFileSync(resolve('public', d.plan.src.replace(/^\//, '')), 'utf8'))
+    expect(raw.meta.units).toBe('m')
+    expect(raw.lots.length).toBeGreaterThan(0)
+    const ids = raw.lots.map(([q, n]: [number, number]) => lotId(q, n))
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })

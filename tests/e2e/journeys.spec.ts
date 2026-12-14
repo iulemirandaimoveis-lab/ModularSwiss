@@ -24,38 +24,34 @@ test('P0 · página carrega sem erros de console', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('P0 · mapa de lotes: tipologia → lote → interesse chega ao formulário', async ({ page }) => {
-  await page.goto('/#bougainville-lotes')
-  const map = page.locator('#bougainville-lotes')
-  await map.getByRole('button', { name: 'Dupla', exact: true }).click()
-  await map.getByRole('button', { name: /^Lote A-15,/ }).click()
-  await expect(map.getByRole('heading', { name: 'Lote A-15' })).toBeVisible()
-  await expect(map.getByText(/Lotes A-15 a A-16/)).toBeVisible()
+test('P0 · planta real: buscar lote → terreno aplicado → anexado ao formulário', async ({ page }) => {
+  await page.goto('/#configurador')
+  const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
+  await search.scrollIntoViewIfNeeded()
+  await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
+  await search.fill('Quadra 27, lote 05')
+  await page.getByRole('button', { name: 'Ir', exact: true }).click()
+  await expect(page.getByText('Quadra 27 · Lote 05')).toBeVisible()
 
-  // estado compartilhável por URL
-  await expect(page).toHaveURL(/empreendimento=bougainville/)
-  await expect(page).toHaveURL(/tipologia=dupla/)
-  await expect(page).toHaveURL(/lote=A-15/)
-
-  await map.getByRole('link', { name: /Tenho interesse/ }).click()
-  const form = page.locator('#contato form')
-  await expect(form.getByText('Bougainville · Lotes A-15 a A-16 · Residência Dupla')).toBeVisible()
-  await expect(form.locator('select[name="development"]')).toHaveValue('bougainville')
+  // mesma sessão (sem recarregar): o estado do configurador vive em memória
+  await page.evaluate(() => (window.location.hash = '#contato'))
+  await expect(page.locator('#contato form').getByText(/Bougainville, Quadra 27, lote 05/)).toBeVisible()
 })
 
-test('P1 · link compartilhado restaura a seleção do mapa', async ({ page }) => {
-  await page.goto('/?empreendimento=bougainville&tipologia=esquina&lote=A-20#bougainville-lotes')
-  const map = page.locator('#bougainville-lotes')
-  await expect(map.getByRole('heading', { name: 'Lote A-20' })).toBeVisible()
-  await expect(map.getByText(/Lotes A-17 a A-20/)).toBeVisible()
+test('P1 · empreendimento em foco leva à planta de lotes', async ({ page }) => {
+  await page.goto('/#bougainville-lotes')
+  await page.getByRole('link', { name: /Escolher lote na planta/ }).click()
+  await expect(page).toHaveURL(/#configurador/)
 })
 
-test('P1 · mapa operável por teclado', async ({ page }) => {
-  await page.goto('/#bougainville-lotes')
-  const lot = page.locator('#bougainville-lotes').getByRole('button', { name: /^Lote A-03,/ })
-  await lot.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('#bougainville-lotes').getByRole('heading', { name: 'Lote A-03' })).toBeVisible()
+test('P1 · lote inexistente gera mensagem clara (prevenção de erro)', async ({ page }) => {
+  await page.goto('/#configurador')
+  const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
+  await search.scrollIntoViewIfNeeded()
+  await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
+  await search.fill('Quadra 27, lote 999')
+  await page.getByRole('button', { name: 'Ir', exact: true }).click()
+  await expect(page.getByText(/Lote 999 da quadra 27 não encontrado/)).toBeVisible()
 })
 
 test('P0 · formulário valida campos obrigatórios', async ({ page }) => {

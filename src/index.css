@@ -27,7 +27,9 @@
 }
 
 @layer base {
-  html { scroll-behavior: auto; }
+  html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+  /* rede de segurança: nenhum elemento decorativo pode gerar rolagem horizontal */
+  html, body { overflow-x: clip; }
   body {
     @apply bg-paper text-ink font-sans antialiased;
     font-feature-settings: "ss01", "cv11";

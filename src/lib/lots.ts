@@ -1,40 +1,152 @@
-import type { FitRule, Lot, LotStatus } from '../data/developments'
-
-const SELLABLE: LotStatus[] = ['disponivel']
-
-export const isSellable = (l: Lot) => SELLABLE.includes(l.status)
-
-/** Agrupa os lotes por frente de quadra, ordenados pela posição. */
-function byRow(lots: Lot[]) {
-  const rows = new Map<string, Lot[]>()
-  lots.forEach((l) => rows.set(l.row, [...(rows.get(l.row) ?? []), l]))
-  rows.forEach((r) => r.sort((a, b) => a.col - b.col))
-  return [...rows.values()]
-}
-
 /**
- * Todas as combinações de lotes contíguos e disponíveis em que a tipologia cabe.
- * Regra de esquina: o conjunto precisa incluir o lote de esquina da frente.
+ * Plantas reais dos loteamentos. A primeira é a do Bougainville (Garanhuns-PE), reconstruída da
+ * planta topográfica em AutoCAD (escala 1:2000). Coordenadas em metros, origem no canto superior
+ * esquerdo da planta. Áreas e testadas são aproximadas (±3%): validar com a planta registrada antes de vender.
+ * O caminho de cada planta vem do registro de empreendimentos (`Development.plan.src`).
  */
-export function fitGroups(lots: Lot[], fit: FitRule): Lot[][] {
-  const groups: Lot[][] = []
-  byRow(lots).forEach((row) => {
-    for (let i = 0; i + fit.lots <= row.length; i++) {
-      const win = row.slice(i, i + fit.lots)
-      const contiguous = win.every((l, k) => k === 0 || l.col === win[k - 1].col + 1)
-      if (!contiguous || !win.every(isSellable)) continue
-      if (fit.corner && !win.some((l) => l.corner)) continue
-      groups.push(win)
-    }
+
+export type Pt = [number, number]
+
+export interface Lot {
+  id: string
+  q: number
+  n: number
+  area: number
+  /** testada × profundidade do retângulo mínimo (m) */
+  w: number
+  d: number
+  /** true = contorno traçado da planta; false = divisa estimada (linhas interrompidas no CAD) */
+  traced: boolean
+  pts: Pt[]
+  path: string
+  cx: number
+  cy: number
+}
+
+export interface LotMap {
+  meta: { name: string; source: string; width: number; height: number; note: string }
+  quadras: { q: number; x: number; y: number }[]
+  streets: { t: string; x: number; y: number; a: number }[]
+  lots: Lot[]
+  byId: Map<string, Lot>
+}
+
+type Raw = {
+  meta: LotMap['meta']
+  quadras: [number, number, number][]
+  streets: [string, number, number, number][]
+  lots: [number, number, number, number, number, 0 | 1, number[]][]
+}
+
+export const lotId = (q: number, n: number) => `${q}-${String(n).padStart(2, '0')}`
+
+/** cache por planta: cada loteamento tem o seu arquivo (Development.plan.src) */
+const cache = new Map<string, Promise<LotMap>>()
+
+export function loadLotMap(src: string): Promise<LotMap> {
+  const hit = cache.get(src)
+  if (hit) return hit
+  const pending = fetch(src)
+    .then((r) => {
+      if (!r.ok) throw new Error(`planta indisponível (${r.status})`)
+      return r.json() as Promise<Raw>
+    })
+    .then((raw) => {
+      const lots = raw.lots.map(([q, n, area, w, d, traced, flat]) => {
+        const pts: Pt[] = []
+        for (let i = 0; i < flat.length; i += 2) pts.push([flat[i], flat[i + 1]])
+        const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length
+        const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length
+        return {
+          id: lotId(q, n), q, n, area, w, d, traced: traced === 1, pts, cx, cy,
+          path: `M${pts.map((p) => p.join(' ')).join('L')}Z`,
+        }
+      })
+      return {
+        meta: raw.meta,
+        quadras: raw.quadras.map(([q, x, y]) => ({ q, x, y })),
+        streets: raw.streets.map(([t, x, y, a]) => ({ t, x, y, a })),
+        lots,
+        byId: new Map(lots.map((l) => [l.id, l])),
+      }
+    })
+    .catch((e) => {
+      cache.delete(src) // permite nova tentativa após falha de rede
+      throw e
+    })
+  cache.set(src, pending)
+  return pending
+}
+
+/* ---------------- geometria ---------------- */
+
+function segDist(p: Pt, a: Pt, b: Pt) {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const L = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+}
+
+/** Lotes confrontantes: compartilham uma divisa (não apenas um vértice). */
+export function adjacent(a: Lot, b: Lot) {
+  if (Math.hypot(a.cx - b.cx, a.cy - b.cy) > 40) return false
+  const near = (P: Lot, Q: Lot) =>
+    P.pts.filter((p) => Q.pts.some((_, i) => segDist(p, Q.pts[i], Q.pts[(i + 1) % Q.pts.length]) < 1))
+  // pontos de contato das duas plantas; divisa = contato com extensão (> MIN_SHARED m),
+  // não um único vértice comum (lotes em diagonal)
+  const touch = [...near(a, b), ...near(b, a)]
+  return touch.some((p, i) => touch.slice(i + 1).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > MIN_SHARED))
+}
+
+/** extensão mínima (m) de divisa comum para dois lotes serem confrontantes */
+const MIN_SHARED = 2
+
+export function connected(lots: Lot[]) {
+  if (lots.length <= 1) return true
+  const seen = new Set([lots[0].id])
+  const stack = [lots[0]]
+  while (stack.length) {
+    const cur = stack.pop()!
+    lots.forEach((l) => {
+      if (!seen.has(l.id) && adjacent(cur, l)) {
+        seen.add(l.id)
+        stack.push(l)
+      }
+    })
+  }
+  return seen.size === lots.length
+}
+
+/** Eixos do lote: u = direção da testada (lado curto), v = profundidade. */
+function axes(l: Lot): { u: Pt; v: Pt } {
+  // maior lado do polígono define a profundidade
+  let best = { len: 0, dir: [1, 0] as Pt }
+  l.pts.forEach((p, i) => {
+    const q = l.pts[(i + 1) % l.pts.length]
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1])
+    if (len > best.len) best = { len, dir: [(q[0] - p[0]) / len, (q[1] - p[1]) / len] }
   })
-  return groups
+  const v = best.dir
+  return { u: [-v[1], v[0]], v }
 }
 
-/** Melhor combinação que contém o lote clicado (prioriza a que começa nele). */
-export function groupForLot(lots: Lot[], fit: FitRule, lotId: string): Lot[] | undefined {
-  const candidates = fitGroups(lots, fit).filter((g) => g.some((l) => l.id === lotId))
-  return candidates.find((g) => g[0].id === lotId) ?? candidates.find((g) => g.at(-1)!.id === lotId) ?? candidates[0]
+/** Dimensões do conjunto de lotes nos eixos do primeiro lote (testada × profundidade). */
+export function combine(lots: Lot[]) {
+  const { u, v } = axes(lots[0])
+  const all = lots.flatMap((l) => l.pts)
+  const pu = all.map((p) => p[0] * u[0] + p[1] * u[1])
+  const pv = all.map((p) => p[0] * v[0] + p[1] * v[1])
+  const w = Math.max(...pu) - Math.min(...pu)
+  const d = Math.max(...pv) - Math.min(...pv)
+  return {
+    w: Math.round(w * 10) / 10,
+    d: Math.round(d * 10) / 10,
+    area: Math.round(lots.reduce((a, l) => a + l.area, 0)),
+  }
 }
 
-export const lotRange = (group: Lot[]) =>
-  group.length === 1 ? `Lote ${group[0].id}` : `Lotes ${group[0].id} a ${group.at(-1)!.id}`
+export function lotsLabel(q: number, ns: number[]) {
+  const s = [...ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0'))
+  return `Quadra ${q} · ${s.length > 1 ? 'Lotes' : 'Lote'} ${s.join(', ')}`
+}

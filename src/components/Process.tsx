@@ -14,7 +14,7 @@ export default function Process() {
       <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
         <div className="container-x pt-24 lg:pt-0">
           <SectionLabel n="02">Processo</SectionLabel>
-          <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
               <SplitTitle lines={['Da fábrica', <span key="b" className="text-stone">às chaves em</span>, '17 semanas.']} />
             </h2>
@@ -36,7 +36,7 @@ export default function Process() {
         </motion.ol>
 
         {/* mobile/tablet */}
-        <ol className="container-x mt-12 grid gap-4 pb-24 lg:hidden">
+        <ol className="container-x mt-12 grid grid-cols-1 gap-4 pb-24 lg:hidden">
           {PROCESS.map((p, i) => (
             <Reveal as="li" key={p.n} delay={i * 0.05}>
               <Step {...p} />
