@@ -73,7 +73,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
               >
                 <Img shot={ty.thumb} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 <span className="min-w-0">
-                  <span className={`eyebrow ${on ? 'text-accent-light' : 'text-white/40'}`}>{ty.code} · {ty.lot}</span>
+                  <span className={`eyebrow ${on ? 'text-accent-light' : 'text-white/55'}`}>{ty.code} · {ty.lot}</span>
                   <span className="mt-1 block truncate text-lg font-semibold tracking-tight">{ty.name}</span>
                   <span className="font-mono text-xs text-white/50">≈ {ty.builtArea} m² construídos</span>
                 </span>
@@ -128,8 +128,8 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
 
             {/* ambientes */}
             <div className="mt-6">
-              <span className="eyebrow text-white/40">Ambientes</span>
-              <ul className="mt-3 flex gap-3 overflow-x-auto pb-2" data-lenis-prevent>
+              <span className="eyebrow text-white/55">Ambientes</span>
+              <ul className="mt-3 flex gap-3 overflow-x-auto rounded-2xl pb-2" data-lenis-prevent tabIndex={0} aria-label={`Ambientes da ${t.name} (role para ver mais)`}>
                 {t.gallery.map((g) => (
                   <li key={g.src} className="shrink-0">
                     <figure>
@@ -197,7 +197,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           </div>
         )}
 
-        <p className="mt-8 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-white/35">
+        <p className="mt-8 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-white/55">
           {dev.disclaimer}
         </p>
     </div>
@@ -207,9 +207,9 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
 function Spec({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div className="bg-ink p-4">
-      <dt className="eyebrow flex items-center gap-2 !text-[9px] text-white/45">{icon} {label}</dt>
+      <dt className="eyebrow flex items-center gap-2 !text-[9px] text-white/55">{icon} {label}</dt>
       <dd className="mt-2 font-semibold">{value}</dd>
-      {sub && <dd className="text-xs text-white/45">{sub}</dd>}
+      {sub && <dd className="text-xs text-white/55">{sub}</dd>}
     </div>
   )
 }

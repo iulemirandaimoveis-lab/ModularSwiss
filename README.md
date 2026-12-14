@@ -36,8 +36,9 @@ com configurador 3D em tempo real e captação qualificada de leads.
    status operacional (`prospeccao` → `pre-lancamento` → `lancamento` → `em-obras` → `entregue`), fase, tipologias e mídia.
 2. Coloque as imagens em `public/images/empreendimentos/<slug>/` (WebP).
 3. Mapa de lotes (`map`, opcional): para quadras em grade use `gridBlock()`; para quadras irregulares informe o
-   polígono de cada lote (`shape`, em metros) direto da planta de parcelamento. `source: 'planta-aprovada'` remove o
-   selo de "mapa esquemático".
+   polígono de cada lote (`shape`, **em metros, nunca em pixels**) direto da planta de parcelamento.
+   `source: 'planta-aprovada'` remove o selo de "mapa esquemático". Preencha `geo` (origem WGS84, rotação e fonte) e
+   `north` **somente** a partir de levantamento topográfico: a rosa dos ventos só aparece quando `north` existe.
 4. Registre o objeto em `DEVELOPMENTS` (`src/data/developments/index.ts`).
 
 Com isso o site exibe automaticamente: seletor de empreendimentos (a partir de 2), card no portfólio, mapa de lotes
@@ -58,7 +59,20 @@ npm install
 npm run dev        # desenvolvimento
 npm run build      # typecheck + build de produção em dist/
 npm run lint
+npm test           # testes unitários (regras de lotes e estimativa)
+npm run test:e2e   # Playwright: jornadas P0/P1 + acessibilidade (axe) em desktop e mobile
+npm run check      # lint + typecheck + unit + build (o mesmo que o CI roda)
 ```
+
+## Qualidade
+
+- **Critérios de aceite:** build, lint e typecheck limpos; jornadas P0 cobertas por E2E; zero violações
+  *serious/critical* do axe (WCAG 2.2 AA); sem rolagem horizontal no mobile.
+- **CI:** `.github/workflows/ci.yml` roda as duas suítes em todo PR.
+- **Auditoria:** `docs/auditoria-2026-12.md` registra baseline, achados, correções e riscos abertos.
+- **Leads:** o payload do formulário inclui empreendimento, lotes, tipologia e origem (UTM, gclid/fbclid, referrer,
+  página de entrada).
+- **Links compartilháveis do mapa:** `/?empreendimento=bougainville&tipologia=dupla&lote=A-15#bougainville-lotes`.
 
 ## Configuração
 

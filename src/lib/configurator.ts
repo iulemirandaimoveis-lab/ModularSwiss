@@ -102,6 +102,16 @@ export function layoutModules(s: ConfigState): PlacedModule[] {
   return all.map((m) => ({ ...m, x: m.x - center }))
 }
 
+/** Premissas da estimativa — fonte única para o cálculo e para o texto exibido ao usuário */
+export const ESTIMATE = {
+  twoFloorFactor: 1.06,
+  rangeLow: 0.92,
+  rangeHigh: 1.1,
+  baseWeeks: 14,
+  weeksPerModule: 0.6,
+  twoFloorWeeks: 2,
+} as const
+
 export function estimate(s: ConfigState) {
   const finish = FINISHES.find((f) => f.id === s.finish)!
   let built = 0
@@ -113,16 +123,16 @@ export function estimate(s: ConfigState) {
     if (t.built) built += area
     else deck += area
   })
-  const base = built * finish.pricePerM2 * (s.floors === 2 ? 1.06 : 1) + deck * DECK_PRICE_PER_M2
+  const base = built * finish.pricePerM2 * (s.floors === 2 ? ESTIMATE.twoFloorFactor : 1) + deck * DECK_PRICE_PER_M2
   const total = base * (1 + SITE_WORKS_FACTOR)
-  const weeks = 14 + Math.ceil(modules * 0.6) + (s.floors === 2 ? 2 : 0)
+  const weeks = ESTIMATE.baseWeeks + Math.ceil(modules * ESTIMATE.weeksPerModule) + (s.floors === 2 ? ESTIMATE.twoFloorWeeks : 0)
   return {
     finish,
     built,
     deck,
     modules,
-    low: Math.round((total * 0.92) / 1000) * 1000,
-    high: Math.round((total * 1.1) / 1000) * 1000,
+    low: Math.round((total * ESTIMATE.rangeLow) / 1000) * 1000,
+    high: Math.round((total * ESTIMATE.rangeHigh) / 1000) * 1000,
     weeks,
   }
 }

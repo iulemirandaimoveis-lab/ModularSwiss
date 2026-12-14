@@ -64,6 +64,8 @@ export const bougainville: Development = {
   map: {
     viewBox: [0, 0, W, H],
     source: 'esquematico',
+    units: 'm',
+    // sem `geo` e sem `north`: orientação ainda não levantada — o mapa não exibe norte
     note: 'Mapa esquemático da Quadra A. Lotes, dimensões e disponibilidade são confirmados pelo comercial e pela planta de parcelamento aprovada.',
     streets: [
       { name: 'Rua Projetada 01', shape: rect(0, 0, W, ST), label: { at: [W / 2, ST / 2] } },

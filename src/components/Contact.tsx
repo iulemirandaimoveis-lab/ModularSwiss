@@ -6,6 +6,7 @@ import { estimate, summary, useConfig } from '../lib/configurator'
 import { SITE, compactBrl } from '../lib/site'
 import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
+import { getAttribution } from '../lib/attribution'
 
 const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Corporativo']
 const TIMING = ['Até 6 meses', '6 a 12 meses', 'Acima de 12 meses', 'Ainda avaliando']
@@ -42,6 +43,8 @@ export default function Contact() {
       configuration: attach ? summary(config) : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
       source: 'site-modularswiss',
+      attribution: getAttribution() ?? undefined,
+      submittedAt: new Date().toISOString(),
     }
     setStatus('sending')
 
@@ -83,7 +86,7 @@ export default function Contact() {
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionLabel n="08" dark accent="text-ink"><span className="text-white/80">Estudo técnico</span></SectionLabel>
+          <SectionLabel n="08" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
             <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>
@@ -166,15 +169,15 @@ export default function Contact() {
                 </div>
 
                 <label className="mt-8 flex cursor-pointer items-start gap-4 rounded-2xl border border-ink/10 bg-white p-4">
-                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-1 h-4 w-4 accent-[#2E4B3F]" />
+                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#2E4B3F]" />
                   <span className="text-sm">
                     <span className="font-medium">Anexar minha configuração</span>
-                    <span className="mt-1 block text-xs text-ink/55">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
+                    <span className="mt-1 block text-xs text-ink/70">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
                   </span>
                 </label>
 
-                <label className="mt-4 flex items-start gap-3 text-xs text-ink/60">
-                  <input type="checkbox" name="consent" value="sim" className="mt-0.5 h-4 w-4 accent-[#2E4B3F]" />
+                <label className="mt-4 flex items-start gap-3 text-xs text-ink/70">
+                  <input type="checkbox" name="consent" value="sim" className="h-5 w-5 shrink-0 accent-[#2E4B3F]" />
                   <span>
                     Autorizo o uso dos meus dados para contato sobre esta solicitação, conforme a LGPD.
                     {errors.consent && <span className="block text-swiss">{errors.consent}</span>}

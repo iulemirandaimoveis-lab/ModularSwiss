@@ -100,6 +100,25 @@ export interface SiteMap {
   /** áreas verdes, praças, portaria etc. */
   features?: { name: string; shape: Point[]; kind: 'verde' | 'equipamento' }[]
   lots: Lot[]
+  /**
+   * Referência espacial. As coordenadas são SEMPRE em metros (nunca pixels),
+   * num plano local cuja origem é o canto superior esquerdo do desenho.
+   * `geo` ancora esse plano em WGS84 quando houver levantamento topográfico;
+   * sem ele, o mapa não deve ser tratado como dado geográfico.
+   */
+  units: 'm'
+  geo?: {
+    /** [latitude, longitude] da origem (0,0) do desenho */
+    origin: [number, number]
+    /** rotação, em graus, do eixo Y do desenho em relação ao norte verdadeiro */
+    rotation: number
+    /** origem do dado, ex.: "Levantamento planialtimétrico 2026 · SIRGAS 2000" */
+    source: string
+  }
+  /**
+   * Azimute do norte no desenho (graus, horário a partir do topo).
+   * Só preencher com dado confiável — a rosa dos ventos aparece apenas quando definido.
+   */
   north?: number
   /** origem do desenho — deixa explícito se é esquemático ou planta oficial */
   source: 'esquematico' | 'planta-aprovada'

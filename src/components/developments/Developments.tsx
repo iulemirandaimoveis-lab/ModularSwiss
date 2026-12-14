@@ -4,6 +4,7 @@ import {
   DEVELOPMENT_STATUS_LABEL, DEVELOPMENTS, FOCUS_DEVELOPMENT, getDevelopment,
 } from '../../data/developments'
 import { interestStore } from '../../lib/interest'
+import { readParam } from '../../lib/urlState'
 import { Reveal, SectionLabel } from '../Primitives'
 import DevelopmentShowcase from './DevelopmentShowcase'
 
@@ -13,8 +14,11 @@ const slugFromHash = () => {
   return DEVELOPMENTS.find((d) => h === d.slug || h.startsWith(`${d.slug}-`))?.slug
 }
 
+/** Empreendimento indicado pela URL: hash (#slug) ou link compartilhado (?empreendimento=slug) */
+const slugFromUrl = () => slugFromHash() ?? getDevelopment(readParam('empreendimento'))?.slug
+
 export default function Developments() {
-  const [slug, setSlug] = useState(() => slugFromHash() ?? FOCUS_DEVELOPMENT.slug)
+  const [slug, setSlug] = useState(() => slugFromUrl() ?? FOCUS_DEVELOPMENT.slug)
   const dev = getDevelopment(slug) ?? FOCUS_DEVELOPMENT
   const multi = DEVELOPMENTS.length > 1
 
@@ -99,9 +103,9 @@ export default function Developments() {
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <span className="eyebrow flex items-center gap-2 text-white/45"><MapPin size={12} /> {d.city} · {d.state}</span>
+                      <span className="eyebrow flex items-center gap-2 text-white/55"><MapPin size={12} /> {d.city} · {d.state}</span>
                       <span className="mt-2 flex items-center justify-between text-2xl font-semibold tracking-tight">
-                        {d.name} <ArrowUpRight size={18} className="text-white/40 transition-colors group-hover:text-accent-light" />
+                        {d.name} <ArrowUpRight size={18} className="text-white/55 transition-colors group-hover:text-accent-light" />
                       </span>
                       <span className="mt-auto pt-4 font-mono text-xs text-white/50">
                         {[d.phase, `${d.typologies.length} tipologias`, available !== undefined && `${available} lotes disponíveis`].filter(Boolean).join(' · ')}
@@ -121,7 +125,7 @@ export default function Developments() {
                   <Plus size={18} />
                 </span>
                 <span>
-                  <span className="eyebrow text-white/45">Próximo loteamento</span>
+                  <span className="eyebrow text-white/55">Próximo loteamento</span>
                   <span className="mt-2 block text-2xl font-semibold tracking-tight">Tem um loteamento?</span>
                   <span className="mt-2 block text-sm text-white/55">
                     Loteadores e proprietários de glebas: avaliamos a área e estruturamos a operação de construção

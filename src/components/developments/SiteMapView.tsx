@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Check, Info, MousePointerClick, X } from 'lucide-react'
 import {
   LOT_STATUS_LABEL, type Development, type Lot, type LotStatus, type Typology,
@@ -8,19 +8,45 @@ import { centroid, toPath } from '../../data/developments/geometry'
 import { fitGroups, groupForLot, isSellable, lotRange } from '../../lib/lots'
 import { interestStore } from '../../lib/interest'
 import { EASE } from '../../lib/motion'
+import { readParam, writeParams } from '../../lib/urlState'
+
+/** Rótulo curto exibido no próprio lote — o status nunca depende só da cor */
+const STATUS_SHORT: Partial<Record<LotStatus, string>> = {
+  reservado: 'RESERV.',
+  vendido: 'VENDIDO',
+  'em-obra': 'EM OBRA',
+  indisponivel: 'INDISP.',
+}
 
 const STATUS_STYLE: Record<LotStatus, { fill: string; stroke: string; text: string }> = {
   disponivel: { fill: 'rgba(255,255,255,0.05)', stroke: 'rgba(255,255,255,0.28)', text: 'rgba(255,255,255,0.75)' },
   reservado: { fill: 'rgba(201,162,122,0.28)', stroke: '#C9A27A', text: '#E8D3BC' },
-  vendido: { fill: 'rgba(107,111,114,0.55)', stroke: 'rgba(255,255,255,0.12)', text: 'rgba(255,255,255,0.4)' },
+  vendido: { fill: 'rgba(107,111,114,0.55)', stroke: 'rgba(255,255,255,0.12)', text: 'rgba(255,255,255,0.7)' },
   'em-obra': { fill: 'rgba(46,75,63,0.8)', stroke: '#7FA892', text: '#DDE9E2' },
-  indisponivel: { fill: 'rgba(255,255,255,0.02)', stroke: 'rgba(255,255,255,0.08)', text: 'rgba(255,255,255,0.25)' },
+  indisponivel: { fill: 'rgba(255,255,255,0.02)', stroke: 'rgba(255,255,255,0.08)', text: 'rgba(255,255,255,0.55)' },
 }
 
 export default function SiteMapView({ dev }: { dev: Development }) {
   const map = dev.map!
-  const [filter, setFilter] = useState<string | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
+  // estado inicial vindo da URL, só se ela se refere a este empreendimento
+  const fromUrl = readParam('empreendimento') === dev.slug
+  const [filter, setFilter] = useState<string | null>(() => {
+    const t = fromUrl ? readParam('tipologia') : null
+    return dev.typologies.some((x) => x.id === t) ? t : null
+  })
+  const [selected, setSelected] = useState<string | null>(() => {
+    const l = fromUrl ? readParam('lote') : null
+    return map.lots.some((x) => x.id === l) ? l : null
+  })
+
+  useEffect(() => {
+    if (!filter && !selected && readParam('empreendimento') !== dev.slug) return
+    writeParams({
+      empreendimento: filter || selected ? dev.slug : null,
+      tipologia: filter,
+      lote: selected,
+    })
+  }, [dev.slug, filter, selected])
 
   const typology = dev.typologies.find((t) => t.id === filter)
   const eligible = useMemo(() => {
@@ -52,7 +78,7 @@ export default function SiteMapView({ dev }: { dev: Development }) {
       <div className="min-w-0 lg:col-span-8">
         {/* filtro por tipologia */}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar lotes por tipologia">
-          <span className="eyebrow mr-2 text-white/40">Onde cabe</span>
+          <span className="eyebrow mr-2 text-white/55">Onde cabe</span>
           {[null, ...dev.typologies.map((t) => t.id)].map((id) => {
             const t = dev.typologies.find((x) => x.id === id)
             const on = filter === id
@@ -149,9 +175,30 @@ export default function SiteMapView({ dev }: { dev: Development }) {
                   >
                     {String(l.number).padStart(2, '0')}
                   </text>
+                  {STATUS_SHORT[l.status] && !inGroup && (
+                    <text
+                      x={cx}
+                      y={cy + 3 * unit}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={1.3 * unit}
+                      letterSpacing={0.15 * unit}
+                      fill={st.text}
+                      className="pointer-events-none font-mono"
+                    >
+                      {STATUS_SHORT[l.status]}
+                    </text>
+                  )}
                 </g>
               )
             })}
+            {map.north !== undefined && (
+              <g transform={`translate(${vx + vw - 6 * unit} ${vy + vh - 6 * unit}) rotate(${map.north})`} aria-label="Norte">
+                <circle r={3.2 * unit} fill="rgba(26,29,31,0.8)" stroke="rgba(255,255,255,0.3)" strokeWidth={0.2} />
+                <path d={`M0,${-2.4 * unit}L${unit},${unit}L0,${0.3 * unit}L${-unit},${unit}Z`} fill="#F2F2F0" />
+                <text y={-3.8 * unit} textAnchor="middle" fontSize={1.6 * unit} fill="rgba(255,255,255,0.7)" className="font-mono">N</text>
+              </g>
+            )}
           </svg>
           </div>
 
@@ -160,7 +207,7 @@ export default function SiteMapView({ dev }: { dev: Development }) {
               {statusesInUse.map((s) => (
                 <li key={s} className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-sm border" style={{ background: STATUS_STYLE[s].fill, borderColor: STATUS_STYLE[s].stroke }} />
-                  {LOT_STATUS_LABEL[s]} <span className="font-mono text-white/35">{counts[s]}</span>
+                  {LOT_STATUS_LABEL[s]} <span className="font-mono text-white/55">{counts[s]}</span>
                 </li>
               ))}
               {typology && (
@@ -170,7 +217,7 @@ export default function SiteMapView({ dev }: { dev: Development }) {
               )}
             </ul>
             {map.source === 'esquematico' && (
-              <span className="eyebrow !text-[9px] text-white/35">Mapa esquemático</span>
+              <span className="eyebrow !text-[9px] text-white/55">Mapa esquemático</span>
             )}
           </figcaption>
         </figure>
@@ -208,14 +255,14 @@ export default function SiteMapView({ dev }: { dev: Development }) {
 
               {isSellable(lot) ? (
                 <>
-                  <span className="eyebrow mt-6 text-white/40">Tipologias que cabem aqui</span>
+                  <span className="eyebrow mt-6 text-white/55">Tipologias que cabem aqui</span>
                   <ul className="mt-3 space-y-2 text-sm">
                     {dev.typologies.map((t) => {
                       const ok = fits(lot).includes(t)
                       return (
-                        <li key={t.id} className={`flex items-center gap-2 ${ok ? 'text-white/85' : 'text-white/30 line-through'}`}>
+                        <li key={t.id} className={`flex items-center gap-2 ${ok ? 'text-white/85' : 'text-white/55 line-through'}`}>
                           {ok ? <Check size={14} className="text-accent-light" /> : <X size={14} />}
-                          {t.name} <span className="font-mono text-xs text-white/40">· {t.lot}</span>
+                          {t.name} <span className="font-mono text-xs text-white/55">· {t.lot}</span>
                         </li>
                       )
                     })}
@@ -263,7 +310,7 @@ export default function SiteMapView({ dev }: { dev: Development }) {
                 <Cell label="Lotes no mapa" value={String(map.lots.length)} />
                 <Cell label="Disponíveis" value={String(counts.disponivel ?? 0)} />
               </dl>
-              {map.note && <p className="mt-auto pt-8 text-xs leading-relaxed text-white/40">{map.note}</p>}
+              {map.note && <p className="mt-auto pt-8 text-xs leading-relaxed text-white/55">{map.note}</p>}
             </motion.div>
           )}
         </AnimatePresence>
@@ -285,7 +332,7 @@ function toInterest(dev: Development, lots: Lot[], typology?: Typology) {
 function Cell({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
   return (
     <div className={`bg-ink p-4 ${wide ? 'col-span-2' : ''}`}>
-      <dt className="eyebrow !text-[9px] text-white/45">{label}</dt>
+      <dt className="eyebrow !text-[9px] text-white/55">{label}</dt>
       <dd className="mt-2 font-semibold">{value}</dd>
     </div>
   )

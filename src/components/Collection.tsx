@@ -37,7 +37,7 @@ export default function Collection() {
                     <h3 className="text-4xl font-semibold tracking-[-0.04em]">{m.name}</h3>
                     <span className="font-mono text-sm text-stone">{m.area} m²</span>
                   </div>
-                  <p className="mt-2 text-sm text-ink/60">{m.rooms}</p>
+                  <p className="mt-2 text-sm text-ink/70">{m.rooms}</p>
                   <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-ink/10 pt-5 text-sm">
                     <div>
                       <dt className="eyebrow !text-[9px] text-stone">A partir de*</dt>
@@ -48,7 +48,7 @@ export default function Collection() {
                       <dd className="mt-1 font-semibold">{m.modules}</dd>
                     </div>
                   </dl>
-                  <p className="mt-4 text-xs leading-relaxed text-ink/50">{m.use}</p>
+                  <p className="mt-4 text-xs leading-relaxed text-ink/70">{m.use}</p>
                   <a
                     href="#configurador"
                     onClick={() => configStore.loadComposition(m.composition, m.composition.length > 5 ? 2 : 1)}
