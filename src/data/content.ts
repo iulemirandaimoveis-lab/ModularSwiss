@@ -52,15 +52,16 @@ export interface Finish {
 }
 
 /**
- * Acabamentos calibrados pelas perspectivas do Bougainville:
- * molduras grafite, porcelanato/pedra em grande formato, ripado de madeira e vidro.
+ * Linhas de fachada Modular Swiss — nomeadas por paisagens alpinas cuja
+ * arquitetura inspira a materialidade de cada linha (independente do loteamento).
+ * `tier` descreve a materialidade, não uma hierarquia: preço já diferencia as linhas.
  */
 export const FINISHES: Finish[] = [
   {
     id: 'graphite',
-    name: 'Bougainville',
-    tier: 'Assinatura',
-    description: 'Molduras grafite, porcelanato pedra em grande formato, ripado de madeira e caixilhos pretos — a linguagem das casas do Bougainville.',
+    name: 'Engadin',
+    tier: 'Pedra',
+    description: 'Molduras grafite, porcelanato pedra em grande formato, ripado de madeira e caixilhos pretos — a solidez da pedra com o calor da madeira.',
     pricePerM2: 6600,
     fascia: '#2B2D2F',
     cladding: '#9C9C9A',
@@ -71,8 +72,8 @@ export const FINISHES: Finish[] = [
   },
   {
     id: 'alpine',
-    name: 'Alpine',
-    tier: 'Essencial',
+    name: 'Zermatt',
+    tier: 'Madeira',
     description: 'Fachada ventilada em madeira termotratada, molduras grafite e caixilhos pretos.',
     pricePerM2: 5200,
     fascia: '#232425',
@@ -84,8 +85,8 @@ export const FINISHES: Finish[] = [
   },
   {
     id: 'beton',
-    name: 'Béton',
-    tier: 'Signature',
+    name: 'Basel',
+    tier: 'Concreto',
     description: 'Placas cimentícias de grande formato, molduras em aço e detalhes em madeira.',
     pricePerM2: 8100,
     fascia: '#4A4B4C',

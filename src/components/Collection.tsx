@@ -63,7 +63,7 @@ export default function Collection() {
           ))}
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-stone">
-          *Valores de referência, acabamento Essencial, sem terreno e sem projetos complementares específicos.
+          *Valores de referência, fachada Zermatt, sem terreno e sem projetos complementares específicos.
         </p>
       </div>
     </section>
