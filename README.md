@@ -9,6 +9,8 @@ com configurador 3D em tempo real e captação qualificada de leads.
 |---|---|
 | Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
 | Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
+| Motor de implantação fiel às perspectivas do Bougainville | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
+| Render realista sem assets externos | Câmera em perspectiva com enquadramento automático, sol de fim de tarde, reflexos procedurais (`Lightformer`), texturas de pedra/ripado/deck geradas em canvas (`src/three/textures.ts`) |
 | Área, faixa de investimento e prazo recalculados ao vivo | `src/lib/configurator.ts` |
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
