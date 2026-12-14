@@ -18,7 +18,7 @@ export default function Technology() {
             </p>
             <Reveal className="mt-10 grid grid-cols-[auto_1fr] items-stretch gap-6 rounded-[28px] border border-ink/10 bg-white p-5">
               <img
-                src="/images/bougainville/steel-frame.webp"
+                src="/images/empreendimentos/bougainville/steel-frame.webp"
                 alt="Estrutura em steel frame galvanizado montada no lote"
                 width={165}
                 height={119}

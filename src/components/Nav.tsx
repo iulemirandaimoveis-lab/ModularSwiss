@@ -4,7 +4,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { Logo } from './Primitives'
 
 const LINKS = [
-  { href: '#bougainville', label: 'Bougainville' },
+  { href: '#empreendimentos', label: 'Empreendimentos' },
   { href: '#processo', label: 'Processo' },
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },

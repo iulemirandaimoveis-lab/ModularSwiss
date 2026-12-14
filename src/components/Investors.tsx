@@ -17,7 +17,7 @@ export default function Investors() {
     <section id="investidores" className="bg-ink pb-28 text-paper">
       <figure className="relative h-[52vh] min-h-[340px] overflow-hidden">
         <motion.img
-          src="/images/bougainville/obra.webp"
+          src="/images/empreendimentos/bougainville/obra.webp"
           alt="Canteiro Modular Swiss em Garanhuns: içamento de painéis por caminhão-guindaste, estrutura em steel frame e residências concluídas ao fundo"
           width={1536}
           height={1024}

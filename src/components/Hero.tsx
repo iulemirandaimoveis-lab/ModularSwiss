@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, MousePointer2 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { EASE } from '../lib/motion'
 import { SwissCross } from './Primitives'
+import { FOCUS_DEVELOPMENT } from '../data/developments'
 
 const LINES = ['Arquitetura', 'modular.', 'Precisão', 'suíça.']
 
@@ -65,7 +66,7 @@ export default function Hero() {
             <a href="#configurador" className="btn-primary">
               Configurar em 3D <ArrowUpRight size={16} />
             </a>
-            <a href="#bougainville" className="btn-ghost">Conhecer o Bougainville</a>
+            <a href={`#${FOCUS_DEVELOPMENT.slug}`} className="btn-ghost">Conhecer o {FOCUS_DEVELOPMENT.name}</a>
           </div>
           <div className="hidden items-center justify-end gap-6 text-stone md:col-span-3 md:flex">
             <span className="eyebrow flex items-center gap-2"><MousePointer2 size={13} /> Arraste para girar</span>

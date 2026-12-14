@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
-import { ArrowUpRight, Check, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Check, Loader2, MapPin, X } from 'lucide-react'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { estimate, summary, useConfig } from '../lib/configurator'
 import { SITE, compactBrl } from '../lib/site'
+import { DEVELOPMENTS } from '../data/developments'
+import { interestStore, useInterest } from '../lib/interest'
 
-const PROFILES = ['Residência própria', 'Incorporação', 'Hospitalidade', 'Investimento', 'Corporativo']
+const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Corporativo']
 const TIMING = ['Até 6 meses', '6 a 12 meses', 'Acima de 12 meses', 'Ainda avaliando']
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -17,6 +19,7 @@ export default function Contact() {
   const [attach, setAttach] = useState(true)
   const [status, setStatus] = useState<Status>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const interest = useInterest()
 
   async function onSubmit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
@@ -33,6 +36,9 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
+      development: data.development || undefined,
+      interest: interest?.label,
+      lots: interest?.lots,
       configuration: attach ? summary(config) : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
       source: 'site-modularswiss',
@@ -52,6 +58,8 @@ export default function Contact() {
           `Olá, sou ${data.name} (${profile}).`,
           data.city && `Cidade/terreno: ${data.city}.`,
           `Prazo: ${data.timing}.`,
+          interest && `Interesse: ${interest.label}.`,
+          !interest && data.development && `Empreendimento: ${DEVELOPMENTS.find((d) => d.slug === data.development)?.name ?? data.development}.`,
           payload.configuration && `Configuração: ${payload.configuration}.`,
           payload.estimate && `Estimativa do site: ${payload.estimate}.`,
           data.message,
@@ -64,6 +72,7 @@ export default function Contact() {
       }
       setStatus('sent')
       form.reset()
+      interestStore.set(null)
     } catch {
       setStatus('error')
     }
@@ -112,11 +121,38 @@ export default function Contact() {
                   </div>
                 </fieldset>
 
+                {interest && (
+                  <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4">
+                    <span className="flex items-center gap-3 text-sm">
+                      <MapPin size={16} className="shrink-0 text-accent" />
+                      <span>
+                        <span className="eyebrow block text-stone">Interesse selecionado</span>
+                        <span className="font-medium">{interest.label}</span>
+                      </span>
+                    </span>
+                    <button type="button" onClick={() => interestStore.set(null)} aria-label="Remover interesse" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink/15 hover:border-ink/40">
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
                 <div className="mt-8 grid gap-x-6 gap-y-2 md:grid-cols-2">
                   <Field name="name" label="Nome completo" error={errors.name} autoComplete="name" />
                   <Field name="email" label="E-mail" type="email" error={errors.email} autoComplete="email" />
                   <Field name="phone" label="WhatsApp" type="tel" error={errors.phone} autoComplete="tel" placeholder="(11) 90000-0000" />
                   <Field name="city" label="Cidade do terreno" autoComplete="address-level2" />
+                  <label className="block py-2 md:col-span-2">
+                    <span className="eyebrow text-stone">Empreendimento de interesse</span>
+                    <select
+                      name="development"
+                      key={interest?.development ?? 'none'}
+                      defaultValue={interest?.development && interest.development !== 'parceria' ? interest.development : ''}
+                      className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent"
+                    >
+                      <option value="">Terreno próprio / outro local</option>
+                      {DEVELOPMENTS.map((d) => <option key={d.slug} value={d.slug}>{d.name} · {d.city}-{d.state}</option>)}
+                    </select>
+                  </label>
                   <label className="block md:col-span-2">
                     <span className="eyebrow text-stone">Horizonte do projeto</span>
                     <select name="timing" className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent">

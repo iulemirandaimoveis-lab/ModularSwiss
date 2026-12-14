@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
-import { BOUGAINVILLE, TYPOLOGIES, type Shot } from '../data/content'
-import { EASE } from '../lib/motion'
-import { Reveal, SectionLabel, SplitTitle, SwissCross } from './Primitives'
+import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
+import { EASE } from '../../lib/motion'
+import { Reveal, SplitTitle, SwissCross } from '../Primitives'
+import SiteMapView from './SiteMapView'
 
 function Img({ shot, className = '', eager = false }: { shot: Shot; className?: string; eager?: boolean }) {
   return (
@@ -19,53 +20,51 @@ function Img({ shot, className = '', eager = false }: { shot: Shot; className?: 
   )
 }
 
-export default function Bougainville() {
+export default function DevelopmentShowcase({ dev }: { dev: Development }) {
+  const TYPOLOGIES = dev.typologies
   const [active, setActive] = useState(0)
-  const t = TYPOLOGIES[active]
+  const t = TYPOLOGIES[Math.min(active, TYPOLOGIES.length - 1)]
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
     const next = (active + (e.key === 'ArrowRight' ? 1 : TYPOLOGIES.length - 1)) % TYPOLOGIES.length
     setActive(next)
-    document.getElementById(`tip-tab-${TYPOLOGIES[next].id}`)?.focus()
+    document.getElementById(`tip-tab-${dev.slug}-${TYPOLOGIES[next].id}`)?.focus()
   }
 
   return (
-    <section id="bougainville" className="bg-ink py-28 text-paper swiss-grid-dark">
-      <div className="container-x">
-        <SectionLabel n="01" dark accent="text-accent-light">Empreendimento em destaque</SectionLabel>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
+    <div id={dev.slug} className="scroll-mt-24">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <h2 className="display text-[clamp(52px,8vw,132px)]">
-              <SplitTitle lines={['Bougainville']} />
+            <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-accent-light/40 px-3 py-1.5 text-accent-light">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-light" /> {DEVELOPMENT_STATUS_LABEL[dev.status]}{dev.phase && ` · ${dev.phase}`}
+            </span>
+            <h2 className="display mt-6 text-[clamp(52px,8vw,132px)]">
+              <SplitTitle key={dev.slug} lines={[dev.name]} />
             </h2>
             <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="eyebrow flex items-center gap-2 text-accent-light"><MapPin size={13} /> {BOUGAINVILLE.city}</span>
-              <span className="eyebrow flex items-center gap-2 text-white/50"><SwissCross className="h-2.5 w-2.5" /> {BOUGAINVILLE.nickname}</span>
+              <span className="eyebrow flex items-center gap-2 text-accent-light"><MapPin size={13} /> {dev.city} · {dev.state}</span>
+              {dev.nickname && <span className="eyebrow flex items-center gap-2 text-white/50"><SwissCross className="h-2.5 w-2.5" /> {dev.nickname}</span>}
             </p>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-2xl font-light italic leading-snug tracking-tight text-white/85 md:text-3xl">{BOUGAINVILLE.claim}</p>
-            <p className="mt-5 max-w-md text-white/55">
-              Três tipologias de residências em steel frame, desenhadas para o clima e a paisagem de Garanhuns,
-              do lote padrão ao terreno de esquina.
-            </p>
+            <p className="text-2xl font-light italic leading-snug tracking-tight text-white/85 md:text-3xl">{dev.claim}</p>
+            <p className="mt-5 max-w-md text-white/55">{dev.summary}</p>
           </div>
         </div>
 
         {/* seletor de tipologias */}
-        <div role="tablist" aria-label="Tipologias do Bougainville" onKeyDown={onKey} className="mt-16 grid gap-3 sm:grid-cols-3">
+        <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-16 grid gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {TYPOLOGIES.map((ty, i) => {
             const on = i === active
             return (
               <button
                 key={ty.id}
-                id={`tip-tab-${ty.id}`}
+                id={`tip-tab-${dev.slug}-${ty.id}`}
                 role="tab"
                 aria-selected={on}
-                aria-controls={`tip-panel-${ty.id}`}
+                aria-controls={`tip-panel-${dev.slug}-${ty.id}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setActive(i)}
                 className={`group relative flex items-center gap-4 overflow-hidden rounded-2xl border p-3 text-left transition-colors duration-300 ${
@@ -85,10 +84,10 @@ export default function Bougainville() {
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={t.id}
-            id={`tip-panel-${t.id}`}
+            key={dev.slug + t.id}
+            id={`tip-panel-${dev.slug}-${t.id}`}
             role="tabpanel"
-            aria-labelledby={`tip-tab-${t.id}`}
+            aria-labelledby={`tip-tab-${dev.slug}-${t.id}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -112,7 +111,7 @@ export default function Bougainville() {
                   <Spec icon={<BedDouble size={15} />} label="Dormitórios" value={t.bedrooms} />
                   <Spec icon={<Bath size={15} />} label="Banheiros" value={String(t.baths)} />
                   <Spec icon={<Car size={15} />} label="Vagas" value={String(t.parking)} />
-                  <Spec icon={<MapPin size={15} />} label="Endereço" value={BOUGAINVILLE.street} />
+                  <Spec icon={<MapPin size={15} />} label="Endereço" value={dev.address} />
                 </dl>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {t.highlights.map((h) => (
@@ -144,43 +143,64 @@ export default function Bougainville() {
           </motion.div>
         </AnimatePresence>
 
-        {/* implantação */}
-        <div className="mt-20 grid gap-6 lg:grid-cols-12">
-          <Reveal className="lg:col-span-7">
-            <figure className="overflow-hidden rounded-[28px] border border-white/10">
-              <Img shot={BOUGAINVILLE.block} className="h-full w-full object-cover" />
-            </figure>
-          </Reveal>
-          <Reveal delay={0.1} className="flex flex-col gap-6 lg:col-span-5">
-            <div>
-              <span className="eyebrow text-accent-light">Implantação</span>
-              <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
-                Uma quadra pensada como conjunto.
-              </h3>
-              <p className="mt-4 text-white/60">
-                Lotes padrão, duplos e de esquina na Rua Projetada 03, com recuos ajardinados, coberturas
-                preparadas para energia solar e paisagismo que valoriza o clima local.
+        {/* mapa de lotes */}
+        {dev.map && (
+          <div id={`${dev.slug}-lotes`} className="mt-24 scroll-mt-24">
+            <Reveal className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <span className="eyebrow text-accent-light">Mapa de lotes</span>
+                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Escolha o terreno, veja o que cabe nele.</h3>
+              </div>
+              <p className="text-white/55 lg:col-span-5">
+                Cada tipologia ocupa uma combinação de lotes contíguos. O mapa mostra onde cada residência pode ser
+                implantada e encaminha seu interesse direto ao comercial.
               </p>
-            </div>
-            <ul className="grid gap-2 text-sm text-white/75">
-              {BOUGAINVILLE.optionals.map((o) => (
-                <li key={o} className="flex items-center gap-3 border-t border-white/10 pt-2">
-                  <span className="h-1.5 w-1.5 bg-accent-light" /> {o}
-                </li>
-              ))}
-            </ul>
-            <figure className="mt-auto overflow-hidden rounded-2xl border border-white/10">
-              <Img shot={BOUGAINVILLE.implantation} className="w-full" />
-            </figure>
-          </Reveal>
-        </div>
+            </Reveal>
+            <SiteMapView key={dev.slug} dev={dev} />
+          </div>
+        )}
+
+        {/* implantação */}
+        {(dev.media.block || dev.media.implantation) && (
+          <div className="mt-20 grid gap-6 lg:grid-cols-12">
+            {dev.media.block && (
+              <Reveal className="lg:col-span-7">
+                <figure className="overflow-hidden rounded-[28px] border border-white/10">
+                  <Img shot={dev.media.block} className="h-full w-full object-cover" />
+                </figure>
+              </Reveal>
+            )}
+            <Reveal delay={0.1} className="flex flex-col gap-6 lg:col-span-5">
+              <div>
+                <span className="eyebrow text-accent-light">Implantação</span>
+                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+                  Uma quadra pensada como conjunto.
+                </h3>
+                <p className="mt-4 text-white/60">
+                  Lotes padrão, duplos e de esquina, com recuos ajardinados, coberturas preparadas para energia solar
+                  e paisagismo que valoriza o clima local.
+                </p>
+              </div>
+              <ul className="grid gap-2 text-sm text-white/75">
+                {dev.optionals.map((o) => (
+                  <li key={o} className="flex items-center gap-3 border-t border-white/10 pt-2">
+                    <span className="h-1.5 w-1.5 bg-accent-light" /> {o}
+                  </li>
+                ))}
+              </ul>
+              {dev.media.implantation && (
+                <figure className="mt-auto overflow-hidden rounded-2xl border border-white/10">
+                  <Img shot={dev.media.implantation} className="w-full" />
+                </figure>
+              )}
+            </Reveal>
+          </div>
+        )}
 
         <p className="mt-8 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-white/35">
-          Imagens meramente ilustrativas. Mobiliário, paisagismo e veículos são sugestões de decoração. Áreas aproximadas,
-          sujeitas ao projeto aprovado e à disponibilidade de lotes.
+          {dev.disclaimer}
         </p>
-      </div>
-    </section>
+    </div>
   )
 }
 

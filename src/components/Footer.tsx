@@ -16,7 +16,7 @@ export default function Footer() {
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-3 text-sm text-white/60 md:col-span-4" aria-label="Rodapé">
-            {[['#bougainville', 'Bougainville'], ['#processo', 'Processo'], ['#configurador', 'Configurador'], ['#colecao', 'Coleção'], ['#tecnologia', 'Engenharia'], ['#investidores', 'Incorporadores'], ['#faq', 'FAQ']].map(([h, l]) => (
+            {[['#empreendimentos', 'Empreendimentos'], ['#bougainville-lotes', 'Mapa de lotes'], ['#processo', 'Processo'], ['#configurador', 'Configurador'], ['#colecao', 'Coleção'], ['#tecnologia', 'Engenharia'], ['#investidores', 'Incorporadores'], ['#faq', 'FAQ']].map(([h, l]) => (
               <a key={h} href={h} className="hover:text-white">{l}</a>
             ))}
           </nav>
