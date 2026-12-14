@@ -42,6 +42,16 @@ export default function Contact() {
       lots: interest?.lots,
       configuration: attach ? summary(config) : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
+      // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
+      lot: attach && config.lot
+        ? {
+            quadra: config.lot.q,
+            lotes: config.lot.ns,
+            situacao: config.lot.status ?? 'nao-informada',
+            terrenoTabela: e.land ?? undefined,
+            funil: config.lot.status === 'vendido' ? 'proprietario-construcao' : config.lot.status === 'disponivel' ? 'terreno-e-casa' : 'a-qualificar',
+          }
+        : undefined,
       source: 'site-modularswiss',
       attribution: getAttribution() ?? undefined,
       submittedAt: new Date().toISOString(),

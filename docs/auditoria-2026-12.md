@@ -41,7 +41,7 @@ correção e como foi validado.
 | 9 | Planta de lotes | Geometria: CRS e unidade explícitas (plano §05) | Mapa esquemático da Quadra A (reconstituído de vista aérea) coexistia com a planta real vinda da `main` | P1 | Esquemático **removido**; vale a planta topográfica (3.609 lotes, metros). Cada empreendimento declara `plan: { src, source, status }` e o seletor lê a planta do empreendimento em foco | Unit: integridade do JSON (`units: "m"`, ids únicos) |
 | 10 | Seletor de lotes | Jornada ponta a ponta (plano §05) | Lote escolhido não chegava ao formulário | P1 | Busca "Quadra 27, lote 05" → implantação 3D → formulário já preenchido com empreendimento, quadra e lote | E2E `planta real: buscar lote → … → formulário` |
 | 11 | Formulário | Registro de origem do lead (plano §05) | Lead sem origem: impossível medir campanha por loteamento | P1 | Atribuição first-touch (UTM, gclid/fbclid, referrer, página de entrada) + `submittedAt` no payload. Sem cookies | Revisão de payload |
-| 12 | Engenharia | Critérios de aceite (plano §08) | Sem testes nem CI | P1 | Vitest (regras de lotes e estimativa) · Playwright (jornadas P0/P1, teclado, layout) · axe · GitHub Actions | `npm run check` · `npm run test:e2e` |
+| 12 | Engenharia | Critérios de aceite (plano §08) | Sem testes nem CI | P1 | Vitest (lotes, estimativa, planilha, estudo de viabilidade, orçamento) · Playwright (jornadas P0/P1, teclado, layout, planilha fictícia) · axe · GitHub Actions | `npm run check` · `npm run test:e2e` |
 
 ---
 
@@ -50,13 +50,27 @@ correção e como foi validado.
 | Risco | Sev. | Por que importa | Ação recomendada | Dono |
 |---|---|---|---|---|
 | Planta é **reconstruída** do PDF topográfico (2017), não a registrada | P1 | Áreas ±3% e divisas estimadas em parte dos lotes: divergência com a matrícula gera risco de consumidor e publicidade | Conferir com a planta registrada/CAD e trocar `plan.status` para `registrada`; confirmar recuos no Código de Obras de Garanhuns | Comercial + engenharia |
-| Disponibilidade de lotes não existe no site | **P0 ao abrir vendas** | Cliente pode escolher lote já vendido; dois clientes podem disputar o mesmo lote | Status vindos do controle comercial (planilha/CRM) com reserva transacional no backend, nunca no front | Comercial + tecnologia |
+| Disponibilidade vem de planilha publicada (sem reserva transacional) | P1 | CSV público atualiza em ~5 min; dois clientes ainda podem disputar o mesmo lote | Já exibida a partir da planilha (`docs/planilha-comercial.md`). Próximo passo: endpoint do CRM com trava de lote | Comercial + tecnologia |
+| Planilha publicada é pública (LGPD) | **P0 operacional** | Coluna com nome/CPF de comprador na aba publicada vaza dado pessoal | Aba `site` separada só com Quadra, Lote, Status, Preço | Comercial |
+| Recuos e índices (`LOT_SETBACKS`, `LOT_RULES`) são de estudo | **P1** | Definem o que cabe em cada lote e todas as recomendações do estudo de viabilidade | Validar com o Código de Obras/Plano Diretor de Garanhuns e o regulamento do loteamento; ajustar as constantes | Engenharia + jurídico |
 | Formulário sem endpoint configurado | P1 | Sem `VITE_FORM_ENDPOINT` o lead cai em WhatsApp/mailto e se perde a atribuição estruturada | Configurar endpoint (CRM/n8n) que grave o payload completo | Operação |
 | Preços por m² e áreas das tipologias | P1 | São ilustrativos; o site sinaliza, mas o risco é de expectativa | Validação técnico-comercial antes de campanha paga | Engenharia de custos |
 | Peso inicial (~1 MB, chunk 3D de 930 kB) | P2 | Em 4G real o LCP tende a passar de 2,5 s | Medir com RUM; avaliar adiar o 3D do hero para depois da 1ª pintura com imagem estática | Tecnologia |
 | Sem medição de campo (RUM/analytics) | P2 | Não há como provar Core Web Vitals nem a conversão por loteamento | Instrumentar Web Vitals + eventos (seleção de lote, interesse, envio) | Tecnologia + marketing |
 
 ---
+
+## 3b. Evolução: do configurador ao estudo de viabilidade (dez/2026)
+
+| Achado | Evidência | Correção |
+|---|---|---|
+| Motor só implantava módulos lado a lado na testada | Em lote de 10 m (72% do loteamento, 2.596 de 3.609) a faixa edificável é 7 m: cabiam no máximo 2 suítes, sem garagem — abaixo da própria Residência Padrão comercializada | **Implantação linear** para lotes estreitos: lote mediano (10 × 21,2 m) recebe 3 suítes + 2 vagas, 135 m² — o programa da Residência Padrão |
+| Cliente precisava compor módulos sem saber o que cabe | Combinações inválidas só eram percebidas pelo aviso "Excede o lote" | **Estudo de viabilidade**: até 216 combinações por lote, restrições de recuo/ocupação/permeabilidade/teto, três projetos explicados e aplicáveis ao 3D |
+| Orçamento era uma faixa sem composição | Premissas em texto, sem valores por item | **Orçamento item a item**; soma das linhas = total (teste unitário) |
+| Lead sem situação do lote | CRM não distinguia proprietário de comprador de terreno | Payload com `lot.situacao` e `lot.funil` |
+
+Distribuição do potencial construtivo nos 3.609 lotes (recuos de estudo): 1.617 comportam 3 suítes sem garagem coberta;
+1.340, 3 suítes com 2 vagas; 502, 4 suítes; 145, 5–6 suítes.
 
 ## 4. Decisões tomadas (e por quê)
 

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Rola a página inteira para disparar conteúdo sob demanda (Reveal, lazy images). */
 async function scrollAll(page: Page) {
@@ -36,6 +37,64 @@ test('P0 · planta real: buscar lote → terreno aplicado → anexado ao formul�
   // mesma sessão (sem recarregar): o estado do configurador vive em memória
   await page.evaluate(() => (window.location.hash = '#contato'))
   await expect(page.locator('#contato form').getByText(/Bougainville, Quadra 27, lote 05/)).toBeVisible()
+})
+
+async function pickLot(page: Page, q: string) {
+  await page.goto('/#configurador')
+  const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
+  await search.scrollIntoViewIfNeeded()
+  await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
+  await search.fill(q)
+  await page.getByRole('button', { name: 'Ir', exact: true }).click()
+}
+
+test('P0 · lote vendido: planilha comercial + estudo recomenda e aplica o melhor projeto no 3D', async ({ page }) => {
+  await pickLot(page, 'Quadra 27, lote 05')
+  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  await expect(card.getByText('Vendido', { exact: true })).toBeVisible()
+  await expect(card.getByText(/É o proprietário\?/)).toBeVisible()
+
+  const advisor = page.getByRole('group', { name: /Estudo de viabilidade/ })
+  await expect(advisor.getByText('Recomendado')).toBeVisible()
+  const apply = advisor.getByRole('button', { name: 'Ver Equilibrado no 3D' })
+  await apply.click()
+  await expect(advisor.getByRole('button', { name: 'No 3D' }).first()).toHaveAttribute('aria-pressed', 'true')
+
+  // menos suítes do que o lote comporta → sempre há projeto; muitas → explica a capacidade
+  await advisor.getByRole('button', { name: 'Mais suítes' }).click()
+  await advisor.getByRole('button', { name: 'Mais suítes' }).click()
+  await advisor.getByRole('button', { name: 'Mais suítes' }).click()
+  await expect(advisor.getByText(/comporta até \d/).first()).toBeVisible()
+
+  await page.evaluate(() => (window.location.hash = '#contato'))
+  await expect(page.locator('#contato form').getByText(/Quadra 27, lote 05 .*vendido/)).toBeVisible()
+})
+
+test('P1 · lote disponível exibe o preço de tabela à parte da faixa da casa', async ({ page }) => {
+  await pickLot(page, 'Quadra 27, lote 04')
+  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  await expect(card.getByText('Disponível', { exact: true })).toBeVisible()
+  await expect(card.getByText(/Terreno R\$\s?171\.900/)).toBeVisible()
+  await expect(page.locator('#palco-3d').getByText(/\+ terreno R\$ 172 mil \(tabela\)/)).toBeVisible()
+})
+
+test('P1 · camada de potencial construtivo classifica os lotes', async ({ page }) => {
+  await pickLot(page, 'Quadra 27')
+  await page.getByRole('button', { name: 'Potencial construtivo' }).click()
+  await expect(page.getByText('5–6 suítes')).toBeVisible({ timeout: 15_000 })
+})
+
+test('WCAG 2.2 AA · configurador com lote, planilha e estudo', async ({ page }) => {
+  await pickLot(page, 'Quadra 27, lote 04')
+  await expect(page.getByText('Recomendado')).toBeVisible()
+  await page.waitForTimeout(800)
+  const { violations } = await new AxeBuilder({ page })
+    .include('#configurador')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .exclude('canvas')
+    .analyze()
+  const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
+  expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
 })
 
 test('P1 · empreendimento em foco leva à planta de lotes', async ({ page }) => {

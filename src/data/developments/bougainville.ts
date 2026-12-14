@@ -34,6 +34,8 @@ export const bougainville: Development = {
     source: 'Planta topográfica (AutoCAD, 2017), escala 1:2000',
     status: 'reconstruida',
   },
+  // disponibilidade: planilha do comercial publicada como CSV (variável de ambiente na Vercel)
+  inventory: import.meta.env.VITE_INVENTORY_BOUGAINVILLE ? { src: import.meta.env.VITE_INVENTORY_BOUGAINVILLE } : undefined,
   typologies: [
     {
       id: 'padrao',

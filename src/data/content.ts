@@ -106,6 +106,11 @@ export const GARAGE_MAX = 3
  * Validar com o Código de Obras/Plano Diretor de Garanhuns e o regulamento do loteamento.
  */
 export const LOT_SETBACKS = { front: 4, side: 1.5, back: 2 }
+/**
+ * Índices urbanísticos ILUSTRATIVOS usados no estudo de viabilidade (taxa de ocupação máxima e
+ * fração mínima permeável). Validar com o Plano Diretor de Garanhuns e o regulamento do loteamento.
+ */
+export const LOT_RULES = { maxOccupancy: 0.6, minPermeable: 0.2 }
 export const POOL_PRICE = 98000
 export const SOLAR_PRICE = 34000
 /** fundação, transporte, içamento e ligações (percentual sobre o total) */

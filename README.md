@@ -56,8 +56,23 @@ O seletor de lotes do configurador lê a planta do empreendimento em foco (`FOCU
 Dois lotes só são considerados vizinhos quando compartilham divisa (mais de 2 m de contato); lotes que se tocam
 apenas por um vértice (diagonal) não podem ser unificados.
 
-**Disponibilidade de lotes:** ainda não é exibida. Para venda real, a fonte da verdade deve ser o controle
-comercial (planilha/CRM), com reserva validada no servidor — nunca status editado no código.
+**Estudo de viabilidade (`src/lib/planner.ts`):** para o lote escolhido e o programa da família (suítes, vagas,
+home office, piscina, solar, teto), testa as combinações de módulos no mesmo motor do 3D, descarta o que viola a
+faixa edificável, a taxa de ocupação, a área permeável (`LOT_RULES`) ou o teto, e recomenda até três projetos
+(Equilibrado, Essencial, Ampliado) com planta de implantação, orçamento item a item, prazo e as razões da escolha.
+Pesos do critério em `WEIGHTS`. Lotes estreitos (faixa edificável < 2 módulos, ex.: 10 m) usam **implantação
+linear**: módulos girados em fita na profundidade.
+
+**Potencial construtivo:** camada do mapa que classifica os ~3.600 lotes pelo número de suítes que comportam
+(`capacity`), calculada em fatias para não travar a interface.
+
+**Orçamento (`budget` em `src/lib/configurator.ts`):** paramétrico, item a item; a soma das linhas é exatamente o
+total sobre o qual a faixa é aplicada. O terreno (preço de tabela) aparece à parte.
+
+**Disponibilidade de lotes:** lida da planilha do comercial publicada como CSV (`VITE_INVENTORY_<SLUG>`).
+Formato, publicação e riscos (LGPD) em [`docs/planilha-comercial.md`](docs/planilha-comercial.md).
+Reserva e venda continuam no comercial; o lead chega ao CRM com quadra, lotes, situação e funil
+(`proprietario-construcao` · `terreno-e-casa` · `a-qualificar`).
 
 **Deep links:** `#<slug>` abre o empreendimento; `#<slug>-lotes` vai ao bloco da planta;
 `?empreendimento=<slug>` também seleciona o empreendimento.

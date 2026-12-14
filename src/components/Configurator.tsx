@@ -3,12 +3,11 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import LotPicker from './LotPicker'
+import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
 import { SectionLabel, SplitTitle } from './Primitives'
-import {
-  DECK_PRICE_PER_M2, FINISHES, GARAGE_MAX, GARAGE_PRICE_PER_SPACE, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES,
-  POOL_PRICE, SITE_WORKS_FACTOR, SOLAR_PRICE,
-} from '../data/content'
-import { ESTIMATE, PRESETS, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
+import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
+import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
 
 /*
@@ -25,7 +24,9 @@ import { brl, compactBrl } from '../lib/site'
 export default function Configurator() {
   const config = useConfig()
   const e = estimate(config)
-  const fit = useMemo(() => layoutMassing(config).fit, [config])
+  const massing = useMemo(() => layoutMassing(config), [config])
+  const fit = massing.fit
+  const lines = budget(config).lines
   const upperDisabled = config.counts.suite + config.counts.studio === 0
   const range = `${compactBrl(e.low)} – ${compactBrl(e.high)}`
 
@@ -43,8 +44,8 @@ export default function Configurator() {
             <SplitTitle lines={['Componha.', <span key="b" className="text-white/55">Veja em tempo real.</span>]} />
           </h2>
           <p className="max-w-sm text-white/60 lg:col-span-4">
-            Escolha o lote real na planta do Bougainville, parta de uma tipologia e componha módulo a módulo.
-            Volumetria, implantação, ocupação e faixa de investimento se atualizam instantaneamente.
+            Escolha o lote real na planta do {FOCUS_DEVELOPMENT.name}, diga o que a família precisa e o motor recomenda o melhor
+            projeto Modular Swiss para aquele terreno. Depois, ajuste módulo a módulo: volumetria, implantação e orçamento ao vivo.
           </p>
         </div>
       </div>
@@ -53,13 +54,19 @@ export default function Configurator() {
         <Panel step="01" title="Terreno · planta real do loteamento">
           <LotPicker />
         </Panel>
+        <div className="mt-6">
+          <Panel step="02" title="Estudo de viabilidade · melhor projeto para o lote" action={<span className="hidden md:block"><PlanLegend /></span>}>
+            <ProjectAdvisor />
+          </Panel>
+        </div>
       </div>
 
       <div className="container-x grid grid-cols-1 gap-6 pb-24 pt-6 md:pb-28 lg:grid-cols-12 lg:items-start">
         {/* palco 3D + resultado */}
         <div
+          id="palco-3d"
           ref={stageRef}
-          className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-ink-3 to-ink md:rounded-[28px] lg:sticky lg:top-24 lg:col-span-8"
+          className="scroll-mt-24 flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-ink-3 to-ink md:rounded-[28px] lg:sticky lg:top-24 lg:col-span-8"
         >
           <div className="relative h-[clamp(320px,78vw,480px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]">
             <SceneSlot scene="configurator" className="absolute inset-0" />
@@ -68,6 +75,7 @@ export default function Configurator() {
               <Tag>{config.floors === 1 ? 'Térreo' : 'Sobrado'}</Tag>
               <Tag>{e.finish.name}</Tag>
               {config.lot && <Tag>Q{config.lot.q} · L{[...config.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}</Tag>}
+              {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
               {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
             <span className="eyebrow pointer-events-none absolute bottom-4 right-4 flex items-center gap-1.5 !text-[9px] text-white/55 md:bottom-6 md:right-6">
@@ -79,7 +87,7 @@ export default function Configurator() {
             aria-live="polite"
             className="m-3 mt-0 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl border border-white/10 bg-ink/70 p-4 backdrop-blur-md md:m-6 md:mt-0 md:grid-cols-[1.6fr_1fr_1fr] md:p-5"
           >
-            <Metric label="Investimento estimado" value={range} highlight className="col-span-2 md:col-span-1" />
+            <Metric label="Investimento estimado" value={range} highlight className="col-span-2 md:col-span-1" note={e.land ? `+ terreno ${compactBrl(e.land)} (tabela)` : undefined} />
             <Metric label="Área construída" value={`${e.built} m²`} />
             <Metric label="Prazo estimado" value={`${e.weeks} semanas`} />
           </dl>
@@ -87,7 +95,7 @@ export default function Configurator() {
 
         {/* controles */}
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-span-4">
-          <Panel step="02" title="Ponto de partida · Bougainville">
+          <Panel step="03" title={`Ponto de partida · ${FOCUS_DEVELOPMENT.name}`}>
             <div className="grid grid-cols-3 gap-2">
               {PRESETS.map((p) => (
                 <button
@@ -102,7 +110,7 @@ export default function Configurator() {
             </div>
           </Panel>
 
-          <Panel step="03" title="Módulos" action={
+          <Panel step="04" title="Módulos" action={
             <button
               type="button"
               onClick={() => configStore.reset()}
@@ -140,7 +148,7 @@ export default function Configurator() {
             </ul>
           </Panel>
 
-          <Panel step="04" title="Fachada">
+          <Panel step="05" title="Fachada">
             <div className="grid grid-cols-3 gap-2">
               {FINISHES.map((f) => {
                 const active = config.finish === f.id
@@ -166,7 +174,7 @@ export default function Configurator() {
             <p className="mt-3 text-xs text-white/50">{e.finish.description}</p>
           </Panel>
 
-          <Panel step="05" title="Pavimentos">
+          <Panel step="06" title="Pavimentos">
             <div className="relative grid grid-cols-2 rounded-full border border-white/15 p-1">
               {([1, 2] as const).map((f) => (
                 <button
@@ -189,7 +197,7 @@ export default function Configurator() {
             )}
           </Panel>
 
-          <Panel step="06" title="Implantação">
+          <Panel step="07" title="Implantação">
             <div className="flex items-center justify-between gap-4 pb-3.5">
               <div>
                 <span className="font-medium">Garagem coberta</span>
@@ -211,7 +219,9 @@ export default function Configurator() {
                   <FitInfo label="Faixa edificável" value={`${fit.buildW.toFixed(1)} × ${fit.buildD.toFixed(1)} m`} />
                   <FitInfo label="Ocupada" value={`${fit.usedW.toFixed(1)} × ${fit.usedD.toFixed(1)} m`} warn={!fit.fits} />
                   <FitInfo label="Taxa de ocupação" value={`${Math.round((fit.occupancy ?? 0) * 100)}%`} />
-                  <FitInfo label="Coef. aproveitamento" value={(fit.far ?? 0).toFixed(2)} />
+                  <FitInfo label="Coef. aproveitamento" value={(fit.far ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
+                  <FitInfo label="Área permeável" value={`${Math.round((fit.permeable ?? 0) * 100)}%`} warn={(fit.permeable ?? 1) < LOT_RULES.minPermeable} />
+                  <FitInfo label="Implantação" value={massing.mode === 'linear' ? 'Linear' : 'Frontal'} />
                 </div>
                 {!fit.fits && (
                   <p className="mt-3 text-[#f0a49e]">
@@ -239,33 +249,56 @@ export default function Configurator() {
           </a>
           <p className="flex gap-2 text-[11px] leading-relaxed text-white/55">
             <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
-            Valores ilustrativos, sem o valor do terreno, para orientar a conversa inicial. Incluem estimativa de fundação,
+            Valores ilustrativos para orientar a conversa inicial. O terreno não entra na faixa: aparece à parte quando a tabela comercial informa o preço. Incluem estimativa de fundação,
             transporte, içamento e dos itens de implantação escolhidos; não constituem proposta comercial.
             Visualização volumétrica, não substitui o projeto executivo.
           </p>
           <details className="group rounded-[20px] border border-white/10 px-5 py-4 text-[12px] text-white/70 open:bg-white/[0.03]">
             <summary className="eyebrow flex min-h-6 cursor-pointer list-none items-center justify-between text-white/70">
-              Como esta estimativa é calculada
+              Orçamento detalhado
               <span className="text-base transition-transform group-open:rotate-45" aria-hidden>+</span>
             </summary>
-            <dl className="mt-3 space-y-2">
-              {[
-                ['Área construída', `${e.built} m² × ${brl(e.finish.pricePerM2)}/m² (${e.finish.name})`],
-                ...(config.floors === 2 ? [['Sobrado', `+${pct(ESTIMATE.twoFloorFactor - 1)} sobre a área construída`]] : []),
-                ...(e.deck ? [['Deck', `${e.deck} m² × ${brl(DECK_PRICE_PER_M2)}/m²`]] : []),
-                ...(config.garage ? [['Garagem', `${config.garage} vaga(s) × ${brl(GARAGE_PRICE_PER_SPACE)}`]] : []),
-                ...(config.pool ? [['Piscina', brl(POOL_PRICE)]] : []),
-                ...(config.solar ? [['Energia solar', brl(SOLAR_PRICE)]] : []),
-                ['Obras complementares', `+${pct(SITE_WORKS_FACTOR)} (fundação, transporte e içamento)`],
-                ['Faixa', `−${pct(1 - ESTIMATE.rangeLow)} a +${pct(ESTIMATE.rangeHigh - 1)} sobre o total`],
-                ['Prazo', `${ESTIMATE.baseWeeks} semanas-base + montagem por módulo${config.floors === 2 ? ` + ${ESTIMATE.twoFloorWeeks} (sobrado)` : ''}${config.pool ? ` + ${ESTIMATE.poolWeeks} (piscina)` : ''}`],
-              ].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[minmax(0,120px)_minmax(0,1fr)] gap-3 border-t border-white/10 pt-2">
-                  <dt className="text-white/60">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
+            <table className="mt-3 w-full text-left">
+              <caption className="sr-only">Orçamento paramétrico item a item</caption>
+              <tbody>
+                {lines.map((l) => (
+                  <tr key={l.id} className="border-t border-white/10 align-top">
+                    <th scope="row" className="py-2 pr-3 font-normal text-white/80">
+                      {l.label}
+                      <span className="block text-[11px] text-white/55">{l.detail}</span>
+                    </th>
+                    <td className="py-2 text-right font-mono tabular-nums">{brl(l.value)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t border-white/25">
+                  <th scope="row" className="py-2 pr-3 font-medium">Total de referência</th>
+                  <td className="py-2 text-right font-mono font-medium tabular-nums">{brl(e.total)}</td>
+                </tr>
+                <tr className="border-t border-white/10">
+                  <th scope="row" className="py-2 pr-3 font-normal text-white/80">
+                    Faixa de investimento
+                    <span className="block text-[11px] text-white/55">−{pct(1 - ESTIMATE.rangeLow)} a +{pct(ESTIMATE.rangeHigh - 1)} sobre o total</span>
+                  </th>
+                  <td className="py-2 text-right font-mono tabular-nums">{range}</td>
+                </tr>
+                {e.land ? (
+                  <tr className="border-t border-white/10">
+                    <th scope="row" className="py-2 pr-3 font-normal text-white/80">
+                      Terreno (tabela comercial)
+                      <span className="block text-[11px] text-white/55">fora da faixa da casa; confirmar com vendas</span>
+                    </th>
+                    <td className="py-2 text-right font-mono tabular-nums">{brl(e.land)}</td>
+                  </tr>
+                ) : null}
+                <tr className="border-t border-white/10">
+                  <th scope="row" className="py-2 pr-3 font-normal text-white/80">
+                    Prazo
+                    <span className="block text-[11px] text-white/55">{ESTIMATE.baseWeeks} semanas-base + montagem por módulo{config.floors === 2 ? ` + ${ESTIMATE.twoFloorWeeks} (sobrado)` : ''}{config.pool ? ` + ${ESTIMATE.poolWeeks} (piscina)` : ''}</span>
+                  </th>
+                  <td className="py-2 text-right font-mono tabular-nums">{e.weeks} sem.</td>
+                </tr>
+              </tbody>
+            </table>
             <p className="mt-3 border-t border-white/10 pt-3 text-white/65">
               A confirmar no estudo técnico: terreno, sondagem e condições do solo, projetos legais e licenças,
               ligações às concessionárias.
@@ -384,7 +417,7 @@ function Tag({ children }: { children: React.ReactNode }) {
   return <span className="eyebrow rounded-full border border-white/15 bg-ink/60 px-3 py-1.5 !text-[10px] text-white/75 backdrop-blur">{children}</span>
 }
 
-function Metric({ label, value, highlight = false, className = '' }: { label: string; value: string; highlight?: boolean; className?: string }) {
+function Metric({ label, value, highlight = false, className = '', note }: { label: string; value: string; highlight?: boolean; className?: string; note?: string }) {
   return (
     <div className={`min-w-0 ${className}`}>
       <dt className="eyebrow !text-[9px] text-white/50">{label}</dt>
@@ -401,6 +434,7 @@ function Metric({ label, value, highlight = false, className = '' }: { label: st
             {value}
           </motion.span>
         </AnimatePresence>
+        {note && <span className="mt-0.5 block text-[11px] text-white/60">{note}</span>}
       </dd>
     </div>
   )

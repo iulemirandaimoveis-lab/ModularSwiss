@@ -20,6 +20,8 @@ export default defineConfig({
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
+    // planilha comercial fictícia (interceptada em tests/e2e/fixtures.ts)
+    env: { VITE_INVENTORY_BOUGAINVILLE: 'https://planilha.test/bougainville.csv' },
     timeout: 120_000,
   },
 })

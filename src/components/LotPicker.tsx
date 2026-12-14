@@ -2,10 +2,32 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus, Search, X } from 'lucide-react'
 import { configStore, useConfig } from '../lib/configurator'
 import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, type Lot, type LotMap } from '../lib/lots'
+import { LOT_STATUS, lotsStatus, useInventory, type Inventory, type InventoryState, type LotStatus } from '../lib/inventory'
+import { capacity, type Capacity } from '../lib/planner'
 import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { brl } from '../lib/site'
 
 /** O configurador implanta no empreendimento em foco da operação. */
 const PLAN_SRC = FOCUS_DEVELOPMENT.plan?.src ?? '/data/bougainville-lotes.json'
+const INVENTORY_SRC = FOCUS_DEVELOPMENT.inventory?.src
+
+type Layer = 'situacao' | 'potencial'
+
+/* situação comercial: cor + textura (cor nunca é o único indicador) */
+const STATUS_FILL: Record<LotStatus, string> = {
+  disponivel: '#2f6b55',
+  reservado: 'url(#lot-reservado)',
+  vendido: 'url(#lot-vendido)',
+  bloqueado: 'url(#lot-bloqueado)',
+}
+/* potencial construtivo: escala sequencial por suítes que cabem */
+const CAP_CLASSES = [
+  { min: 5, fill: '#8fd0e0', label: '5–6 suítes' },
+  { min: 4, fill: '#3f8ea6', label: '4 suítes' },
+  { min: 3, fill: '#2a5b6c', label: '3 suítes' },
+  { min: 0, fill: '#3a3f44', label: 'até 2 suítes' },
+]
+const capFill = (c: Capacity) => CAP_CLASSES.find((k) => c.suites >= k.min)!.fill
 
 type View = { x: number; y: number; w: number; h: number }
 
@@ -24,6 +46,10 @@ export default function LotPicker() {
   const [view, setView] = useState<View | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [layer, setLayer] = useState<Layer>('situacao')
+  const inventory = useInventory(INVENTORY_SRC, near)
+  const inv = inventory.state === 'ready' ? inventory.data : null
+  const caps = useCapacities(map, layer === 'potencial')
 
   // carrega a planta só quando a seção se aproxima da viewport
   useEffect(() => {
@@ -55,8 +81,26 @@ export default function LotPicker() {
       return
     }
     const c = combine(lots)
-    configStore.set({ lot: { q: lots[0].q, ns: lots.map((l) => l.n), ...c } })
-  }, [])
+    const ns = lots.map((l) => l.n)
+    const st = lotsStatus(inv, lots[0].q, ns)
+    configStore.set({
+      lot: { q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) },
+    })
+  }, [inv])
+
+  // planilha chegou depois da escolha: anexa a situação comercial ao lote já selecionado
+  useEffect(() => {
+    if (inv && selected.length && !configStore.get().lot?.status) apply(selected)
+  }, [inv, selected, apply])
+
+  const fills = useMemo(() => {
+    if (layer === 'potencial') {
+      if (!caps) return null
+      return new Map([...caps].map(([id, c]) => [id, capFill(c)]))
+    }
+    if (!inv) return null
+    return new Map([...inv.entries].map(([id, e]) => [id, STATUS_FILL[e.status]]))
+  }, [layer, caps, inv])
 
   const toggle = useCallback(
     (lot: Lot) => {
@@ -111,17 +155,14 @@ export default function LotPicker() {
     zoomTo(inQ, 30)
   }
 
-  const fit = (() => {
-    if (!config.lot) return null
-    const n = config.lot.ns.length
-    return n === 1 ? 'padrao' : n === 2 ? 'dupla' : 'esquina'
-  })()
+  const cap = config.lot ? capacity(config.lot) : null
+  const status = config.lot?.status
 
   return (
     <div ref={host} className="grid gap-6 lg:grid-cols-12">
       <div className="relative h-[440px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8 lg:h-[520px]">
         {map && view ? (
-          <MapCanvas map={map} view={view} setView={setView} selected={selected} onPick={toggle} />
+          <MapCanvas map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} caps={layer === 'potencial' ? caps : null} inv={layer === 'situacao' ? inv : null} />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-sm text-white/55">
             {error ? `Não foi possível carregar a planta: ${error}` : 'Carregando planta do loteamento…'}
@@ -148,10 +189,37 @@ export default function LotPicker() {
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/50">
-          <Legend color="#3a4247">Lote</Legend>
-          <Legend color="#7FA892">Selecionado</Legend>
-          <span>Toque no lote; toque nos vizinhos da mesma quadra para somar até {MAX_LOTS}.</span>
+        <div className="absolute inset-x-4 bottom-4 flex flex-col gap-2">
+          <div role="group" aria-label="Camada do mapa" className="flex w-fit overflow-hidden rounded-full border border-white/15 bg-ink/85 p-0.5 text-[11px] backdrop-blur">
+            {(['situacao', 'potencial'] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={layer === l}
+                onClick={() => setLayer(l)}
+                className={`min-h-8 rounded-full px-3 transition-colors ${layer === l ? 'bg-paper text-ink' : 'text-white/70 hover:text-white'}`}
+              >
+                {l === 'situacao' ? (INVENTORY_SRC ? 'Situação comercial' : 'Planta') : 'Potencial construtivo'}
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-none flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-ink/85 px-3 py-1.5 text-[11px] text-white/75 backdrop-blur">
+            {layer === 'potencial' ? (
+              caps ? (
+                CAP_CLASSES.map((c) => <Legend key={c.label} color={c.fill}>{c.label}</Legend>)
+              ) : (
+                <span>Calculando o que cabe em cada lote…</span>
+              )
+            ) : inv ? (
+              (Object.keys(LOT_STATUS) as LotStatus[]).map((k) => (
+                <Legend key={k} color={STATUS_FILL[k]}>{LOT_STATUS[k].label} · {inv.counts[k]}</Legend>
+              ))
+            ) : (
+              <Legend color="#3a4247">Lote</Legend>
+            )}
+            <Legend color="#7FA892">Selecionado</Legend>
+            <span className="hidden sm:inline">Toque no lote; some até {MAX_LOTS} vizinhos da mesma quadra.</span>
+          </div>
         </div>
       </div>
 
@@ -161,10 +229,11 @@ export default function LotPicker() {
           {config.lot ? (
             <>
               <p className="mt-3 text-xl font-semibold tracking-tight">{lotsLabel(config.lot.q, config.lot.ns)}</p>
+              <StatusLine inventory={inventory} status={status} price={config.lot.price} />
               <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-sm">
                 <Info label="Área" value={`${config.lot.area} m²`} />
-                <Info label="Testada" value={`${config.lot.w} m`} />
-                <Info label="Profund." value={`${config.lot.d} m`} />
+                <Info label="Testada" value={`${config.lot.w.toLocaleString('pt-BR')} m`} />
+                <Info label="Profund." value={`${config.lot.d.toLocaleString('pt-BR')} m`} />
               </dl>
               {selected.some((l) => !l.traced) && (
                 <p className="mt-3 text-[11px] leading-relaxed text-white/55">
@@ -185,11 +254,13 @@ export default function LotPicker() {
                   <X size={12} /> Remover
                 </button>
               </div>
-              {fit && (
-                <p className="mt-4 text-xs text-white/50">
-                  Tipologia de referência para {config.lot.ns.length} {config.lot.ns.length > 1 ? 'lotes' : 'lote'}:{' '}
-                  <span className="text-white/80">{fit === 'padrao' ? 'Residência Padrão' : fit === 'dupla' ? 'Residência Dupla' : 'Residência Esquina'}</span>.
-                  Escolha-a em “Ponto de partida” abaixo.
+              {cap && (
+                <p className="mt-4 border-t border-white/10 pt-4 text-xs text-white/65">
+                  Potencial Modular Swiss:{' '}
+                  <span className="font-medium text-white">
+                    {cap.suites ? `até ${cap.suites} ${cap.suites > 1 ? 'suítes' : 'suíte'}${cap.garage ? ` com ${cap.garage} ${cap.garage > 1 ? 'vagas cobertas' : 'vaga coberta'}` : ', sem garagem coberta'}` : 'lote pequeno para o programa mínimo'}
+                  </span>
+                  . O estudo de viabilidade abaixo compara os melhores projetos para este terreno.
                 </p>
               )}
             </>
@@ -201,8 +272,7 @@ export default function LotPicker() {
           {hint && <p className="mt-3 text-xs text-[#e8a39d]">{hint}</p>}
         </div>
         <p className="text-[11px] leading-relaxed text-white/55">
-          {map?.meta.note ?? 'Planta reconstruída da planta topográfica do loteamento.'} Disponibilidade comercial de cada lote
-          deve ser confirmada com a equipe de vendas.
+          {map?.meta.note ?? 'Planta reconstruída da planta topográfica do loteamento.'} <InventoryNote inventory={inventory} />
         </p>
       </div>
     </div>
@@ -228,13 +298,16 @@ function clampView(map: LotMap, v: View): View {
 }
 
 function MapCanvas({
-  map, view, setView, selected, onPick,
+  map, view, setView, selected, onPick, fills, caps, inv,
 }: {
   map: LotMap
   view: View
   setView: React.Dispatch<React.SetStateAction<View | null>>
   selected: Lot[]
   onPick: (l: Lot) => void
+  fills: Map<string, string> | null
+  caps: Map<string, Capacity> | null
+  inv: Inventory | null
 }) {
   const svg = useRef<SVGSVGElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -347,7 +420,21 @@ function MapCanvas({
       role="img"
       aria-label="Planta do loteamento Bougainville com lotes selecionáveis"
     >
-      <BaseLayer lots={map.lots} />
+      <defs>
+        <pattern id="lot-vendido" patternUnits="userSpaceOnUse" width="1.6" height="1.6" patternTransform="rotate(45)">
+          <rect width="1.6" height="1.6" fill="#24282b" />
+          <line x1="0" y1="0" x2="0" y2="1.6" stroke="#8a9095" strokeWidth="0.45" />
+        </pattern>
+        <pattern id="lot-reservado" patternUnits="userSpaceOnUse" width="2" height="2">
+          <rect width="2" height="2" fill="#4a3f26" />
+          <circle cx="1" cy="1" r="0.45" fill="#e0b35c" />
+        </pattern>
+        <pattern id="lot-bloqueado" patternUnits="userSpaceOnUse" width="2" height="2">
+          <rect width="2" height="2" fill="#26292b" />
+          <path d="M0 0L2 2M2 0L0 2" stroke="#5b6165" strokeWidth="0.3" />
+        </pattern>
+      </defs>
+      <BaseLayer lots={map.lots} fills={fills} />
       {selected.map((l) => (
         <path key={l.id} d={l.path} fill="#7FA892" stroke="#d9efe2" strokeWidth={fs(1.5)} pointerEvents="none" />
       ))}
@@ -362,6 +449,8 @@ function MapCanvas({
         map.lots.filter((l) => inView(l.cx, l.cy)).map((l) => (
           <text key={l.id} x={l.cx} y={l.cy} fontSize={fs(9)} fill="#ffffffa0" textAnchor="middle" dominantBaseline="central" pointerEvents="none" fontFamily="JetBrains Mono Variable, monospace">
             {String(l.n).padStart(2, '0')}
+            {scale > 6 && caps?.get(l.id) ? ` · ${caps.get(l.id)!.suites}S` : ''}
+            {scale > 6 && inv?.entries.get(l.id) ? ` · ${STATUS_ABBR[inv.entries.get(l.id)!.status]}` : ''}
           </text>
         ))}
       {scale > 1.4 &&
@@ -374,16 +463,71 @@ function MapCanvas({
   )
 }
 
-/** Camada estática com os ~3.600 lotes (não re-renderiza ao navegar). */
-const BaseLayer = memo(function BaseLayer({ lots }: { lots: Lot[] }) {
+const STATUS_ABBR: Record<LotStatus, string> = { disponivel: 'DISP', reservado: 'RES', vendido: 'VEND', bloqueado: 'INDISP' }
+
+/** Camada estática com os ~3.600 lotes (só re-renderiza quando muda a camada de dados, não ao navegar). */
+const BaseLayer = memo(function BaseLayer({ lots, fills }: { lots: Lot[]; fills: Map<string, string> | null }) {
   return (
-    <g className="[&>path:hover]:fill-[#4d5d55]" stroke="#ffffff30" strokeWidth={0.7} vectorEffect="non-scaling-stroke">
+    <g className="[&>path:hover]:opacity-75" stroke="#ffffff30" strokeWidth={0.7} vectorEffect="non-scaling-stroke">
       {lots.map((l) => (
-        <path key={l.id} d={l.path} data-lot={l.id} fill={l.traced ? '#3a4247' : '#343b40'} vectorEffect="non-scaling-stroke" style={{ cursor: 'pointer' }} />
+        <path key={l.id} d={l.path} data-lot={l.id} fill={fills?.get(l.id) ?? (l.traced ? '#3a4247' : '#343b40')} vectorEffect="non-scaling-stroke" style={{ cursor: 'pointer' }} />
       ))}
     </g>
   )
 })
+
+/**
+ * Potencial construtivo de todos os lotes, calculado em fatias para não travar a interface
+ * (≈ 3.600 lotes; memoizado por dimensões em `capacity`).
+ */
+function useCapacities(map: LotMap | null, on: boolean) {
+  const [caps, setCaps] = useState<Map<string, Capacity> | null>(null)
+  useEffect(() => {
+    if (!map || !on || caps) return
+    let alive = true
+    let i = 0
+    const out = new Map<string, Capacity>()
+    const step = () => {
+      if (!alive) return
+      const end = Math.min(map.lots.length, i + 300)
+      for (; i < end; i++) out.set(map.lots[i].id, capacity(map.lots[i]))
+      if (i < map.lots.length) setTimeout(step, 0)
+      else setCaps(out)
+    }
+    step()
+    return () => {
+      alive = false
+    }
+  }, [map, on, caps])
+  return caps
+}
+
+function StatusLine({ inventory, status, price }: { inventory: InventoryState; status?: LotStatus; price?: number }) {
+  if (inventory.state === 'off') return null
+  if (inventory.state === 'loading') return <p className="mt-2 text-xs text-white/55">Consultando a situação comercial…</p>
+  if (!status) return <p className="mt-2 text-xs text-white/55">Situação comercial: não consta na planilha. Confirme com a equipe de vendas.</p>
+  return (
+    <div className="mt-2">
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-medium">
+          <svg width="10" height="10" aria-hidden><rect width="10" height="10" rx="2" fill={STATUS_SWATCH[status]} /></svg>
+          {LOT_STATUS[status].label}
+        </span>
+        {status === 'disponivel' && price ? <span className="text-white/80">Terreno {brl(price)} <span className="text-white/55">(tabela)</span></span> : null}
+      </p>
+      <p className="mt-1.5 text-xs text-white/60">{LOT_STATUS[status].hint}</p>
+    </div>
+  )
+}
+
+const STATUS_SWATCH: Record<LotStatus, string> = { disponivel: '#2f6b55', reservado: '#e0b35c', vendido: '#8a9095', bloqueado: '#5b6165' }
+
+function InventoryNote({ inventory }: { inventory: InventoryState }) {
+  if (inventory.state === 'ready')
+    return <>Situação comercial lida da planilha do comercial{inventory.data.updatedAt ? `, atualizada em ${inventory.data.updatedAt}` : ''}; a reserva é sempre confirmada pela equipe de vendas.</>
+  if (inventory.state === 'error') return <>Situação comercial indisponível no momento ({inventory.message}); confirme com a equipe de vendas.</>
+  return <>Disponibilidade comercial de cada lote deve ser confirmada com a equipe de vendas.</>
+}
 
 function MapBtn({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label: string }) {
   return (

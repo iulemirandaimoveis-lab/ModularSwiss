@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('mobile/desktop · sem rolagem horizontal na página', async ({ page }) => {
   await page.goto('/')

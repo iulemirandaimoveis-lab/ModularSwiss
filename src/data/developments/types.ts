@@ -60,6 +60,15 @@ export interface LotPlan {
   status: 'reconstruida' | 'registrada'
 }
 
+/**
+ * Planilha comercial de disponibilidade (CSV publicado). Fonte da verdade do status de cada lote;
+ * o site apenas exibe. Formato: docs/planilha-comercial.md.
+ */
+export interface LotInventory {
+  /** URL do CSV publicado (Google Sheets: Arquivo → Compartilhar → Publicar na Web → CSV) */
+  src: string
+}
+
 export interface Development {
   slug: string
   name: string
@@ -79,6 +88,7 @@ export interface Development {
   optionals: string[]
   typologies: Typology[]
   plan?: LotPlan
+  inventory?: LotInventory
   media: {
     hero: Shot
     implantation?: Shot
