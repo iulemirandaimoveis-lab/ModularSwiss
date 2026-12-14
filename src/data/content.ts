@@ -23,8 +23,8 @@ export const MODULE_HEIGHT = 3.1
 
 export const MODULE_TYPES: ModuleType[] = [
   { kind: 'core', name: 'Core', description: 'Cozinha, lavanderia e banho técnico. O coração hidráulico da casa.', width: 3, built: true, min: 1, max: 2 },
-  { kind: 'living', name: 'Living', description: 'Estar e jantar integrados, pé-direito livre e fachada de vidro.', width: 6, built: true, min: 0, max: 3 },
-  { kind: 'suite', name: 'Suíte', description: 'Dormitório com banho privativo e marcenaria embutida.', width: 4.5, built: true, min: 0, max: 4 },
+  { kind: 'living', name: 'Living', description: 'Estar e jantar integrados, pé-direito livre e fachada de vidro.', width: 6, built: true, min: 0, max: 4 },
+  { kind: 'suite', name: 'Suíte', description: 'Dormitório com banho privativo e marcenaria embutida.', width: 4.5, built: true, min: 0, max: 6 },
   { kind: 'studio', name: 'Studio', description: 'Home office, ateliê ou unidade de locação independente.', width: 3, built: true, min: 0, max: 3 },
   { kind: 'deck', name: 'Deck', description: 'Varanda coberta em madeira certificada — área externa.', width: 3, built: false, min: 0, max: 3 },
 ]
@@ -38,49 +38,76 @@ export interface Finish {
   description: string
   /** R$/m² ilustrativo, área construída */
   pricePerM2: number
-  panel: string
+  /** molduras/platibandas que emolduram cada volume */
+  fascia: string
+  /** revestimento principal das empenas e paredes cegas */
+  cladding: string
+  /** padrão do revestimento principal */
+  claddingKind: 'stone' | 'wood' | 'board'
+  /** ripados, forros e portas */
+  wood: string
+  /** caixilhos e montantes */
   frame: string
-  accent: string
-  swatch: [string, string]
+  swatch: [string, string, string]
 }
 
+/**
+ * Acabamentos calibrados pelas perspectivas do Bougainville:
+ * molduras grafite, porcelanato/pedra em grande formato, ripado de madeira e vidro.
+ */
 export const FINISHES: Finish[] = [
+  {
+    id: 'graphite',
+    name: 'Bougainville',
+    tier: 'Assinatura',
+    description: 'Molduras grafite, porcelanato pedra em grande formato, ripado de madeira e caixilhos pretos — a linguagem das casas do Bougainville.',
+    pricePerM2: 6600,
+    fascia: '#2B2D2F',
+    cladding: '#9C9C9A',
+    claddingKind: 'stone',
+    wood: '#8E5F3A',
+    frame: '#121314',
+    swatch: ['#2B2D2F', '#9C9C9A', '#8E5F3A'],
+  },
   {
     id: 'alpine',
     name: 'Alpine',
     tier: 'Essencial',
-    description: 'Fachada ventilada em madeira termotratada, caixilhos pretos.',
+    description: 'Fachada ventilada em madeira termotratada, molduras grafite e caixilhos pretos.',
     pricePerM2: 5200,
-    panel: '#C9A27A',
+    fascia: '#232425',
+    cladding: '#B5875C',
+    claddingKind: 'wood',
+    wood: '#B5875C',
     frame: '#151515',
-    accent: '#B71C1C',
-    swatch: ['#C9A27A', '#151515'],
-  },
-  {
-    id: 'graphite',
-    name: 'Graphite',
-    tier: 'Premium',
-    description: 'Painéis compósitos grafite, esquadrias de alumínio com ruptura térmica.',
-    pricePerM2: 6600,
-    panel: '#2E2F31',
-    frame: '#0B0B0B',
-    accent: '#B71C1C',
-    swatch: ['#2E2F31', '#8C8C8C'],
+    swatch: ['#B5875C', '#232425', '#151515'],
   },
   {
     id: 'beton',
     name: 'Béton',
     tier: 'Signature',
-    description: 'Placas cimentícias de grande formato e detalhes em aço corten.',
+    description: 'Placas cimentícias de grande formato, molduras em aço e detalhes em madeira.',
     pricePerM2: 8100,
-    panel: '#D8D3CA',
-    frame: '#3A3A3A',
-    accent: '#B5532E',
-    swatch: ['#D8D3CA', '#B5532E'],
+    fascia: '#4A4B4C',
+    cladding: '#D2CDC3',
+    claddingKind: 'board',
+    wood: '#7E5233',
+    frame: '#2A2A2A',
+    swatch: ['#D2CDC3', '#4A4B4C', '#7E5233'],
   },
 ]
 
 export const DECK_PRICE_PER_M2 = 1900
+/** itens de implantação — valores ILUSTRATIVOS */
+export const GARAGE_PRICE_PER_SPACE = 42000
+export const GARAGE_MAX = 3
+/**
+ * Recuos ILUSTRATIVOS para o estudo de implantação no lote real (m).
+ * Validar com o Código de Obras/Plano Diretor de Garanhuns e o regulamento do loteamento.
+ */
+export const LOT_SETBACKS = { front: 4, side: 1.5, back: 2 }
+export const POOL_PRICE = 98000
+export const SOLAR_PRICE = 34000
 /** fundação, transporte, içamento e ligações (percentual sobre o total) */
 export const SITE_WORKS_FACTOR = 0.09
 

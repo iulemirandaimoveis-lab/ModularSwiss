@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, ArrowUpRight, Info } from 'lucide-react'
+import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d } from 'lucide-react'
 import SceneSlot from './SceneSlot'
+import LotPicker from './LotPicker'
 import { SectionLabel, SplitTitle } from './Primitives'
-import { FINISHES, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
-import { configStore, estimate, useConfig } from '../lib/configurator'
+import { FINISHES, GARAGE_MAX, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
+import { PRESETS, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { compactBrl } from '../lib/site'
 
 /*
  * Leis de UX aplicadas neste componente:
  * - Fitts: todo alvo de toque ≥ 44 px (steppers, toggle, redefinir).
- * - Hick / Miller: decisão dividida em 3 etapas numeradas, com no máximo 5 opções cada.
- * - Goal-gradient: etapas 01→02→03 e CTA final com o resumo do projeto.
+ * - Hick / Miller: decisão dividida em etapas numeradas (terreno → projeto), com no máximo 5 opções cada.
+ * - Goal-gradient: etapas 01→06 e CTA final com o resumo do projeto.
  * - Doherty: métricas atualizam em < 400 ms e são anunciadas (aria-live).
  * - Von Restorff / posição serial: investimento destacado e lido primeiro.
  * - Região comum / proximidade: resultado fica sempre visível (palco fixo no desktop,
@@ -21,6 +22,7 @@ import { compactBrl } from '../lib/site'
 export default function Configurator() {
   const config = useConfig()
   const e = estimate(config)
+  const fit = useMemo(() => layoutMassing(config).fit, [config])
   const upperDisabled = config.counts.suite + config.counts.studio === 0
   const range = `${compactBrl(e.low)} – ${compactBrl(e.high)}`
 
@@ -38,25 +40,36 @@ export default function Configurator() {
             <SplitTitle lines={['Componha.', <span key="b" className="text-white/40">Veja em tempo real.</span>]} />
           </h2>
           <p className="max-w-sm text-white/60 lg:col-span-4">
-            Adicione módulos, escolha a fachada e o número de pavimentos. A volumetria, a área e a faixa de
-            investimento se atualizam instantaneamente.
+            Escolha o lote real na planta do Bougainville, parta de uma tipologia e componha módulo a módulo.
+            Volumetria, implantação, ocupação e faixa de investimento se atualizam instantaneamente.
           </p>
         </div>
       </div>
 
-      <div className="container-x grid grid-cols-1 gap-6 pb-24 pt-10 md:pb-28 md:pt-12 lg:grid-cols-12 lg:items-start">
+      <div className="container-x pt-10 md:pt-12">
+        <Panel step="01" title="Terreno · planta real do loteamento">
+          <LotPicker />
+        </Panel>
+      </div>
+
+      <div className="container-x grid grid-cols-1 gap-6 pb-24 pt-6 md:pb-28 lg:grid-cols-12 lg:items-start">
         {/* palco 3D + resultado */}
         <div
           ref={stageRef}
           className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-ink-3 to-ink md:rounded-[28px] lg:sticky lg:top-24 lg:col-span-8"
         >
-          <div className="relative h-[clamp(300px,62vw,460px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]">
+          <div className="relative h-[clamp(320px,78vw,480px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]">
             <SceneSlot scene="configurator" className="absolute inset-0" />
             <div className="pointer-events-none absolute inset-x-4 top-4 flex flex-wrap gap-2 md:inset-x-6 md:top-6">
               <Tag>{e.modules} módulos</Tag>
               <Tag>{config.floors === 1 ? 'Térreo' : 'Sobrado'}</Tag>
               <Tag>{e.finish.name}</Tag>
+              {config.lot && <Tag>Q{config.lot.q} · L{[...config.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}</Tag>}
+              {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
+            <span className="eyebrow pointer-events-none absolute bottom-4 right-4 flex items-center gap-1.5 !text-[9px] text-white/45 md:bottom-6 md:right-6">
+              <Move3d size={12} aria-hidden /> Arraste para girar
+            </span>
           </div>
 
           <dl
@@ -71,7 +84,22 @@ export default function Configurator() {
 
         {/* controles */}
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-span-4">
-          <Panel step="01" title="Módulos" action={
+          <Panel step="02" title="Ponto de partida · Bougainville">
+            <div className="grid grid-cols-3 gap-2">
+              {PRESETS.map((p) => (
+                <button
+                  type="button"
+                  key={p.id}
+                  onClick={() => configStore.set({ ...p.config, finish: config.finish, lot: config.lot })}
+                  className="min-h-11 min-w-0 truncate rounded-full border border-white/15 px-2 text-sm text-white/80 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel step="03" title="Módulos" action={
             <button
               type="button"
               onClick={() => configStore.reset()}
@@ -109,7 +137,7 @@ export default function Configurator() {
             </ul>
           </Panel>
 
-          <Panel step="02" title="Fachada">
+          <Panel step="04" title="Fachada">
             <div className="grid grid-cols-3 gap-2">
               {FINISHES.map((f) => {
                 const active = config.finish === f.id
@@ -124,6 +152,7 @@ export default function Configurator() {
                     <span className="mb-2.5 flex h-8 overflow-hidden rounded-lg">
                       <span className="flex-[2]" style={{ background: f.swatch[0] }} />
                       <span className="flex-1" style={{ background: f.swatch[1] }} />
+                      <span className="flex-1" style={{ background: f.swatch[2] }} />
                     </span>
                     <span className="block truncate text-sm font-medium">{f.name}</span>
                     <span className="eyebrow block truncate !text-[9px] !tracking-[0.12em] text-white/50">{f.tier}</span>
@@ -134,7 +163,7 @@ export default function Configurator() {
             <p className="mt-3 text-xs text-white/50">{e.finish.description}</p>
           </Panel>
 
-          <Panel step="03" title="Pavimentos">
+          <Panel step="05" title="Pavimentos">
             <div className="relative grid grid-cols-2 rounded-full border border-white/15 p-1">
               {([1, 2] as const).map((f) => (
                 <button
@@ -157,6 +186,47 @@ export default function Configurator() {
             )}
           </Panel>
 
+          <Panel step="06" title="Implantação">
+            <div className="flex items-center justify-between gap-4 pb-3.5">
+              <div>
+                <span className="font-medium">Garagem coberta</span>
+                <p className="text-xs text-white/45">{config.floors === 2 ? 'Sob o bloco íntimo em balanço' : 'Laje plana em balanço'}</p>
+              </div>
+              <div className="flex shrink-0 items-center rounded-full border border-white/15" role="group" aria-label="Vagas de garagem">
+                <Step label="Remover vaga" disabled={config.garage <= 0} onClick={() => configStore.setGarage(-1)}><Minus size={16} /></Step>
+                <span className="w-14 text-center font-mono text-xs tabular-nums" aria-live="polite">{config.garage} {config.garage === 1 ? 'vaga' : 'vagas'}</span>
+                <Step label="Adicionar vaga" disabled={config.garage >= GARAGE_MAX} onClick={() => configStore.setGarage(1)}><Plus size={16} /></Step>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-3.5">
+              <Toggle on={config.pool} onClick={() => configStore.set({ pool: !config.pool })}>Piscina</Toggle>
+              <Toggle on={config.solar} onClick={() => configStore.set({ solar: !config.solar })}>Energia solar</Toggle>
+            </div>
+            {fit.real ? (
+              <div className="mt-4 border-t border-white/10 pt-4 text-xs text-white/60">
+                <div className="grid grid-cols-2 gap-3">
+                  <FitInfo label="Faixa edificável" value={`${fit.buildW.toFixed(1)} × ${fit.buildD.toFixed(1)} m`} />
+                  <FitInfo label="Ocupada" value={`${fit.usedW.toFixed(1)} × ${fit.usedD.toFixed(1)} m`} warn={!fit.fits} />
+                  <FitInfo label="Taxa de ocupação" value={`${Math.round((fit.occupancy ?? 0) * 100)}%`} />
+                  <FitInfo label="Coef. aproveitamento" value={(fit.far ?? 0).toFixed(2)} />
+                </div>
+                {!fit.fits && (
+                  <p className="mt-3 text-[#f0a49e]">
+                    O programa não cabe na faixa edificável deste terreno. Reduza módulos ou vagas, use o sobrado ou some um lote vizinho.
+                  </p>
+                )}
+                {config.pool && !fit.poolFits && <p className="mt-2 text-[#f0a49e]">Sem espaço livre para a piscina neste terreno.</p>}
+                <p className="mt-3 text-[11px] text-white/35">
+                  Recuos de estudo: frontal {LOT_SETBACKS.front} m, laterais {LOT_SETBACKS.side} m, fundos {LOT_SETBACKS.back} m — validar com a legislação de Garanhuns e o regulamento do loteamento.
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 border-t border-white/10 pt-4 text-xs text-white/45">
+                Terreno genérico. Escolha um lote na planta acima para verificar recuos e ocupação reais.
+              </p>
+            )}
+          </Panel>
+
           <a ref={ctaRef} href="#contato" className="btn-primary min-h-14 justify-between">
             <span className="min-w-0">
               Receber estudo técnico deste projeto
@@ -166,8 +236,9 @@ export default function Configurator() {
           </a>
           <p className="flex gap-2 text-[11px] leading-relaxed text-white/45">
             <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
-            Valores ilustrativos, sem terreno, para orientar a conversa inicial. Incluem estimativa de fundação,
-            transporte e içamento; não constituem proposta comercial.
+            Valores ilustrativos, sem o valor do terreno, para orientar a conversa inicial. Incluem estimativa de fundação,
+            transporte, içamento e dos itens de implantação escolhidos; não constituem proposta comercial.
+            Visualização volumétrica, não substitui o projeto executivo.
           </p>
         </div>
       </div>
@@ -251,6 +322,29 @@ function Step({ children, onClick, disabled, label }: { children: React.ReactNod
       className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/10 active:bg-white/15 disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent"
     >
       {children}
+    </button>
+  )
+}
+
+function FitInfo({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
+  return (
+    <div>
+      <span className="eyebrow block !text-[9px] text-white/40">{label}</span>
+      <span className={`mt-0.5 block font-mono text-sm ${warn ? 'text-[#f0a49e]' : 'text-white/85'}`}>{value}</span>
+    </div>
+  )
+}
+
+function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={`flex min-h-11 items-center justify-between rounded-full border px-4 text-sm transition-colors ${on ? 'border-accent-light bg-white/5 text-white' : 'border-white/15 text-white/60 hover:border-white/30'}`}
+    >
+      {children}
+      <span className={`h-2 w-2 rounded-full transition-colors ${on ? 'bg-accent-light' : 'bg-white/20'}`} />
     </button>
   )
 }
