@@ -1,4 +1,4 @@
-import { TECHNOLOGY, COMPARISON } from '../data/content'
+import { TECHNOLOGY, COMPARISON, WALL_LAYERS } from '../data/content'
 import { Reveal, SectionLabel, SplitTitle } from './Primitives'
 import { Check } from 'lucide-react'
 
@@ -16,6 +16,28 @@ export default function Technology() {
               Cada módulo é um produto de engenharia: estrutura, envelope e instalações projetados juntos,
               fabricados com tolerâncias milimétricas e inspecionados antes de sair da fábrica.
             </p>
+            <Reveal className="mt-10 grid grid-cols-[auto_1fr] items-stretch gap-6 rounded-[28px] border border-ink/10 bg-white p-5">
+              <img
+                src="/images/bougainville/steel-frame.webp"
+                alt="Estrutura em steel frame galvanizado montada no lote"
+                width={165}
+                height={119}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-28 rounded-2xl object-cover md:w-36"
+              />
+              <div>
+                <span className="eyebrow text-stone">Parede steel frame · de fora para dentro</span>
+                <ol className="mt-3 space-y-1.5">
+                  {WALL_LAYERS.map((l, i) => (
+                    <li key={l} className="flex items-center gap-3 text-sm">
+                      <span className="font-mono text-[10px] text-accent">0{i + 1}</span>
+                      <span className={l.startsWith('Steel') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </Reveal>
           </div>
         </div>
 
@@ -24,7 +46,7 @@ export default function Technology() {
             {TECHNOLOGY.map((t, i) => (
               <Reveal key={t.title} delay={i * 0.05}>
                 <li className="group grid grid-cols-12 gap-4 py-8">
-                  <span className="col-span-2 font-mono text-xs text-swiss">0{i + 1}</span>
+                  <span className="col-span-2 font-mono text-xs text-accent">0{i + 1}</span>
                   <div className="col-span-10 md:col-span-7">
                     <h3 className="text-2xl font-semibold tracking-tight">{t.title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-ink/60">{t.text}</p>
@@ -43,7 +65,7 @@ export default function Technology() {
               <thead>
                 <tr className="border-b border-ink/10">
                   <th className="p-5 font-normal"><span className="eyebrow text-stone">Critério</span></th>
-                  <th className="bg-ink p-5 font-semibold text-paper">ModularSwiss</th>
+                  <th className="bg-ink p-5 font-semibold text-paper">Modular Swiss</th>
                   <th className="p-5 font-normal text-ink/60">Convencional</th>
                 </tr>
               </thead>
@@ -52,7 +74,7 @@ export default function Technology() {
                   <tr key={r.label} className="border-b border-ink/10 last:border-0">
                     <td className="p-5 text-ink/60">{r.label}</td>
                     <td className="bg-ink/[0.03] p-5 font-medium">
-                      <span className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-swiss" />{r.modular}</span>
+                      <span className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{r.modular}</span>
                     </td>
                     <td className="p-5 text-ink/50">{r.conventional}</td>
                   </tr>

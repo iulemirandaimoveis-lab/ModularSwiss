@@ -24,7 +24,7 @@ export default function Process() {
             </p>
           </div>
           <div className="mt-10 hidden h-px w-full bg-ink/10 lg:block">
-            <motion.div style={{ width: bar }} className="h-px bg-swiss" />
+            <motion.div style={{ width: bar }} className="h-px bg-accent" />
           </div>
         </div>
 
@@ -52,7 +52,7 @@ function Step({ n, title, time, text }: (typeof PROCESS)[number]) {
   return (
     <li className="group relative flex min-h-[330px] w-full shrink-0 flex-col justify-between overflow-hidden rounded-[28px] border border-ink/10 bg-white/60 p-8 transition-colors duration-500 hover:bg-ink hover:text-paper lg:w-[30vw] lg:max-w-[440px]">
       <div className="flex items-start justify-between">
-        <span className="display text-[96px] text-ink/10 transition-colors duration-500 group-hover:text-swiss">{n}</span>
+        <span className="display text-[96px] text-ink/10 transition-colors duration-500 group-hover:text-accent">{n}</span>
         <span className="eyebrow rounded-full border border-current/20 px-3 py-1.5 opacity-70">{time}</span>
       </div>
       <div>

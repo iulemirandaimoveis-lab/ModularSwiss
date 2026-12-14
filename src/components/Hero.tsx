@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { ArrowDown, ArrowUpRight, MousePointer2 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { EASE } from '../lib/motion'
+import { SwissCross } from './Primitives'
 
 const LINES = ['Arquitetura', 'modular.', 'Precisão', 'suíça.']
 
@@ -30,15 +31,15 @@ export default function Hero() {
             transition={{ delay: 0.2, duration: 1 }}
             className="mb-10 flex items-center gap-3"
           >
-            <span className="h-2 w-2 bg-swiss" />
-            <span className="eyebrow text-stone">Sistema construtivo industrializado · Brasil</span>
+            <SwissCross className="h-3 w-3" />
+            <span className="eyebrow text-stone">Construção inteligente · Futuro sustentável</span>
           </motion.div>
 
           <h1 className="display text-[clamp(52px,8.6vw,148px)]">
             {LINES.map((l, i) => (
               <span key={l} className="block overflow-hidden pb-[0.04em]">
                 <motion.span
-                  className={`block ${i === 1 ? 'text-swiss' : ''} ${i >= 2 ? 'font-light italic tracking-[-0.06em]' : ''}`}
+                  className={`block ${i === 1 ? 'text-accent' : ''} ${i >= 2 ? 'font-light italic tracking-[-0.06em]' : ''}`}
                   initial={{ y: '110%' }}
                   animate={{ y: '0%' }}
                   transition={{ duration: 1.2, ease: EASE, delay: 0.15 + i * 0.1 }}
@@ -57,14 +58,14 @@ export default function Hero() {
           className="pointer-events-auto mt-12 grid gap-8 md:grid-cols-12 md:items-end"
         >
           <p className="max-w-md text-[17px] leading-relaxed text-ink/70 md:col-span-5">
-            Casas e empreendimentos fabricados em ambiente controlado e montados no terreno em semanas.
-            Engenharia de precisão, prazo previsível e desenho atemporal.
+            Precisão suíça, engenharia brasileira. Residências e empreendimentos em steel frame de alto desempenho,
+            com prazo previsível e desenho atemporal.
           </p>
           <div className="flex flex-wrap gap-3 md:col-span-4">
             <a href="#configurador" className="btn-primary">
               Configurar em 3D <ArrowUpRight size={16} />
             </a>
-            <a href="#colecao" className="btn-ghost">Ver coleção</a>
+            <a href="#bougainville" className="btn-ghost">Conhecer o Bougainville</a>
           </div>
           <div className="hidden items-center justify-end gap-6 text-stone md:col-span-3 md:flex">
             <span className="eyebrow flex items-center gap-2"><MousePointer2 size={13} /> Arraste para girar</span>

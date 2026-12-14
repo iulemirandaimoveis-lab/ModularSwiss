@@ -1,5 +1,5 @@
 import { STATS } from '../data/content'
-import { Counter, Reveal } from './Primitives'
+import { Counter, Reveal, SwissCross } from './Primitives'
 
 const WORDS = ['Precisão', 'Prazo', 'Previsibilidade', 'Desempenho', 'Rastreabilidade', 'Desenho']
 
@@ -10,7 +10,7 @@ export default function Stats() {
         <div className="marquee flex w-max gap-16 whitespace-nowrap">
           {[...WORDS, ...WORDS, ...WORDS, ...WORDS].map((w, i) => (
             <span key={i} className="flex items-center gap-16 text-5xl font-light tracking-tight text-white/80 md:text-7xl">
-              {w} <span className="h-3 w-3 bg-swiss" />
+              {w} <SwissCross className="h-3 w-3" />
             </span>
           ))}
         </div>

@@ -1,5 +1,5 @@
 export const SITE = {
-  name: 'ModularSwiss',
+  name: 'Modular Swiss',
   email: import.meta.env.VITE_CONTACT_EMAIL || 'contato@modularswiss.com.br',
   whatsapp: (import.meta.env.VITE_WHATSAPP || '').replace(/\D/g, ''),
   formEndpoint: import.meta.env.VITE_FORM_ENDPOINT || '',

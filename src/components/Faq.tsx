@@ -26,7 +26,7 @@ export default function Faq() {
                   className="flex w-full items-center justify-between gap-6 py-7 text-left"
                 >
                   <span className="text-xl font-medium tracking-tight md:text-2xl">{f.q}</span>
-                  <motion.span animate={{ rotate: isOpen ? 45 : 0 }} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${isOpen ? 'border-swiss bg-swiss text-white' : 'border-ink/20'}`}>
+                  <motion.span animate={{ rotate: isOpen ? 45 : 0 }} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${isOpen ? 'border-accent bg-accent text-white' : 'border-ink/20'}`}>
                     <Plus size={18} />
                   </motion.span>
                 </button>
