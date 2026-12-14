@@ -11,11 +11,11 @@ const raw = JSON.parse(readFileSync(resolve(__dirname, '../../../public/data/bou
 }
 const real = (q: number, n: number) => {
   const l = raw.lots.find((x) => x[0] === q && x[1] === n)!
-  return { q, ns: [n], area: l[2], w: l[3], d: l[4] }
+  return { dev: 'bougainville', q: String(q), ns: [n], area: l[2], w: l[3], d: l[4] }
 }
 
-const typical = { q: 1, ns: [1], w: 10, d: 21.2, area: 212 } // lote mediano do loteamento
-const double = { q: 1, ns: [1, 2], w: 20, d: 21.2, area: 424 }
+const typical = { dev: 'bougainville', q: '1', ns: [1], w: 10, d: 21.2, area: 212 } // lote mediano do loteamento
+const double = { dev: 'bougainville', q: '1', ns: [1, 2], w: 20, d: 21.2, area: 424 }
 
 describe('motor de implantação · lotes estreitos', () => {
   it('lote de 10 m recebe o programa da Residência Padrão (3 suítes + 2 vagas) em implantação linear', () => {

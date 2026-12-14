@@ -122,7 +122,7 @@ export function capacity(lot: Pick<SelectedLot, 'w' | 'd' | 'area'>): Capacity {
   const k = `${lot.w}|${lot.d}|${lot.area}`
   const hit = capCache.get(k)
   if (hit) return hit
-  const L: SelectedLot = { q: 0, ns: [0], ...lot }
+  const L: SelectedLot = { dev: '', q: '0', ns: [0], ...lot }
   const brief: Brief = { ...DEFAULT_BRIEF, budget: null }
   let best: Capacity = { suites: 0, garage: 0 }
   for (const garage of [2, 1, 0]) {

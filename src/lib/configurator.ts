@@ -4,12 +4,15 @@ import {
   POOL_PRICE, SITE_WORKS_FACTOR, SOLAR_PRICE,
   type FinishId, type ModuleKind,
 } from '../data/content'
-import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { FOCUS_DEVELOPMENT, getDevelopment } from '../data/developments'
 import { LOT_STATUS, type LotStatus } from './inventory'
 
 /** Lote(s) reais do empreendimento em foco escolhidos na planta */
 export interface SelectedLot {
-  q: number
+  /** empreendimento (slug do registro) */
+  dev: string
+  /** quadra como na planta: "7" ou "A" */
+  q: string
   ns: number[]
   /** testada × profundidade (m) */
   w: number
@@ -510,7 +513,7 @@ export function summary(s: ConfigState) {
     s.solar ? 'energia solar' : '',
   ].filter(Boolean)
   const lot = s.lot
-    ? ` · ${FOCUS_DEVELOPMENT.name}, Quadra ${s.lot.q}, ${s.lot.ns.length > 1 ? 'lotes' : 'lote'} ${[...s.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join(', ')} (${s.lot.area} m², ${s.lot.w} × ${s.lot.d} m${s.lot.status ? `, ${LOT_STATUS[s.lot.status].label.toLowerCase()}` : ''}${e.land ? `, terreno ${brlInt(e.land)} na tabela` : ''})`
+    ? ` · ${(getDevelopment(s.lot.dev) ?? FOCUS_DEVELOPMENT).name}, Quadra ${s.lot.q}, ${s.lot.ns.length > 1 ? 'lotes' : 'lote'} ${[...s.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join(', ')} (${s.lot.area} m², ${s.lot.w} × ${s.lot.d} m${s.lot.status ? `, ${LOT_STATUS[s.lot.status].label.toLowerCase()}` : ''}${e.land ? `, terreno ${brlInt(e.land)} na tabela` : ''})`
     : ''
   return `${parts.join(', ')} · acabamento ${e.finish.name} · ${s.floors} pavimento(s) · ${e.built} m² construídos${e.deck ? ` + ${e.deck} m² de deck` : ''}${extras.length ? ` · ${extras.join(', ')}` : ''}${lot}`
 }

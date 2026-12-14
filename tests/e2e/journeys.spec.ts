@@ -113,6 +113,75 @@ test('P1 · lote inexistente gera mensagem clara (prevenção de erro)', async (
   await expect(page.getByText(/Lote 999 da quadra 27 não encontrado/)).toBeVisible()
 })
 
+async function openAltoBellevue(page: Page) {
+  await page.goto('/#configurador')
+  const toggle = page.getByRole('group', { name: 'Loteamento' }).getByRole('button', { name: /Alto Bellevue/ })
+  await toggle.scrollIntoViewIfNeeded()
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
+}
+
+async function searchLot(page: Page, text: string) {
+  await page.getByRole('textbox', { name: 'Buscar quadra e lote' }).fill(text)
+  await page.getByRole('button', { name: 'Ir', exact: true }).click()
+}
+
+test('P0 · segundo loteamento: Alto Bellevue com quadras por letra até o formulário', async ({ page }) => {
+  await openAltoBellevue(page)
+  await expect(page.getByRole('img', { name: /Planta do loteamento Alto Bellevue/ })).toBeVisible()
+  await searchLot(page, 'quadra a lote 3')
+  await expect(page.getByText('Quadra A · Lote 03')).toBeVisible()
+  // estudo de viabilidade roda no lote do condomínio (≈ 14 × 25 m)
+  await expect(page.getByRole('group', { name: /Estudo de viabilidade/ }).getByText('Recomendado')).toBeVisible()
+  await page.evaluate(() => (window.location.hash = '#contato'))
+  await expect(page.locator('#contato form').getByText(/Alto Bellevue, Quadra A, lote 03/)).toBeVisible()
+})
+
+test('P0 · pré-reserva: valida, registra no CRM e marca o lote como reservado', async ({ page, reservas }) => {
+  await openAltoBellevue(page)
+  await searchLot(page, 'B 7')
+  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  await expect(card.getByText('Quadra B · Lote 07')).toBeVisible()
+  await card.getByRole('button', { name: 'Pré-reservar este terreno' }).click()
+  const form = card.getByRole('form', { name: /Pré-reserva/ })
+  await form.getByRole('button', { name: 'Confirmar pré-reserva' }).click()
+  await expect(form.getByText('Informe seu nome')).toBeVisible()
+  await expect(form.getByText('Necessário para registrar a pré-reserva')).toBeVisible()
+
+  await form.getByLabel('Nome', { exact: true }).fill('Maria Souza')
+  await form.getByLabel('E-mail', { exact: true }).fill('maria@exemplo.com.br')
+  await form.getByLabel('Telefone (WhatsApp)').fill('(87) 99999-0000')
+  await form.getByRole('checkbox').check()
+  await form.getByRole('button', { name: 'Confirmar pré-reserva' }).click()
+
+  await expect(card.getByText('Pré-reserva registrada')).toBeVisible()
+  await expect(card.getByText('MS-TESTE123')).toBeVisible()
+  expect(reservas).toHaveLength(1)
+  expect(reservas[0]).toMatchObject({ dev: 'alto-bellevue', q: 'B', ns: [7], consent: true })
+  // após a confirmação, a situação comercial do lote passa a "Reservado"
+  await expect(card.getByText('Reservado', { exact: true })).toBeVisible()
+})
+
+test('P1 · pré-reserva concorrente: outra pessoa reservou antes', async ({ page }) => {
+  await openAltoBellevue(page)
+  await searchLot(page, 'A 5')
+  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  await card.getByRole('button', { name: 'Pré-reservar este terreno' }).click()
+  const form = card.getByRole('form', { name: /Pré-reserva/ })
+  await form.getByLabel('Nome', { exact: true }).fill('João Lima')
+  await form.getByLabel('E-mail', { exact: true }).fill('joao@exemplo.com.br')
+  await form.getByLabel('Telefone (WhatsApp)').fill('87988887777')
+  await form.getByRole('checkbox').check()
+  await form.getByRole('button', { name: 'Confirmar pré-reserva' }).click()
+  await expect(form.getByRole('alert')).toContainText('acabou de ser pré-reservado')
+})
+
+test('P1 · link direto abre a planta do Alto Bellevue', async ({ page }) => {
+  await page.goto('/?planta=alto-bellevue#configurador')
+  await expect(page.getByRole('group', { name: 'Loteamento' }).getByRole('button', { name: /Alto Bellevue/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('P0 · formulário valida campos obrigatórios', async ({ page }) => {
   await page.goto('/#contato')
   const form = page.locator('#contato form')

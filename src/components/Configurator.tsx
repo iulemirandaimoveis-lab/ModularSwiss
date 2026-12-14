@@ -6,7 +6,7 @@ import LotPicker from './LotPicker'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
-import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
 
@@ -44,7 +44,7 @@ export default function Configurator() {
             <SplitTitle lines={['Componha.', <span key="b" className="text-white/55">Veja em tempo real.</span>]} />
           </h2>
           <p className="max-w-sm text-white/60 lg:col-span-4">
-            Escolha o lote real na planta do {FOCUS_DEVELOPMENT.name}, diga o que a família precisa e o motor recomenda o melhor
+            Escolha o lote real na planta do loteamento ({PLANNED_DEVELOPMENTS.map((d) => d.name).join(', ')}), diga o que a família precisa e o motor recomenda o melhor
             projeto Modular Swiss para aquele terreno. Depois, ajuste módulo a módulo: volumetria, implantação e orçamento ao vivo.
           </p>
         </div>
@@ -95,7 +95,7 @@ export default function Configurator() {
 
         {/* controles */}
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 lg:col-span-4">
-          <Panel step="03" title={`Ponto de partida · ${FOCUS_DEVELOPMENT.name}`}>
+          <Panel step="03" title="Ponto de partida · tipologias Modular Swiss">
             <div className="grid grid-cols-3 gap-2">
               {PRESETS.map((p) => (
                 <button

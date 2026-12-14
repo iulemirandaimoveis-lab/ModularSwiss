@@ -22,9 +22,12 @@
     ]
   },
   "include": [
-    "src"
+    "src",
+    "server",
+    "api"
   ],
   "exclude": [
-    "src/**/__tests__/**"
+    "src/**/__tests__/**",
+    "server/**/__tests__/**"
   ]
 }

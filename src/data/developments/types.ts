@@ -69,6 +69,12 @@ export interface LotInventory {
   src: string
 }
 
+/** Número-chave do empreendimento (quadro de áreas da planta, lazer etc.) */
+export interface Fact {
+  label: string
+  value: string
+}
+
 export interface Development {
   slug: string
   name: string
@@ -86,7 +92,12 @@ export interface Development {
   order: number
   address: string
   optionals: string[]
+  /** tipologias Modular Swiss desenhadas para o loteamento (vazio: projeto sob medida no lote escolhido) */
   typologies: Typology[]
+  /** números do empreendimento (ex.: quadro de áreas da planta aprovada) */
+  facts?: Fact[]
+  /** equipamentos de lazer do condomínio, com imagens do material do incorporador */
+  amenities?: { title: string; items: string[]; gallery: Shot[] }
   plan?: LotPlan
   inventory?: LotInventory
   media: {

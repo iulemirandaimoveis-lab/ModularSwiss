@@ -33,6 +33,17 @@ describe('vocabulário do comercial', () => {
   })
 })
 
+describe('quadras por letra (condomínios)', () => {
+  it('lê "Quadra A", "B" e "qd. c" como quadras textuais', () => {
+    const inv = parseInventory(['Quadra,Lote,Status', 'Quadra A,3,Vendido', 'B,12,Disponível', 'qd. c,1,Reservado'].join('\n'))
+    expect(inv.issues).toEqual([])
+    expect(inv.entries.get('A-03')?.status).toBe('vendido')
+    expect(inv.entries.get('B-12')?.status).toBe('disponivel')
+    expect(inv.entries.get('C-01')?.status).toBe('reservado')
+    expect(lotsStatus(inv, 'A', [3])?.status).toBe('vendido')
+  })
+})
+
 describe('planilha de disponibilidade', () => {
   const csv = [
     'QD;LT;Situação;Valor (R$);Obs;Atualizado em',

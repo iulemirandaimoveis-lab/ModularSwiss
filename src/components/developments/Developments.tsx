@@ -107,7 +107,7 @@ export default function Developments() {
                         {d.name} <ArrowUpRight size={18} className="text-white/55 transition-colors group-hover:text-accent-light" />
                       </span>
                       <span className="mt-auto pt-4 font-mono text-xs text-white/50">
-                        {[d.phase, `${d.typologies.length} tipologias`, d.plan && 'planta de lotes'].filter(Boolean).join(' · ')}
+                        {[d.phase, d.typologies.length ? `${d.typologies.length} tipologias` : 'projeto sob medida', d.plan && 'planta de lotes'].filter(Boolean).join(' · ')}
                       </span>
                     </div>
                   </a>

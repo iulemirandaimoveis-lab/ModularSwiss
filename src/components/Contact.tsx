@@ -37,7 +37,7 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
-      development: data.development || undefined,
+      development: data.development || (attach && config.lot ? config.lot.dev : undefined),
       interest: interest?.label,
       lots: interest?.lots,
       configuration: attach ? summary(config) : undefined,
@@ -45,6 +45,7 @@ export default function Contact() {
       // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
       lot: attach && config.lot
         ? {
+            empreendimento: config.lot.dev,
             quadra: config.lot.q,
             lotes: config.lot.ns,
             situacao: config.lot.status ?? 'nao-informada',

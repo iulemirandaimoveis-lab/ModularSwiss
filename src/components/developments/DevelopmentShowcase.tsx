@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
+import { activeDevelopmentStore } from '../../lib/activeDevelopment'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
 
 function Img({ shot, className = '', eager = false }: { shot: Shot; className?: string; eager?: boolean }) {
@@ -22,7 +23,7 @@ function Img({ shot, className = '', eager = false }: { shot: Shot; className?: 
 export default function DevelopmentShowcase({ dev }: { dev: Development }) {
   const TYPOLOGIES = dev.typologies
   const [active, setActive] = useState(0)
-  const t = TYPOLOGIES[Math.min(active, TYPOLOGIES.length - 1)]
+  const t = TYPOLOGIES[Math.min(active, TYPOLOGIES.length - 1)] as Development['typologies'][number] | undefined
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
@@ -53,6 +54,56 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           </div>
         </div>
 
+        {dev.facts && (
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-white/10 bg-white/10 md:grid-cols-3 lg:grid-cols-6">
+            {dev.facts.map((f) => (
+              <div key={f.label} className="bg-ink p-5">
+                <dt className="eyebrow !text-[9px] text-white/55">{f.label}</dt>
+                <dd className="mt-2 text-lg font-semibold tracking-tight">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {dev.amenities && (
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
+              <Img shot={dev.media.hero} eager className="aspect-[16/9] h-full w-full object-cover" />
+              <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-[9px] text-white/70 backdrop-blur">
+                Perspectiva ilustrativa
+              </figcaption>
+            </figure>
+            <div className="flex flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-7 lg:col-span-4">
+              <span className="eyebrow text-accent-light">{dev.amenities.title}</span>
+              <ul className="mt-5 grid gap-2 text-sm text-white/75">
+                {dev.amenities.items.map((a) => (
+                  <li key={a} className="flex items-center gap-3 border-t border-white/10 pt-2">
+                    <Check size={13} className="shrink-0 text-accent-light" /> {a}
+                  </li>
+                ))}
+              </ul>
+              {dev.plan && (
+                <a href="#configurador" onClick={() => activeDevelopmentStore.set(dev.slug)} className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
+                  Simular casa no lote <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
+            <div className="lg:col-span-12">
+              <ul className="flex gap-3 overflow-x-auto rounded-2xl pb-2" data-lenis-prevent tabIndex={0} aria-label={`${dev.amenities.title} (role para ver mais)`}>
+                {dev.amenities.gallery.map((g) => (
+                  <li key={g.src} className="shrink-0">
+                    <figure>
+                      <Img shot={g} className="h-[148px] w-auto rounded-2xl border border-white/10 object-cover" />
+                      <figcaption className="mt-2 text-xs text-white/55">{g.alt}</figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {t && (<>
         {/* seletor de tipologias */}
         <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-16 grid grid-cols-1 gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {TYPOLOGIES.map((ty, i) => {
@@ -141,6 +192,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
             </div>
           </motion.div>
         </AnimatePresence>
+        </>)}
 
         {/* planta real do loteamento → escolha de lote no configurador */}
         {dev.plan && (
@@ -155,13 +207,9 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 </p>
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-                {dev.focus ? (
-                  <a href="#configurador" className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
-                    Escolher lote na planta <ArrowUpRight size={16} />
-                  </a>
-                ) : (
-                  <span className="eyebrow text-white/60">Planta disponível com o comercial</span>
-                )}
+                <a href="#configurador" onClick={() => activeDevelopmentStore.set(dev.slug)} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                  Escolher lote na planta <ArrowUpRight size={16} />
+                </a>
                 <span className="text-xs text-white/55 lg:text-right">
                   Fonte: {dev.plan.source}.{' '}
                   {dev.plan.status === 'reconstruida' ? 'Traçado reconstruído, áreas aproximadas (±3%).' : 'Planta registrada.'}{' '}
@@ -184,14 +232,27 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
             )}
             <Reveal delay={0.1} className="flex flex-col gap-6 lg:col-span-5">
               <div>
-                <span className="eyebrow text-accent-light">Implantação</span>
-                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
-                  Uma quadra pensada como conjunto.
-                </h3>
-                <p className="mt-4 text-white/60">
-                  Lotes padrão, duplos e de esquina, com recuos ajardinados, coberturas preparadas para energia solar
-                  e paisagismo que valoriza o clima local.
-                </p>
+                {dev.typologies.length ? (
+                  <>
+                    <span className="eyebrow text-accent-light">Implantação</span>
+                    <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+                      Uma quadra pensada como conjunto.
+                    </h3>
+                    <p className="mt-4 text-white/60">
+                      Lotes padrão, duplos e de esquina, com recuos ajardinados, coberturas preparadas para energia solar
+                      e paisagismo que valoriza o clima local.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <span className="eyebrow text-accent-light">Localização</span>
+                    <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{dev.address}</h3>
+                    <p className="mt-4 text-white/60">
+                      Cada residência é projetada para o lote escolhido: o estudo de viabilidade do site já considera
+                      testada, profundidade e área reais de cada um dos lotes da planta.
+                    </p>
+                  </>
+                )}
               </div>
               <ul className="grid gap-2 text-sm text-white/75">
                 {dev.optionals.map((o) => (

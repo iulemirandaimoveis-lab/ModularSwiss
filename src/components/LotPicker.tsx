@@ -1,15 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus, Search, X } from 'lucide-react'
 import { configStore, useConfig } from '../lib/configurator'
-import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, type Lot, type LotMap } from '../lib/lots'
+import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, parseLotQuery, type Lot, type LotMap } from '../lib/lots'
 import { LOT_STATUS, lotsStatus, useInventory, type Inventory, type InventoryState, type LotStatus } from '../lib/inventory'
 import { capacity, type Capacity } from '../lib/planner'
-import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { PLANNED_DEVELOPMENTS } from '../data/developments'
+import { activeDevelopmentStore, useActiveDevelopment } from '../lib/activeDevelopment'
+import { RESERVATIONS_ENABLED, useReservations, withReservations } from '../lib/reservations'
+import ReservePanel from './ReservePanel'
 import { brl } from '../lib/site'
-
-/** O configurador implanta no empreendimento em foco da operação. */
-const PLAN_SRC = FOCUS_DEVELOPMENT.plan?.src ?? '/data/bougainville-lotes.json'
-const INVENTORY_SRC = FOCUS_DEVELOPMENT.inventory?.src
 
 type Layer = 'situacao' | 'potencial'
 
@@ -34,21 +33,29 @@ type View = { x: number; y: number; w: number; h: number }
 const MAX_LOTS = 4
 
 /**
- * Planta real do Bougainville: navegue (arrastar, pinça, roda), escolha 1 a 4 lotes
- * confrontantes da mesma quadra e o motor 3D passa a implantar o projeto nesse terreno.
+ * Planta real do loteamento ativo (Bougainville, Alto Bellevue…): navegue (arrastar, pinça, roda),
+ * escolha 1 a 4 lotes confrontantes da mesma quadra e o motor 3D passa a implantar o projeto nesse terreno.
  */
 export default function LotPicker() {
   const config = useConfig()
+  const dev = useActiveDevelopment()
+  const planSrc = dev.plan!.src
   const host = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<LotMap | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState<{ src: string; map: LotMap } | null>(null)
+  const map = loaded?.src === planSrc ? loaded.map : null
+  const [failed, setFailed] = useState<{ src: string; msg: string } | null>(null)
+  const error = failed?.src === planSrc ? failed.msg : null
   const [near, setNear] = useState(false)
   const [view, setView] = useState<View | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [layer, setLayer] = useState<Layer>('situacao')
-  const inventory = useInventory(INVENTORY_SRC, near)
-  const inv = inventory.state === 'ready' ? inventory.data : null
+  const inventory = useInventory(dev.inventory?.src, near)
+  const reservations = useReservations(dev.slug, near)
+  const inv = useMemo(
+    () => withReservations(inventory.state === 'ready' ? inventory.data : null, reservations.data),
+    [inventory, reservations.data],
+  )
   const caps = useCapacities(map, layer === 'potencial')
 
   // carrega a planta só quando a seção se aproxima da viewport
@@ -61,18 +68,26 @@ export default function LotPicker() {
   }, [])
   useEffect(() => {
     if (!near || map) return
-    loadLotMap(PLAN_SRC).then(
+    let alive = true
+    loadLotMap(planSrc).then(
       (m) => {
-        setMap(m)
+        if (!alive) return
+        setLoaded({ src: planSrc, map: m })
         setView(fitView(0, 0, m.meta.width, m.meta.height, 60))
       },
-      (e: Error) => setError(e.message),
+      (e: Error) => alive && setFailed({ src: planSrc, msg: e.message }),
     )
-  }, [near, map])
+    return () => {
+      alive = false
+    }
+  }, [near, map, planSrc])
 
   const selected = useMemo(
-    () => (map && config.lot ? config.lot.ns.map((n) => map.byId.get(lotId(config.lot!.q, n))).filter(Boolean) as Lot[] : []),
-    [map, config.lot],
+    () =>
+      map && config.lot?.dev === dev.slug
+        ? (config.lot.ns.map((n) => map.byId.get(lotId(config.lot!.q, n))).filter(Boolean) as Lot[])
+        : [],
+    [map, config.lot, dev.slug],
   )
 
   const apply = useCallback((lots: Lot[]) => {
@@ -84,13 +99,15 @@ export default function LotPicker() {
     const ns = lots.map((l) => l.n)
     const st = lotsStatus(inv, lots[0].q, ns)
     configStore.set({
-      lot: { q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) },
+      lot: { dev: dev.slug, q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) },
     })
-  }, [inv])
+  }, [inv, dev.slug])
 
-  // planilha chegou depois da escolha: anexa a situação comercial ao lote já selecionado
+  // planilha/pré-reservas chegaram depois da escolha: atualiza a situação comercial do lote já selecionado
   useEffect(() => {
-    if (inv && selected.length && !configStore.get().lot?.status) apply(selected)
+    if (!inv || !selected.length) return
+    const st = lotsStatus(inv, selected[0].q, selected.map((l) => l.n))
+    if (st?.status && st.status !== configStore.get().lot?.status) apply(selected)
   }, [inv, selected, apply])
 
   const fills = useMemo(() => {
@@ -139,9 +156,9 @@ export default function LotPicker() {
   const search = (e: React.FormEvent) => {
     e.preventDefault()
     if (!map) return
-    const nums = query.match(/\d+/g)?.map(Number) ?? []
-    if (!nums.length) return
-    const [q, n] = nums
+    const parsed = parseLotQuery(query)
+    if (!parsed) return setHint('Digite a quadra e o lote, por exemplo: ' + searchExample(map))
+    const { q, n } = parsed
     if (n !== undefined) {
       const lot = map.byId.get(lotId(q, n))
       if (!lot) return setHint(`Lote ${n} da quadra ${q} não encontrado na planta.`)
@@ -160,9 +177,32 @@ export default function LotPicker() {
 
   return (
     <div ref={host} className="grid gap-6 lg:grid-cols-12">
+      {PLANNED_DEVELOPMENTS.length > 1 && (
+        <div role="group" aria-label="Loteamento" className="flex flex-wrap items-center gap-2 lg:col-span-12">
+          <span className="eyebrow mr-1 text-white/55">Loteamento</span>
+          {PLANNED_DEVELOPMENTS.map((d) => (
+            <button
+              key={d.slug}
+              type="button"
+              aria-pressed={d.slug === dev.slug}
+              onClick={() => {
+                setHint(null)
+                setQuery('')
+                setView(null)
+                activeDevelopmentStore.set(d.slug)
+              }}
+              className={`min-h-10 rounded-full border px-4 text-sm transition-colors ${
+                d.slug === dev.slug ? 'border-paper bg-paper text-ink' : 'border-white/15 text-white/75 hover:border-white/40'
+              }`}
+            >
+              {d.name} <span className={d.slug === dev.slug ? 'text-ink/75' : 'text-white/60'}>· {d.city}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="relative h-[440px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8 lg:h-[520px]">
         {map && view ? (
-          <MapCanvas map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} caps={layer === 'potencial' ? caps : null} inv={layer === 'situacao' ? inv : null} />
+          <MapCanvas key={dev.slug} name={dev.name} map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} caps={layer === 'potencial' ? caps : null} inv={layer === 'situacao' ? inv : null} />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-sm text-white/55">
             {error ? `Não foi possível carregar a planta: ${error}` : 'Carregando planta do loteamento…'}
@@ -174,7 +214,7 @@ export default function LotPicker() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Quadra 27, lote 05"
+            placeholder={map ? searchExample(map) : 'Quadra e lote'}
             aria-label="Buscar quadra e lote"
             className="w-36 bg-transparent text-sm text-white placeholder:text-white/55 focus:outline-none sm:w-44"
           />
@@ -199,7 +239,7 @@ export default function LotPicker() {
                 onClick={() => setLayer(l)}
                 className={`min-h-8 rounded-full px-3 transition-colors ${layer === l ? 'bg-paper text-ink' : 'text-white/70 hover:text-white'}`}
               >
-                {l === 'situacao' ? (INVENTORY_SRC ? 'Situação comercial' : 'Planta') : 'Potencial construtivo'}
+                {l === 'situacao' ? (dev.inventory || RESERVATIONS_ENABLED ? 'Situação comercial' : 'Planta') : 'Potencial construtivo'}
               </button>
             ))}
           </div>
@@ -211,7 +251,8 @@ export default function LotPicker() {
                 <span>Calculando o que cabe em cada lote…</span>
               )
             ) : inv ? (
-              (Object.keys(LOT_STATUS) as LotStatus[]).map((k) => (
+              // sem planilha, só as pré-reservas do site são conhecidas: não exibe contagens que não existem
+              ((dev.inventory ? Object.keys(LOT_STATUS) : ['reservado']) as LotStatus[]).map((k) => (
                 <Legend key={k} color={STATUS_FILL[k]}>{LOT_STATUS[k].label} · {inv.counts[k]}</Legend>
               ))
             ) : (
@@ -230,6 +271,9 @@ export default function LotPicker() {
             <>
               <p className="mt-3 text-xl font-semibold tracking-tight">{lotsLabel(config.lot.q, config.lot.ns)}</p>
               <StatusLine inventory={inventory} status={status} price={config.lot.price} />
+              {RESERVATIONS_ENABLED && (
+                <ReservePanel key={`${config.lot.dev}:${config.lot.q}:${config.lot.ns.join(',')}`} lot={config.lot} devName={dev.name} onReserved={reservations.refresh} />
+              )}
               <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-sm">
                 <Info label="Área" value={`${config.lot.area} m²`} />
                 <Info label="Testada" value={`${config.lot.w.toLocaleString('pt-BR')} m`} />
@@ -272,7 +316,7 @@ export default function LotPicker() {
           {hint && <p className="mt-3 text-xs text-[#e8a39d]">{hint}</p>}
         </div>
         <p className="text-[11px] leading-relaxed text-white/55">
-          {map?.meta.note ?? 'Planta reconstruída da planta topográfica do loteamento.'} <InventoryNote inventory={inventory} />
+          {map?.meta.note ?? 'Planta reconstruída da planta do loteamento.'} <InventoryNote inventory={inventory} />
         </p>
       </div>
     </div>
@@ -280,6 +324,9 @@ export default function LotPicker() {
 }
 
 /* ---------------- mapa SVG ---------------- */
+
+/** exemplo de busca com a primeira quadra da planta ("Quadra A, lote 05" ou "Quadra 1, lote 05") */
+const searchExample = (map: LotMap) => `Quadra ${map.quadras[0]?.q ?? '1'}, lote 05`
 
 function fitView(x0: number, y0: number, x1: number, y1: number, pad = 0): View {
   return { x: x0 - pad, y: y0 - pad, w: Math.max(30, x1 - x0 + 2 * pad), h: Math.max(30, y1 - y0 + 2 * pad) }
@@ -298,8 +345,9 @@ function clampView(map: LotMap, v: View): View {
 }
 
 function MapCanvas({
-  map, view, setView, selected, onPick, fills, caps, inv,
+  name, map, view, setView, selected, onPick, fills, caps, inv,
 }: {
+  name: string
   map: LotMap
   view: View
   setView: React.Dispatch<React.SetStateAction<View | null>>
@@ -418,7 +466,7 @@ function MapCanvas({
       onPointerUp={up}
       onPointerCancel={up}
       role="img"
-      aria-label="Planta do loteamento Bougainville com lotes selecionáveis"
+      aria-label={`Planta do loteamento ${name} com lotes selecionáveis`}
     >
       <defs>
         <pattern id="lot-vendido" patternUnits="userSpaceOnUse" width="1.6" height="1.6" patternTransform="rotate(45)">
@@ -481,7 +529,8 @@ const BaseLayer = memo(function BaseLayer({ lots, fills }: { lots: Lot[]; fills:
  * (≈ 3.600 lotes; memoizado por dimensões em `capacity`).
  */
 function useCapacities(map: LotMap | null, on: boolean) {
-  const [caps, setCaps] = useState<Map<string, Capacity> | null>(null)
+  const [done, setDone] = useState<{ map: LotMap; caps: Map<string, Capacity> } | null>(null)
+  const caps = map && done?.map === map ? done.caps : null
   useEffect(() => {
     if (!map || !on || caps) return
     let alive = true
@@ -492,7 +541,7 @@ function useCapacities(map: LotMap | null, on: boolean) {
       const end = Math.min(map.lots.length, i + 300)
       for (; i < end; i++) out.set(map.lots[i].id, capacity(map.lots[i]))
       if (i < map.lots.length) setTimeout(step, 0)
-      else setCaps(out)
+      else setDone({ map, caps: out })
     }
     step()
     return () => {
@@ -503,8 +552,8 @@ function useCapacities(map: LotMap | null, on: boolean) {
 }
 
 function StatusLine({ inventory, status, price }: { inventory: InventoryState; status?: LotStatus; price?: number }) {
-  if (inventory.state === 'off') return null
-  if (inventory.state === 'loading') return <p className="mt-2 text-xs text-white/55">Consultando a situação comercial…</p>
+  if (inventory.state === 'off' && !status) return null
+  if (inventory.state === 'loading' && !status) return <p className="mt-2 text-xs text-white/55">Consultando a situação comercial…</p>
   if (!status) return <p className="mt-2 text-xs text-white/55">Situação comercial: não consta na planilha. Confirme com a equipe de vendas.</p>
   return (
     <div className="mt-2">

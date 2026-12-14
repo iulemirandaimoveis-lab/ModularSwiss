@@ -11,12 +11,16 @@
  * portfólio, o mapa de lotes (se houver `map`) e a opção no formulário de contato.
  */
 
+import { altoBellevue } from './alto-bellevue'
 import { bougainville } from './bougainville'
 import type { Development } from './types'
 
 export * from './types'
 
-export const DEVELOPMENTS: Development[] = [bougainville].sort((a, b) => a.order - b.order)
+export const DEVELOPMENTS: Development[] = [bougainville, altoBellevue].sort((a, b) => a.order - b.order)
+
+/** Loteamentos com planta de lotes: entram no configurador (escolha de lote real). */
+export const PLANNED_DEVELOPMENTS = DEVELOPMENTS.filter((d) => d.plan)
 
 /** Empreendimento prioritário da operação (abre selecionado). */
 export const FOCUS_DEVELOPMENT: Development = DEVELOPMENTS.find((d) => d.focus) ?? DEVELOPMENTS[0]
