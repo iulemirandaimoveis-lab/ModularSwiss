@@ -110,6 +110,11 @@ export interface Reservation {
   nights: number
   /** valor das diárias (sem limpeza) */
   accommodation: Cents
+  /**
+   * diária de cada noite, na ordem de checkIn a checkOut (soma exata = accommodation).
+   * Ausente em fontes que só informam o total: a receita é então rateada por noite.
+   */
+  nightly?: Cents[]
   cleaningFee: Cents
   /** comissão do canal; em reserva direta, a taxa do gateway (MDR) */
   channelFee: Cents

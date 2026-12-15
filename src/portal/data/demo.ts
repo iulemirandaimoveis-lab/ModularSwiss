@@ -7,6 +7,7 @@ import { CHANNELS } from '../domain/channels'
 import { addDays, diffDays, toDate } from '../domain/dates'
 import { suggestPrice } from '../domain/pricing'
 import { gatewayFee } from '../domain/finance'
+import { allocateCents } from '../domain/metrics'
 import type { ChannelId, DirectMethod, ISODate, OpsTask, Owner, Reservation, Unit } from '../domain/types'
 
 export const TODAY: ISODate = '2026-12-15'
@@ -76,9 +77,10 @@ function build() {
         const options = unit.channels.filter((c) => CHANNEL_WEIGHT[c])
         let r = rand() * options.reduce((a, c) => a + (CHANNEL_WEIGHT[c] ?? 0), 0)
         const channel = options.find((c) => (r -= CHANNEL_WEIGHT[c] ?? 0) <= 0) ?? options[0]
-        let accommodation = 0
-        for (let i = 0; i < nights; i++) accommodation += suggestPrice(unit, addDays(d, i), ctx).suggested
-        accommodation = Math.round(accommodation * (0.94 + rand() * 0.1))
+        const base = Array.from({ length: nights }, (_, i) => suggestPrice(unit, addDays(d, i), ctx).suggested)
+        const factor = 0.94 + rand() * 0.1
+        const accommodation = Math.round(base.reduce((a, v) => a + v, 0) * factor)
+        const nightly = allocateCents(accommodation, base)
         const cancelled = rand() < 0.05
         const status: Reservation['status'] = cancelled ? 'cancelled' : checkOut <= TODAY ? 'completed' : d <= TODAY ? 'checked-in' : 'confirmed'
         const id = `R${seq++}`
@@ -95,7 +97,7 @@ function build() {
           externalRef: `${channel.slice(0, 3).toUpperCase()}-${(seq * 7919).toString(36).toUpperCase()}`,
           guest: GUESTS[Math.floor(rand() * GUESTS.length)],
           guests: Math.min(unit.maxGuests, 2 + Math.floor(rand() * (unit.maxGuests - 1))),
-          checkIn: d, checkOut, nights, accommodation,
+          checkIn: d, checkOut, nights, accommodation, nightly,
           cleaningFee: unit.cleaningFee,
           channelFee: payment ? gatewayFee(payment.method, gross, payment.installments) : Math.round(gross * CHANNELS[channel].hostFee),
           payment,

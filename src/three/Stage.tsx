@@ -12,11 +12,37 @@ import StudioControls, { type StudioFocus } from './StudioControls'
  */
 const PostFX = lazy(() => import('./PostFX').catch(() => ({ default: () => null })))
 
-type Quality = 'high' | 'low'
+type Quality = 'high' | 'low' | 'software'
 
-/** GPUs de toque começam no perfil econômico; o PerformanceMonitor rebaixa as demais se preciso. */
-const initialQuality = (): Quality =>
-  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+/**
+ * WebGL rasterizado na CPU (SwiftShader, llvmpipe, Microsoft Basic Render): aceleração de hardware
+ * desligada, VM sem GPU ou navegador headless. Ali sombras, DPR alto e pós-processamento travam a
+ * thread principal antes que o PerformanceMonitor consiga rebaixar a qualidade.
+ */
+let softwareGL: boolean | undefined
+function isSoftwareGL(): boolean {
+  if (softwareGL !== undefined) return softwareGL
+  softwareGL = false
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info')
+      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
+      softwareGL = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+    }
+  } catch {
+    /* sem WebGL: o Canvas trata o erro */
+  }
+  return softwareGL
+}
+
+/** Software começa no perfil mínimo; toque, no econômico; o PerformanceMonitor rebaixa as demais se preciso. */
+const initialQuality = (): Quality => {
+  if (typeof window === 'undefined') return 'high'
+  if (isSoftwareGL()) return 'software'
+  return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+}
 
 function isSoftwareRenderer(gl: THREE.WebGLRenderer) {
   const ctx = gl.getContext()
@@ -64,6 +90,7 @@ export default function Stage({
   const lighting: Lighting = ink ? ATMOSPHERES[atmosphere] : PAPER_LIGHTING
   const [quality, setQuality] = useState<Quality>(initialQuality)
   const high = quality === 'high'
+  const software = quality === 'software'
   // valor inicial do Environment; as trocas de ambiência são interpoladas em <Lights>
   const [envStart] = useState(lighting.env)
   const bg = ink ? '#1d2124' : '#e9e9e6'
@@ -73,8 +100,8 @@ export default function Stage({
     <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
       frameloop={visible ? 'always' : 'never'}
-      shadows={{ type: THREE.PCFShadowMap }}
-      dpr={high ? [1, 2] : [1, 1.5]}
+      shadows={software ? false : { type: THREE.PCFShadowMap }}
+      dpr={high ? [1, 2] : software ? 1 : [1, 1.5]}
       // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
       gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}
@@ -84,7 +111,7 @@ export default function Stage({
       <PerspectiveCamera makeDefault fov={30} near={0.5} far={500} position={[40, 26, 44]} />
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
 
-      <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />
+      {!software && <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />}
       <Lights lighting={lighting} />
 
       {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
@@ -106,11 +133,11 @@ export default function Stage({
         </Rig>
       )}
 
-      <Suspense fallback={null}>
+      {!software && <Suspense fallback={null}>
         {/* AO: só no palco escuro (sobre o canvas transparente do hero ele acinzentaria o chão distante
             contra a página) e só no perfil alto, por ser o passe mais caro em GPU integrada/móvel */}
         <PostFX ao={high && ink} bloom={lighting.bloom.intensity} threshold={lighting.bloom.threshold} vignette={lighting.vignette} />
-      </Suspense>
+      </Suspense>}
     </Canvas>
     </div>
   )
