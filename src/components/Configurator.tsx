@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import LotPicker from './LotPicker'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
@@ -9,6 +9,7 @@ import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYP
 import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
+import type { ConfigState } from '../lib/configurator'
 
 /*
  * Leis de UX aplicadas neste componente:
@@ -107,6 +108,7 @@ export default function Configurator() {
               {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
               {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
+            <ExportModelButton config={config} modules={e.modules} />
             <span className="eyebrow pointer-events-none absolute bottom-6 right-6 hidden items-center gap-1.5 !text-[9px] text-white/55 md:flex">
               <Move3d size={12} aria-hidden /> Arraste para girar
             </span>
@@ -578,6 +580,35 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
     >
       {children}
       <span className={`h-2 w-2 rounded-full transition-colors ${on ? 'bg-accent-light' : 'bg-white/20'}`} />
+    </button>
+  )
+}
+
+/** Baixa a casa configurada em GLB (Unreal, Unity, Blender, visualizadores AR). Só no desktop. */
+function ExportModelButton({ config, modules }: { config: ConfigState; modules: number }) {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const onClick = async () => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      const { exportModelGlb, downloadBlob } = await import('../three/exportModel')
+      const blob = await exportModelGlb()
+      downloadBlob(blob, `modular-swiss-${config.finish}-${modules}-modulos-${config.floors}pav.glb`)
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      className="eyebrow absolute bottom-4 left-6 hidden min-h-11 items-center gap-1.5 rounded-full border border-white/15 bg-ink/60 px-3 !text-[9px] text-white/70 backdrop-blur transition-colors hover:border-white/35 hover:text-white disabled:opacity-60 md:flex"
+    >
+      <Download size={12} aria-hidden /> {busy ? 'Gerando…' : failed ? 'Tente de novo' : 'Baixar modelo 3D (.glb)'}
     </button>
   )
 }
