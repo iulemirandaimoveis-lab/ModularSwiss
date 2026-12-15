@@ -1,6 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useStageMaterials } from './stageMaterials'
 import { MODULE_DEPTH as D, MODULE_HEIGHT as H, type Finish, type ModuleKind } from '../data/content'
 
 interface Props {
@@ -15,15 +16,6 @@ interface Props {
   still?: boolean
 }
 
-const GLASS = new THREE.MeshPhysicalMaterial({
-  color: '#9DB4BF',
-  roughness: 0.05,
-  metalness: 0.1,
-  transparent: true,
-  opacity: 0.32,
-  clearcoat: 1,
-})
-const INTERIOR = new THREE.MeshStandardMaterial({ color: '#F3E3C6', emissive: '#F6D9A6', emissiveIntensity: 0.35 })
 const WOOD_DECK = new THREE.MeshStandardMaterial({ color: '#A57B55', roughness: 0.85 })
 
 function Box({
@@ -45,16 +37,19 @@ export default function ModuleMesh({ kind, width: w, x, level, finish, delay = 0
   const group = useRef<THREE.Group>(null)
   const born = useRef<number | null>(null)
   const targetY = level * H
+  // vidro e interior são do palco: reagem juntos à ambiência (dia/entardecer/noite)
+  const { glass: GLASS, interior: INTERIOR } = useStageMaterials()
 
   const mats = useMemo(
     () => ({
-      panel: new THREE.MeshStandardMaterial({ color: finish.panel, roughness: 0.7 }),
-      frame: new THREE.MeshStandardMaterial({ color: finish.frame, roughness: 0.45, metalness: 0.5 }),
-      accent: new THREE.MeshStandardMaterial({ color: finish.accent, roughness: 0.5 }),
-      slab: new THREE.MeshStandardMaterial({ color: '#EDEAE4', roughness: 0.9 }),
+      panel: new THREE.MeshStandardMaterial({ color: finish.panel, roughness: 0.72, envMapIntensity: 0.6 }),
+      frame: new THREE.MeshStandardMaterial({ color: finish.frame, roughness: 0.32, metalness: 0.75 }),
+      accent: new THREE.MeshStandardMaterial({ color: finish.accent, roughness: 0.45, metalness: 0.1 }),
+      slab: new THREE.MeshStandardMaterial({ color: '#EDEAE4', roughness: 0.9, envMapIntensity: 0.5 }),
     }),
     [finish],
   )
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
 
   useFrame((state, dt) => {
     const g = group.current

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { AtmosphereId } from '../three/atmosphere'
 import {
   DECK_PRICE_PER_M2, FINISHES, MODULE_DEPTH, MODULE_TYPES, SITE_WORKS_FACTOR,
   type FinishId, type ModuleKind,
@@ -8,12 +9,15 @@ export interface ConfigState {
   counts: Record<ModuleKind, number>
   finish: FinishId
   floors: 1 | 2
+  /** ambiência de visualização — não altera área, preço nem prazo */
+  atmosphere: AtmosphereId
 }
 
 const DEFAULT: ConfigState = {
   counts: { core: 1, living: 1, suite: 2, studio: 0, deck: 1 },
   finish: 'alpine',
   floors: 1,
+  atmosphere: 'entardecer',
 }
 
 let state: ConfigState = DEFAULT

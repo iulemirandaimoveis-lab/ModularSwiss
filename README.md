@@ -8,12 +8,15 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Recurso | Implementação |
 |---|---|
 | Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
+| Render de padrão engine (baseline Unity URP / Unreal) | Luz-chave quente + ambiente em gradiente, reflexos PMREM procedurais, AO (N8AO), bloom HDR, ACES, vinheta, SMAA — `src/three/Stage.tsx`, `PostFX.tsx` |
+| Ambiência Dia · Entardecer · Noite | Presets em `src/three/atmosphere.ts`, transição interpolada; à noite os interiores acendem (bloom) |
+| Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |
 | Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
 | Área, faixa de investimento e prazo recalculados ao vivo | `src/lib/configurator.ts` |
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
 | Formulário com validação, LGPD e anexo da configuração | POST para endpoint, WhatsApp ou e-mail (fallback em cascata) |
-| Performance | 3D em chunk sob demanda, montado só perto da viewport; fontes self-hosted |
+| Performance | 3D em chunk sob demanda, montado só perto da viewport; pós-processamento (≈75 kB gz) carregado após o 1º frame e AO (≈106 kB gz) só no perfil alto; fontes self-hosted |
 | Acessibilidade | `prefers-reduced-motion`, fallback sem WebGL, foco visível, skip link, `aria-*` |
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.

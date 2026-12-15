@@ -26,7 +26,7 @@ export default function HeroScene({ still = false }: { still?: boolean }) {
   const extent = Math.max(...placed.map((m) => Math.abs(m.x) + m.width / 2)) * 2
 
   return (
-    <Stage extent={extent} autoRotate={!still} interactive tone="paper">
+    <Stage extent={extent} autoRotate={!still} interactive tone="paper" atmosphere="entardecer">
       {placed.map((m, i) => (
         <ModuleMesh
           key={`${step}-${m.key}`}

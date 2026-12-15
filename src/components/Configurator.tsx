@@ -1,10 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, ArrowUpRight, Info } from 'lucide-react'
+import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Sun, Sunset, Moon } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { FINISHES, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
 import { configStore, estimate, useConfig } from '../lib/configurator'
 import { compactBrl } from '../lib/site'
+import { ATMOSPHERE_LIST, type AtmosphereId } from '../three/atmosphere'
+
+const ATM_ICON: Record<AtmosphereId, typeof Sun> = { dia: Sun, entardecer: Sunset, noite: Moon }
 
 export default function Configurator() {
   const config = useConfig()
@@ -118,6 +121,30 @@ export default function Configurator() {
                 </button>
               ))}
             </div>
+          </Panel>
+
+          <Panel title="Ambiência">
+            <div className="relative grid grid-cols-3 rounded-full border border-white/15 p-1" role="radiogroup" aria-label="Ambiência de visualização">
+              {ATMOSPHERE_LIST.map((a) => {
+                const Icon = ATM_ICON[a.id]
+                const active = config.atmosphere === a.id
+                return (
+                  <button
+                    key={a.id}
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => configStore.set({ atmosphere: a.id })}
+                    className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm transition-colors ${active ? 'text-ink' : 'text-white/70 hover:text-white'}`}
+                  >
+                    {active && (
+                      <motion.span layoutId="atm-pill" className="absolute inset-0 -z-10 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />
+                    )}
+                    <Icon size={14} aria-hidden /> {a.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-3 text-xs text-white/45">Simulação de luz natural e interiores acesos. Não altera área nem investimento.</p>
           </Panel>
 
           <a href="#contato" className="btn-primary justify-between !py-4">
