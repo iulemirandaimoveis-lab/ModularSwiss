@@ -1,4 +1,4 @@
-import { addMonths, daysInMonth, monthKey, monthStart, overlapNights } from './dates'
+import { addMonths, daysInMonth, diffDays, monthKey, monthStart, overlapNights } from './dates'
 import type { ChannelId, Cents, ISODate, OpsTask, Owner, Reservation, Statement, Unit } from './types'
 
 /**
@@ -23,18 +23,52 @@ export interface Kpis {
 
 const active = (r: Reservation) => r.status !== 'cancelled'
 
+/**
+ * Reparte um total em centavos proporcionalmente aos pesos, pelo método do maior resto:
+ * cada parte é inteira e a soma é exatamente o total.
+ */
+export function allocateCents(total: Cents, weights: number[]): Cents[] {
+  if (!weights.length) return []
+  const sum = weights.reduce((a, w) => a + w, 0)
+  const raw = weights.map((w) => (sum > 0 ? (total * w) / sum : total / weights.length))
+  const parts = raw.map(Math.floor)
+  let rest = total - parts.reduce((a, v) => a + v, 0)
+  const order = raw.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+  for (let k = 0; rest > 0; k = (k + 1) % order.length, rest--) parts[order[k][1]]++
+  return parts
+}
+
+/**
+ * Receita de diárias e comissão de uma reserva atribuídas às noites que caem em [from, to).
+ * Usa a diária real de cada noite (`nightly`); sem ela, rateia por noite.
+ * A comissão segue a mesma proporção da receita (é cobrada sobre o valor das noites).
+ */
+export function revenueIn(r: Reservation, from: ISODate, to: ISODate) {
+  const nights = overlapNights(r.checkIn, r.checkOut, from, to)
+  if (!nights) return { nights: 0, revenue: 0, fee: 0 }
+  if (nights === r.nights) return { nights, revenue: r.accommodation, fee: r.channelFee }
+  let revenue: number
+  if (r.nightly && r.nightly.length === r.nights) {
+    const skip = diffDays(r.checkIn, r.checkIn > from ? r.checkIn : from)
+    revenue = r.nightly.slice(skip, skip + nights).reduce((a, v) => a + v, 0)
+  } else {
+    revenue = (r.accommodation * nights) / r.nights
+  }
+  const fee = r.accommodation > 0 ? (r.channelFee * revenue) / r.accommodation : (r.channelFee * nights) / r.nights
+  return { nights, revenue, fee }
+}
+
 export function kpis(reservations: Reservation[], units: Unit[], from: ISODate, to: ISODate): Kpis {
   const days = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000))
   const ids = new Set(units.map((u) => u.id))
   let sold = 0, revenue = 0, fees = 0, bookings = 0, stay = 0, lead = 0, rs = 0, rn = 0
   for (const r of reservations) {
     if (!active(r) || !ids.has(r.unitId)) continue
-    const n = overlapNights(r.checkIn, r.checkOut, from, to)
+    const { nights: n, revenue: rev, fee } = revenueIn(r, from, to)
     if (!n) continue
-    const share = n / r.nights
     sold += n
-    revenue += r.accommodation * share
-    fees += r.channelFee * share
+    revenue += rev
+    fees += fee
     if (r.checkIn >= from && r.checkIn < to) {
       bookings++
       stay += r.nights
@@ -71,12 +105,11 @@ export function channelMix(reservations: Reservation[], units: Unit[], from: ISO
   const acc = new Map<ChannelId, { revenue: number; fees: number; nights: number; bookings: number }>()
   for (const r of reservations) {
     if (!active(r) || !ids.has(r.unitId)) continue
-    const n = overlapNights(r.checkIn, r.checkOut, from, to)
+    const { nights: n, revenue: rev, fee } = revenueIn(r, from, to)
     if (!n) continue
-    const share = n / r.nights
     const a = acc.get(r.channel) ?? { revenue: 0, fees: 0, nights: 0, bookings: 0 }
-    a.revenue += r.accommodation * share
-    a.fees += r.channelFee * share
+    a.revenue += rev
+    a.fees += fee
     a.nights += n
     a.bookings += 1
     acc.set(r.channel, a)
