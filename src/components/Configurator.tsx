@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
 import SceneSlot from './SceneSlot'
+import { ViewerControls } from './ViewerControls'
+import { useViewer } from '../lib/viewer'
 import LotPicker from './LotPicker'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
 import { SectionLabel, SplitTitle } from './Primitives'
@@ -41,6 +43,7 @@ export default function Configurator() {
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
   const showBar = useInView(studioRef)
+  const { expanded } = useViewer()
 
   const go = (i: number, focus = false) => {
     if (i < 0 || i >= STEPS.length || i === step) return
@@ -96,9 +99,18 @@ export default function Configurator() {
         {/* palco 3D + resultado — fixo no topo durante toda a configuração (mobile e desktop) */}
         <div
           id="palco-3d"
-          className="sticky top-2 z-30 flex min-w-0 scroll-mt-4 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-b from-ink-3 to-ink shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)] md:rounded-[28px] lg:top-24 lg:col-span-8 lg:scroll-mt-24"
+          {...(expanded ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'Visualização 3D em tela cheia' } : {})}
+          className={`flex min-w-0 flex-col overflow-hidden bg-gradient-to-b from-ink-3 to-ink ${
+            expanded
+              ? 'fixed inset-0 z-[80] h-[100dvh]'
+              : 'sticky top-2 z-30 scroll-mt-4 rounded-[24px] border border-white/10 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)] md:rounded-[28px] lg:top-24 lg:col-span-8 lg:scroll-mt-24'
+          }`}
         >
-          <div className="relative h-[clamp(230px,38svh,340px)] md:h-[clamp(320px,50svh,480px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]">
+          <div
+            className={`relative ${
+              expanded ? 'min-h-0 flex-1' : 'h-[clamp(230px,38svh,340px)] md:h-[clamp(320px,50svh,480px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]'
+            }`}
+          >
             <SceneSlot scene="configurator" className="absolute inset-0" />
             <div className="pointer-events-none absolute left-3 right-[150px] top-3 flex flex-wrap gap-1.5 md:left-6 md:right-[220px] md:top-6 md:gap-2">
               <Tag>{e.modules} módulos</Tag>
@@ -108,10 +120,15 @@ export default function Configurator() {
               {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
               {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
-            <AtmosphereSwitch />
-            <span className="eyebrow pointer-events-none absolute bottom-6 right-6 hidden items-center gap-1.5 !text-[9px] text-white/55 md:flex">
-              <Move3d size={12} aria-hidden /> Arraste para girar
+            <AtmosphereSwitch shifted={expanded} />
+            <span
+              className={`eyebrow pointer-events-none absolute items-center gap-1.5 !text-[9px] text-white/55 ${
+                expanded ? 'left-1/2 top-[calc(env(safe-area-inset-top)+1.4rem)] hidden -translate-x-1/2 md:flex' : 'bottom-8 right-24 hidden lg:flex'
+              }`}
+            >
+              <Move3d size={12} aria-hidden /> {expanded ? 'Arraste para girar · role ou pince para zoom · botão direito move' : 'Arraste para girar'}
             </span>
+            <ViewerControls />
           </div>
 
           <dl
@@ -407,7 +424,7 @@ export default function Configurator() {
 
       {/* barra de etapas mobile (padrão configurador automotivo): preço ao vivo + Anterior/Próximo */}
       <AnimatePresence>
-        {showBar && (
+        {showBar && !expanded && (
           <motion.div
             initial={{ y: '110%' }}
             animate={{ y: 0 }}
@@ -535,13 +552,16 @@ function BudgetDetails({ lines, total, range, land, floors, pool, weeks }: {
 const ATM_ICON: Record<AtmosphereId, typeof Sun> = { dia: Sun, entardecer: Sunset, noite: Moon }
 
 /** Ambiência do palco: controle de visualização (não é etapa do projeto, não altera orçamento). */
-function AtmosphereSwitch() {
+function AtmosphereSwitch({ shifted = false }: { shifted?: boolean }) {
   const current = useAtmosphere()
   return (
     <div
       role="radiogroup"
       aria-label="Ambiência da visualização 3D"
-      className="absolute right-3 top-3 flex rounded-full border border-white/15 bg-ink/60 p-0.5 backdrop-blur md:right-6 md:top-6"
+      className={`absolute top-3 z-10 flex rounded-full border border-white/15 bg-ink/60 p-0.5 backdrop-blur md:top-6 ${
+        // em tela cheia, abre espaço para o botão Fechar no canto
+        shifted ? 'right-16 top-[calc(env(safe-area-inset-top)+0.75rem)] md:right-20' : 'right-3 md:right-6'
+      }`}
     >
       {ATMOSPHERE_LIST.map((a) => {
         const Icon = ATM_ICON[a.id]

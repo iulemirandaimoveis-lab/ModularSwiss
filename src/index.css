@@ -79,6 +79,14 @@ html.lenis, html.lenis body { height: auto; }
   .marquee { animation: none; }
 }
 
+/* faixas roláveis (vistas do visualizador 3D) sem barra visível */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Host OS: código incorreto na trava da demonstração */
 @keyframes pin-shake {
   0%, 100% { transform: translateX(0); }

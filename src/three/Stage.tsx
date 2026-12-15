@@ -4,6 +4,7 @@ import { Environment, Lightformer, PerformanceMonitor, PerspectiveCamera } from 
 import * as THREE from 'three'
 import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from './atmosphere'
 import { INTERIOR_WALL, LED } from './materials'
+import StudioControls, { type StudioFocus } from './StudioControls'
 
 /**
  * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
@@ -61,6 +62,8 @@ export default function Stage({
   autoRotate = false,
   tone = 'paper',
   atmosphere = 'entardecer',
+  controls = 'rig',
+  focus,
 }: {
   children: ReactNode
   /** raio do conjunto (m) — define a distância da câmera */
@@ -72,6 +75,9 @@ export default function Stage({
   tone?: 'paper' | 'ink'
   /** só no palco escuro (configurador); o hero mantém a luz calibrada do palco claro */
   atmosphere?: AtmosphereId
+  /** rig: giro sutil (vitrine do hero); studio: órbita, zoom, vistas prontas e tela cheia (configurador) */
+  controls?: 'rig' | 'studio'
+  focus?: Pick<StudioFocus, 'garden'>
 }) {
   const ink = tone === 'ink'
   const lighting: Lighting = ink ? ATMOSPHERES[atmosphere] : PAPER_LIGHTING
@@ -107,9 +113,16 @@ export default function Stage({
         <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[-20, 8, -10]} scale={[20, 8, 1]} target={[0, 0, 0]} />
       </Environment>
 
-      <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
-        {children}
-      </Rig>
+      {controls === 'studio' ? (
+        <>
+          <StudioControls radius={radius} height={height} garden={focus?.garden} />
+          {children}
+        </>
+      ) : (
+        <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
+          {children}
+        </Rig>
+      )}
 
       {!software && <Suspense fallback={null}>
         {/* AO: só no palco escuro (sobre o canvas transparente do hero ele acinzentaria o chão distante
