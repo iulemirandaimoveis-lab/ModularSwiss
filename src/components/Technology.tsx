@@ -18,7 +18,7 @@ export default function Technology() {
             </p>
             <Reveal className="mt-10 grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-6 rounded-[28px] border border-ink/10 bg-white p-4 md:p-5">
               <img
-                src="/images/bougainville/steel-frame.webp"
+                src="/images/empreendimentos/bougainville/steel-frame.webp"
                 alt="Estrutura em steel frame galvanizado montada no lote"
                 width={165}
                 height={119}
@@ -44,40 +44,38 @@ export default function Technology() {
         <div className="lg:col-span-7">
           <ul className="divide-y divide-ink/10 border-y border-ink/10">
             {TECHNOLOGY.map((t, i) => (
-              <Reveal key={t.title} delay={i * 0.05}>
-                <li className="group grid grid-cols-12 gap-4 py-8">
+              <Reveal as="li" key={t.title} delay={i * 0.05} className="group grid grid-cols-12 gap-4 py-8">
                   <span className="col-span-2 font-mono text-xs text-accent">0{i + 1}</span>
                   <div className="col-span-10 md:col-span-7">
                     <h3 className="text-2xl font-semibold tracking-tight">{t.title}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-ink/60">{t.text}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{t.text}</p>
                   </div>
                   <span className="col-span-10 col-start-3 self-start justify-self-start rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider md:col-span-3 md:justify-self-end">
                     {t.metric}
                   </span>
-                </li>
               </Reveal>
             ))}
           </ul>
 
           <Reveal className="mt-16 overflow-hidden rounded-[24px] border border-ink/10 bg-white md:rounded-[28px]">
-            <div className="overflow-x-auto" data-lenis-prevent>
+            <div className="overflow-x-auto" data-lenis-prevent tabIndex={0} role="region" aria-label="Comparativo modular × convencional (role para ver mais)">
             <table className="w-full min-w-[480px] text-left text-[13px] md:text-sm">
               <caption className="sr-only">Comparativo entre construção modular e convencional</caption>
               <thead>
                 <tr className="border-b border-ink/10">
                   <th className="p-3.5 md:p-5 font-normal"><span className="eyebrow text-stone">Critério</span></th>
                   <th className="bg-ink p-3.5 md:p-5 font-semibold text-paper">Modular Swiss</th>
-                  <th className="p-3.5 md:p-5 font-normal text-ink/60">Convencional</th>
+                  <th className="p-3.5 md:p-5 font-normal text-ink/70">Convencional</th>
                 </tr>
               </thead>
               <tbody>
                 {COMPARISON.map((r) => (
                   <tr key={r.label} className="border-b border-ink/10 last:border-0">
-                    <td className="p-3.5 md:p-5 text-ink/60">{r.label}</td>
+                    <td className="p-3.5 md:p-5 text-ink/70">{r.label}</td>
                     <td className="bg-ink/[0.03] p-3.5 md:p-5 font-medium">
                       <span className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-accent" />{r.modular}</span>
                     </td>
-                    <td className="p-3.5 md:p-5 text-ink/50">{r.conventional}</td>
+                    <td className="p-3.5 md:p-5 text-ink/70">{r.conventional}</td>
                   </tr>
                 ))}
               </tbody>

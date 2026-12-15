@@ -1,14 +1,19 @@
+import { lotId, normQuadra } from './ids'
+
 /**
- * Planta real do loteamento Bougainville (Garanhuns-PE), reconstruída da planta topográfica
- * em AutoCAD (escala 1:2000). Coordenadas em metros, origem no canto superior esquerdo da planta.
+ * Plantas reais dos loteamentos (Bougainville, Alto Bellevue…), extraídas dos PDFs em AutoCAD
+ * (scripts/plantas). Coordenadas em metros, origem no canto superior esquerdo da planta.
  * Áreas e testadas são aproximadas (±3%): validar com a planta registrada antes de vender.
+ * O caminho de cada planta vem do registro de empreendimentos (`Development.plan.src`).
+ *
+ * Quadras são identificadores textuais: numéricas ("7") ou por letra ("A"), como na planta.
  */
 
 export type Pt = [number, number]
 
 export interface Lot {
   id: string
-  q: number
+  q: string
   n: number
   area: number
   /** testada × profundidade do retângulo mínimo (m) */
@@ -24,7 +29,7 @@ export interface Lot {
 
 export interface LotMap {
   meta: { name: string; source: string; width: number; height: number; note: string }
-  quadras: { q: number; x: number; y: number }[]
+  quadras: { q: string; x: number; y: number }[]
   streets: { t: string; x: number; y: number; a: number }[]
   lots: Lot[]
   byId: Map<string, Lot>
@@ -32,17 +37,40 @@ export interface LotMap {
 
 type Raw = {
   meta: LotMap['meta']
-  quadras: [number, number, number][]
+  quadras: [number | string, number, number][]
   streets: [string, number, number, number][]
-  lots: [number, number, number, number, number, 0 | 1, number[]][]
+  lots: [number | string, number, number, number, number, 0 | 1, number[]][]
 }
 
-export const lotId = (q: number, n: number) => `${q}-${String(n).padStart(2, '0')}`
+export { lotId, normQuadra }
 
-let pending: Promise<LotMap> | null = null
+/**
+ * Interpreta a busca do usuário: "12 5", "Q12 L5", "quadra A lote 3", "A-03", "B".
+ * Retorna a quadra (e o lote, se informado) ou null.
+ */
+export function parseLotQuery(text: string): { q: string; n?: number } | null {
+  const t = text.toUpperCase().replace(/QUADRA|QD\.?|LOTES?|LT\.?/g, ' ')
+  const tokens = t.match(/[A-Z]+\d*|\d+/g) ?? []
+  const parts = tokens.flatMap((tk) => {
+    // "Q12" / "L5" (prefixos curtos) ou "A12" (quadra colada ao lote)
+    const m = tk.match(/^([A-Z]+)(\d+)$/)
+    if (!m) return [tk]
+    return m[1] === 'Q' || m[1] === 'L' ? [m[2]] : [m[1], m[2]]
+  })
+  if (!parts.length) return null
+  const [q, n] = parts
+  if (/^[A-Z]{2,}$/.test(q)) return null
+  const lot = n !== undefined && /^\d+$/.test(n) ? Number(n) : undefined
+  return { q: normQuadra(q), ...(lot !== undefined ? { n: lot } : {}) }
+}
 
-export function loadLotMap(): Promise<LotMap> {
-  pending ??= fetch('/data/bougainville-lotes.json')
+/** cache por planta: cada loteamento tem o seu arquivo (Development.plan.src) */
+const cache = new Map<string, Promise<LotMap>>()
+
+export function loadLotMap(src: string): Promise<LotMap> {
+  const hit = cache.get(src)
+  if (hit) return hit
+  const pending = fetch(src)
     .then((r) => {
       if (!r.ok) throw new Error(`planta indisponível (${r.status})`)
       return r.json() as Promise<Raw>
@@ -54,22 +82,23 @@ export function loadLotMap(): Promise<LotMap> {
         const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length
         const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length
         return {
-          id: lotId(q, n), q, n, area, w, d, traced: traced === 1, pts, cx, cy,
+          id: lotId(q, n), q: normQuadra(q), n, area, w, d, traced: traced === 1, pts, cx, cy,
           path: `M${pts.map((p) => p.join(' ')).join('L')}Z`,
         }
       })
       return {
         meta: raw.meta,
-        quadras: raw.quadras.map(([q, x, y]) => ({ q, x, y })),
+        quadras: raw.quadras.map(([q, x, y]) => ({ q: normQuadra(q), x, y })),
         streets: raw.streets.map(([t, x, y, a]) => ({ t, x, y, a })),
         lots,
         byId: new Map(lots.map((l) => [l.id, l])),
       }
     })
     .catch((e) => {
-      pending = null
+      cache.delete(src) // permite nova tentativa após falha de rede
       throw e
     })
+  cache.set(src, pending)
   return pending
 }
 
@@ -87,9 +116,15 @@ function segDist(p: Pt, a: Pt, b: Pt) {
 export function adjacent(a: Lot, b: Lot) {
   if (Math.hypot(a.cx - b.cx, a.cy - b.cy) > 40) return false
   const near = (P: Lot, Q: Lot) =>
-    P.pts.filter((p) => Q.pts.some((_, i) => segDist(p, Q.pts[i], Q.pts[(i + 1) % Q.pts.length]) < 1)).length
-  return near(a, b) + near(b, a) >= 2
+    P.pts.filter((p) => Q.pts.some((_, i) => segDist(p, Q.pts[i], Q.pts[(i + 1) % Q.pts.length]) < 1))
+  // pontos de contato das duas plantas; divisa = contato com extensão (> MIN_SHARED m),
+  // não um único vértice comum (lotes em diagonal)
+  const touch = [...near(a, b), ...near(b, a)]
+  return touch.some((p, i) => touch.slice(i + 1).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > MIN_SHARED))
 }
+
+/** extensão mínima (m) de divisa comum para dois lotes serem confrontantes */
+const MIN_SHARED = 2
 
 export function connected(lots: Lot[]) {
   if (lots.length <= 1) return true
@@ -135,7 +170,7 @@ export function combine(lots: Lot[]) {
   }
 }
 
-export function lotsLabel(q: number, ns: number[]) {
+export function lotsLabel(q: string, ns: number[]) {
   const s = [...ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0'))
   return `Quadra ${q} · ${s.length > 1 ? 'Lotes' : 'Lote'} ${s.join(', ')}`
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
@@ -27,8 +27,12 @@ export default function Stage({
 }) {
   const ink = tone === 'ink'
   const bg = ink ? '#1d2124' : '#e9e9e6'
+  const host = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(host)
   return (
+    <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
+      frameloop={visible ? 'always' : 'never'}
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
@@ -66,7 +70,30 @@ export default function Stage({
         {children}
       </Rig>
     </Canvas>
+    </div>
   )
+}
+
+/**
+ * Pausa o loop de renderização quando o palco sai da viewport ou a aba fica oculta:
+ * duas cenas com sombras 2048² a 60 fps fora da tela drenam CPU e bateria no celular.
+ */
+function useOnScreen(ref: RefObject<HTMLElement | null>) {
+  const [inView, setInView] = useState(true)
+  const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '200px' })
+    io.observe(el)
+    const onVis = () => setTabVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [ref])
+  return inView && tabVisible
 }
 
 const VIEW = new THREE.Vector3(0.75, 0.42, 1).normalize()

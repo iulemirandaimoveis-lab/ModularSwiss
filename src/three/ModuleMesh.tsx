@@ -82,7 +82,8 @@ export default function ModuleMesh({ m, finish, solar, delay = 0, still = false 
   }, [innerW, innerX])
 
   return (
-    <group ref={group} position={[m.x, targetY + (still ? 0 : 10), m.z]}>
+    // implantação linear: módulo girado 90° (largura na profundidade, vidro voltado à lateral livre)
+    <group ref={group} position={[m.x, targetY + (still ? 0 : 10), m.z]} rotation-y={m.rot ? Math.PI / 2 : 0}>
       {isDeck ? (
         <Deck w={w} finish={finish} edgeL={edgeL} edgeR={edgeR} />
       ) : (

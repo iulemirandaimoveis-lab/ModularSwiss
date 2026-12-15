@@ -1,11 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
-import { ArrowUpRight, Check, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Check, Loader2, MapPin, X } from 'lucide-react'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { estimate, summary, useConfig } from '../lib/configurator'
 import { SITE, compactBrl } from '../lib/site'
+import { DEVELOPMENTS } from '../data/developments'
+import { interestStore, useInterest } from '../lib/interest'
+import { getAttribution } from '../lib/attribution'
 
-const PROFILES = ['Residência própria', 'Incorporação', 'Hospitalidade', 'Investimento', 'Corporativo']
+const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Corporativo']
 const TIMING = ['Até 6 meses', '6 a 12 meses', 'Acima de 12 meses', 'Ainda avaliando']
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -17,6 +20,7 @@ export default function Contact() {
   const [attach, setAttach] = useState(true)
   const [status, setStatus] = useState<Status>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const interest = useInterest()
 
   async function onSubmit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
@@ -33,9 +37,25 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
+      development: data.development || (attach && config.lot ? config.lot.dev : undefined),
+      interest: interest?.label,
+      lots: interest?.lots,
       configuration: attach ? summary(config) : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
+      // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
+      lot: attach && config.lot
+        ? {
+            empreendimento: config.lot.dev,
+            quadra: config.lot.q,
+            lotes: config.lot.ns,
+            situacao: config.lot.status ?? 'nao-informada',
+            terrenoTabela: e.land ?? undefined,
+            funil: config.lot.status === 'vendido' ? 'proprietario-construcao' : config.lot.status === 'disponivel' ? 'terreno-e-casa' : 'a-qualificar',
+          }
+        : undefined,
       source: 'site-modularswiss',
+      attribution: getAttribution() ?? undefined,
+      submittedAt: new Date().toISOString(),
     }
     setStatus('sending')
 
@@ -52,6 +72,8 @@ export default function Contact() {
           `Olá, sou ${data.name} (${profile}).`,
           data.city && `Cidade/terreno: ${data.city}.`,
           `Prazo: ${data.timing}.`,
+          interest && `Interesse: ${interest.label}.`,
+          !interest && data.development && `Empreendimento: ${DEVELOPMENTS.find((d) => d.slug === data.development)?.name ?? data.development}.`,
           payload.configuration && `Configuração: ${payload.configuration}.`,
           payload.estimate && `Estimativa do site: ${payload.estimate}.`,
           data.message,
@@ -64,6 +86,7 @@ export default function Contact() {
       }
       setStatus('sent')
       form.reset()
+      interestStore.set(null)
     } catch {
       setStatus('error')
     }
@@ -74,7 +97,7 @@ export default function Contact() {
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionLabel n="08" dark accent="text-ink"><span className="text-white/80">Estudo técnico</span></SectionLabel>
+          <SectionLabel n="08" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
             <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>
@@ -112,11 +135,38 @@ export default function Contact() {
                   </div>
                 </fieldset>
 
+                {interest && (
+                  <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4">
+                    <span className="flex items-center gap-3 text-sm">
+                      <MapPin size={16} className="shrink-0 text-accent" />
+                      <span>
+                        <span className="eyebrow block text-stone">Interesse selecionado</span>
+                        <span className="font-medium">{interest.label}</span>
+                      </span>
+                    </span>
+                    <button type="button" onClick={() => interestStore.set(null)} aria-label="Remover interesse" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink/15 hover:border-ink/40">
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+
                 <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
                   <Field name="name" label="Nome completo" error={errors.name} autoComplete="name" />
                   <Field name="email" label="E-mail" type="email" error={errors.email} autoComplete="email" />
                   <Field name="phone" label="WhatsApp" type="tel" error={errors.phone} autoComplete="tel" placeholder="(11) 90000-0000" />
                   <Field name="city" label="Cidade do terreno" autoComplete="address-level2" />
+                  <label className="block py-2 md:col-span-2">
+                    <span className="eyebrow text-stone">Empreendimento de interesse</span>
+                    <select
+                      name="development"
+                      key={interest?.development ?? 'none'}
+                      defaultValue={interest?.development && interest.development !== 'parceria' ? interest.development : ''}
+                      className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent"
+                    >
+                      <option value="">Terreno próprio / outro local</option>
+                      {DEVELOPMENTS.map((d) => <option key={d.slug} value={d.slug}>{d.name} · {d.city}-{d.state}</option>)}
+                    </select>
+                  </label>
                   <label className="block md:col-span-2">
                     <span className="eyebrow text-stone">Horizonte do projeto</span>
                     <select name="timing" className="mt-2 w-full border-b border-ink/20 bg-transparent py-3 outline-none focus:border-accent">
@@ -130,15 +180,15 @@ export default function Contact() {
                 </div>
 
                 <label className="mt-8 flex cursor-pointer items-start gap-4 rounded-2xl border border-ink/10 bg-white p-4">
-                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-1 h-4 w-4 accent-[#2E4B3F]" />
+                  <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#2E4B3F]" />
                   <span className="text-sm">
                     <span className="font-medium">Anexar minha configuração</span>
-                    <span className="mt-1 block text-xs text-ink/55">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
+                    <span className="mt-1 block text-xs text-ink/70">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
                   </span>
                 </label>
 
-                <label className="mt-4 flex items-start gap-3 text-xs text-ink/60">
-                  <input type="checkbox" name="consent" value="sim" className="mt-0.5 h-4 w-4 accent-[#2E4B3F]" />
+                <label className="mt-4 flex items-start gap-3 text-xs text-ink/70">
+                  <input type="checkbox" name="consent" value="sim" className="h-5 w-5 shrink-0 accent-[#2E4B3F]" />
                   <span>
                     Autorizo o uso dos meus dados para contato sobre esta solicitação, conforme a LGPD.
                     {errors.consent && <span className="block text-swiss">{errors.consent}</span>}
