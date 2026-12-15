@@ -270,12 +270,12 @@ export const FAQ = [
     a: 'O sistema é modular, não padronizado. Combinação de módulos, implantação, fachadas, acabamentos e marcenaria são definidos por projeto, dentro de uma biblioteca técnica validada.',
   },
   {
-    q: 'Posso colocar minha casa para renda por temporada com a gestão da Modular Swiss?',
-    a: 'Sim. O Modular Swiss Host administra a unidade de ponta a ponta: anúncios em Airbnb, Booking.com, Expedia, Vrbo e outros canais, precificação, hóspedes, limpeza e manutenção. Você acompanha tudo pelo portal do proprietário e recebe o repasse mensal. A rentabilidade depende de mercado e não é garantida.',
+    q: 'Posso colocar minha casa para renda por temporada?',
+    a: 'Sim, pelo Modular Swiss Host OS: o sistema distribui a casa em Airbnb, Booking.com, Expedia, Vrbo e outros canais, recebe os pagamentos, paga as contas, emite as notas fiscais e opera hóspedes, limpeza e manutenção com equipe local. Você acompanha tudo no app e recebe o repasse mensal. A rentabilidade depende de mercado e não é garantida.',
   },
   {
     q: 'A locação por temporada é permitida no condomínio?',
-    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias), mas a convenção do condomínio pode restringir a hospedagem de curta duração. Por isso, as regras de uso do empreendimento são verificadas antes de cada contrato de gestão.',
+    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias), mas a convenção do condomínio pode restringir a hospedagem de curta duração. Por isso, as regras de uso do empreendimento são verificadas antes de ativar a unidade na plataforma.',
   },
   {
     q: 'Os valores do configurador são uma proposta?',
@@ -300,33 +300,24 @@ export const WALL_LAYERS = [
 /* ------------------------------------------------------------------ */
 
 export const HOST = {
-  name: 'Modular Swiss Host',
-  claim: 'Sua casa trabalha. Você acompanha.',
-  pillars: [
-    {
-      title: 'Distribuição em todos os canais',
-      text: 'Airbnb, Booking.com, Expedia, Vrbo, Decolar, Google e reserva direta, com calendário e preço sincronizados em tempo real. Uma reserva em qualquer canal bloqueia a data em todos os outros.',
-    },
-    {
-      title: 'Precificação dinâmica explicável',
-      text: 'Diária recalculada todos os dias por temporada, eventos de Garanhuns, dia da semana e ritmo de reservas, dentro de piso e teto definidos com você. Cada mudança mostra o porquê.',
-    },
-    {
-      title: 'Operação hoteleira completa',
-      text: 'Check-in digital com fechadura inteligente, limpeza e enxoval por estadia, vistoria com fotos, manutenção preventiva e atendimento ao hóspede 24/7.',
-    },
-    {
-      title: 'Transparência para o proprietário',
-      text: 'Portal próprio com ocupação, diária média, RevPAR, reservas por canal, agenda operacional e extrato mensal com repasse, exportável para o contador.',
-    },
+  name: 'Modular Swiss Host OS',
+  claim: 'O sistema operacional da sua casa de renda.',
+  modules: [
+    { name: 'Channel manager', text: 'Airbnb, Booking.com, Expedia, Vrbo, Decolar, Google e reserva direta no mesmo calendário. Vendeu em um canal, a data fecha em todos.' },
+    { name: 'Revenue', text: 'Diária recalculada todo dia por temporada, eventos de Garanhuns e ritmo de vendas, dentro do piso e do teto que você aprova.' },
+    { name: 'Pagamentos', text: 'Gateway próprio com PIX, cartão em até 6x e boleto. O split acontece na liquidação: cada parte vai direto ao destinatário.' },
+    { name: 'ERP', text: 'Contas da casa pagas com comprovante, DRE por unidade, fluxo de caixa de 13 semanas e conciliação bancária automática.' },
+    { name: 'Fiscal', text: 'NFS-e da taxa da plataforma emitida no fechamento, carnê-leão calculado para o proprietário e informe de rendimentos pronto.' },
+    { name: 'Operação', text: 'Check-in com fechadura digital, limpeza por estadia, vistoria com fotos e manutenção com aprovação de orçamento no app.' },
+    { name: 'App do proprietário', text: 'Ocupação, cada reserva, cada real e cada nota fiscal em tempo real, no celular. Exporta tudo para o contador.' },
   ],
   steps: [
-    { n: '01', title: 'Estudo de rentabilidade', text: 'Projeção de receita por tipologia com base em sazonalidade e comparáveis. Cenários conservador, base e otimista.' },
-    { n: '02', title: 'Preparação da unidade', text: 'Enxoval, kit de hospitalidade, fechadura digital, fotos profissionais e anúncios otimizados por canal.' },
-    { n: '03', title: 'Publicação e operação', text: 'Conexão a todos os canais, precificação dinâmica e equipe operacional dedicada.' },
-    { n: '04', title: 'Repasse mensal', text: 'Extrato detalhado e repasse até o dia 10, com comprovantes de todas as despesas.' },
+    { n: '01', title: 'Estudo da unidade', text: 'Projeção de receita por tipologia com sazonalidade e comparáveis, em três cenários.' },
+    { n: '02', title: 'Conexão', text: 'Conta de pagamento aberta em seu nome, anúncios publicados nos canais e fechadura digital instalada.' },
+    { n: '03', title: 'Operação no automático', text: 'Preço, reservas, hóspedes, limpeza e contas rodando no sistema, com equipe local.' },
+    { n: '04', title: 'Fechamento mensal', text: 'Extrato, repasse por PIX até o dia 10, NFS-e e guia do carnê-leão no app.' },
   ],
   channels: ['Airbnb', 'Booking.com', 'Expedia', 'Vrbo', 'Hotels.com', 'Decolar', 'Google Vacation Rentals', 'Tripadvisor', 'Reserva direta'],
   modelNote:
-    'Remuneração da gestora: percentual sobre a receita de diárias líquida de comissões das plataformas, sem mensalidade fixa. Condições comerciais definidas em contrato.',
+    'Sem mensalidade: a plataforma cobra um percentual das diárias líquidas de comissão, descontado no split de cada pagamento e faturado com NFS-e. Condições definidas em contrato.',
 }

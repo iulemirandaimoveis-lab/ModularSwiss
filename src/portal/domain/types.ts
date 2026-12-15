@@ -77,13 +77,23 @@ export interface Unit {
   image: string
 }
 
+export type Taxpayer = 'pf' | 'pj'
+
 export interface Owner {
   id: string
   name: string
+  /** pessoa física (carnê-leão) ou jurídica (holding patrimonial) */
+  taxpayer: Taxpayer
+  /** CPF/CNPJ mascarado para exibição (LGPD: o dado completo fica só no backend) */
+  document: string
   /** taxa de administração sobre a receita líquida de comissões OTA */
   managementFee: number
   payoutDay: number
 }
+
+/** meios de pagamento do gateway próprio; `ota` = recebido e repassado pela plataforma de reserva */
+export type PayMethod = 'pix' | 'credit' | 'boleto' | 'ota'
+export type DirectMethod = Exclude<PayMethod, 'ota'>
 
 export type ReservationStatus = 'confirmed' | 'checked-in' | 'completed' | 'cancelled'
 
@@ -101,7 +111,10 @@ export interface Reservation {
   /** valor das diárias (sem limpeza) */
   accommodation: Cents
   cleaningFee: Cents
+  /** comissão do canal; em reserva direta, a taxa do gateway (MDR) */
   channelFee: Cents
+  /** só em reserva direta: como o hóspede pagou no gateway próprio */
+  payment?: { method: DirectMethod; installments: number }
   status: ReservationStatus
   bookedAt: ISODate
   rating?: number
@@ -144,6 +157,7 @@ export interface Statement {
   managementFee: Cents
   cleaningCosts: Cents
   maintenance: Cents
+  fixedCosts: Cents
   /** retenção de tributos aplicável à pessoa do proprietário (parametrizável) */
   taxes: Cents
   payout: Cents

@@ -35,7 +35,7 @@ export default function Channels({ scope }: { scope: Scope }) {
           const c = CHANNELS[id]
           const units = scope.units.filter((u) => u.channels.includes(id)).length
           return (
-            <article key={id} className="flex flex-col rounded-2xl border border-ink/10 bg-white p-5">
+            <article key={id} className="flex flex-col rounded-md border border-ink/10 bg-surface p-5">
               <header className="flex items-start justify-between gap-3">
                 <ChannelBadge id={id} size="md" />
                 <Pill tone={tone(c.status)}>{c.status === 'syncing' && <RefreshCw size={11} className="animate-spin" aria-hidden />}{STATUS_LABEL[c.status]}</Pill>
@@ -92,7 +92,7 @@ export default function Channels({ scope }: { scope: Scope }) {
                 <span className="font-mono text-stone">{l.t}</span>
                 <span>
                   <ChannelBadge id={l.ch} />
-                  <span className={`mt-1 block leading-relaxed ${l.ok ? 'text-graphite' : 'text-[#7a5300]'}`}>{l.msg}</span>
+                  <span className={`mt-1 block leading-relaxed ${l.ok ? 'text-graphite' : 'text-amber'}`}>{l.msg}</span>
                 </span>
               </li>
             ))}

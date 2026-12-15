@@ -5,7 +5,7 @@ import { RESERVATIONS, TODAY } from '../data/demo'
 import { CHANNELS, CHANNEL_ORDER } from '../domain/channels'
 import { shortDate } from '../domain/dates'
 import type { ChannelId, Reservation } from '../domain/types'
-import { Card, ChannelBadge, Pill, Segmented } from '../ui/kit'
+import { Card, ChannelBadge, Pill, Segmented, Select } from '../ui/kit'
 import { money } from '../ui/format'
 
 const STATUS: Record<Reservation['status'], { label: string; tone: 'good' | 'warn' | 'bad' | 'neutral' }> = {
@@ -40,11 +40,8 @@ export default function Reservations({ scope }: { scope: Scope }) {
     <Card>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <Segmented label="Período" value={when} onChange={setWhen} options={[{ value: 'upcoming', label: 'Em curso e futuras' }, { value: 'past', label: 'Histórico' }, { value: 'all', label: 'Todas' }]} />
-        <select aria-label="Canal" value={channel} onChange={(e) => setChannel(e.target.value as ChannelId | 'all')} className="rounded-full border border-ink/10 bg-white px-3 py-2 text-xs">
-          <option value="all">Todos os canais</option>
-          {CHANNEL_ORDER.map((c) => <option key={c} value={c}>{CHANNELS[c].name}</option>)}
-        </select>
-        <label className="flex flex-1 items-center gap-2 rounded-full border border-ink/10 bg-white px-3 py-2 text-xs sm:max-w-xs">
+        <Select<ChannelId | 'all'> label="Canal" value={channel} onChange={setChannel} className="w-48" options={[{ value: 'all', label: 'Todos os canais' }, ...CHANNEL_ORDER.map((c) => ({ value: c, label: CHANNELS[c].name }))]} />
+        <label className="flex flex-1 items-center gap-2 rounded-md border border-ink/10 bg-surface px-3 py-2 text-xs sm:max-w-xs">
           <Search size={14} className="text-stone" aria-hidden />
           <span className="sr-only">Buscar</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hóspede, código ou unidade" className="w-full bg-transparent outline-none" />
@@ -53,7 +50,7 @@ export default function Reservations({ scope }: { scope: Scope }) {
       </div>
       <div className="max-h-[70vh] overflow-auto" data-lenis-prevent>
         <table className="w-full min-w-[860px] text-sm">
-          <thead className="sticky top-0 bg-white text-left text-xs text-stone">
+          <thead className="sticky top-0 bg-surface text-left text-xs text-stone">
             <tr>
               <th className="py-2 font-medium">Período</th><th className="font-medium">Unidade</th><th className="font-medium">Hóspede</th>
               <th className="font-medium">Canal</th><th className="font-medium">Status</th>

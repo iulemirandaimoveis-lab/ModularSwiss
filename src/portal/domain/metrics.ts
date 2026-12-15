@@ -103,6 +103,8 @@ export function channelMix(reservations: Reservation[], units: Unit[], from: ISO
  */
 export function ownerStatement(
   owner: Owner, units: Unit[], reservations: Reservation[], tasks: OpsTask[], month: string, taxRate = 0,
+  /** contas fixas da unidade pagas pela plataforma no mês (condomínio, energia, internet, IPTU, seguro) — vêm do ERP */
+  fixedCosts: Cents = 0,
 ): Statement {
   const mine = units.filter((u) => u.ownerId === owner.id)
   const ids = new Set(mine.map((u) => u.id))
@@ -115,14 +117,14 @@ export function ownerStatement(
   const monthTasks = tasks.filter((t) => ids.has(t.unitId) && monthKey(t.date) === month && t.billableToOwner && t.status === 'done')
   const cleaningCosts = monthTasks.filter((t) => t.kind === 'cleaning').reduce((s, t) => s + t.cost, 0)
   const maintenance = monthTasks.filter((t) => t.kind !== 'cleaning').reduce((s, t) => s + t.cost, 0)
-  const preTax = net - managementFee - cleaningCosts - maintenance
+  const preTax = net - managementFee - cleaningCosts - maintenance - fixedCosts
   const taxes = Math.round(Math.max(0, preTax) * taxRate)
   const payout = preTax - taxes
   const k = kpis(reservations, mine, monthStart(month), monthStart(addMonths(month, 1)))
   return {
     ownerId: owner.id, month, units: mine.map((u) => u.id),
     nights: k.soldNights, availableNights: daysInMonth(month) * mine.length,
-    grossAccommodation: gross, cleaningRevenue, channelFees, managementFee, cleaningCosts, maintenance, taxes, payout,
+    grossAccommodation: gross, cleaningRevenue, channelFees, managementFee, cleaningCosts, maintenance, fixedCosts, taxes, payout,
     lines: [
       { label: `Diárias (${closed.length} reservas encerradas)`, amount: gross, kind: 'credit' },
       { label: 'Taxas de limpeza cobradas', amount: cleaningRevenue, kind: 'credit' },
@@ -130,6 +132,7 @@ export function ownerStatement(
       { label: `Taxa de administração (${Math.round(owner.managementFee * 100)}%)`, amount: -managementFee, kind: 'debit' },
       { label: 'Limpeza e enxoval', amount: -cleaningCosts, kind: 'debit' },
       { label: 'Manutenção e reposições', amount: -maintenance, kind: 'debit' },
+      ...(fixedCosts ? [{ label: 'Contas da unidade pagas (condomínio, energia, internet, IPTU, seguro)', amount: -fixedCosts, kind: 'debit' as const }] : []),
       ...(taxes ? [{ label: 'Tributos retidos', amount: -taxes, kind: 'debit' as const }] : []),
       { label: 'Repasse ao proprietário', amount: payout, kind: 'total' },
     ],
