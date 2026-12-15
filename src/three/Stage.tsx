@@ -1,7 +1,27 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
+import StudioControls, { type StudioFocus } from './StudioControls'
+
+const Effects = lazy(() => import('./Effects'))
+
+/**
+ * Nível de qualidade pela GPU real: renderizadores por software (SwiftShader/llvmpipe,
+ * como nos testes de CI) e celulares ficam sem pós-processamento; desktop ganha AO e bloom.
+ */
+export type Quality = 'low' | 'medium' | 'high'
+function detectQuality(gl: THREE.WebGLRenderer): Quality {
+  // ?render=high|medium|low força o nível (diagnóstico e capturas de tela)
+  const forced = new URLSearchParams(window.location.search).get('render')
+  if (forced === 'high' || forced === 'medium' || forced === 'low') return forced
+  const ctx = gl.getContext()
+  const info = ctx.getExtension('WEBGL_debug_renderer_info')
+  const name = String(info ? ctx.getParameter(info.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER)).toLowerCase()
+  if (/swiftshader|llvmpipe|software|basic render/.test(name)) return 'low'
+  const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+  return coarse || window.innerWidth < 768 ? 'medium' : 'high'
+}
 
 /**
  * Palco fotográfico: câmera em perspectiva com enquadramento automático,
@@ -15,6 +35,8 @@ export default function Stage({
   interactive = true,
   autoRotate = false,
   tone = 'paper',
+  controls = 'rig',
+  focus,
 }: {
   children: ReactNode
   /** raio do conjunto (m) — define a distância da câmera */
@@ -24,8 +46,12 @@ export default function Stage({
   interactive?: boolean
   autoRotate?: boolean
   tone?: 'paper' | 'ink'
+  /** rig: giro sutil (vitrine); studio: órbita, zoom e vistas prontas (configurador) */
+  controls?: 'rig' | 'studio'
+  focus?: Pick<StudioFocus, 'garden'>
 }) {
   const ink = tone === 'ink'
+  const [quality, setQuality] = useState<Quality>('low')
   const bg = ink ? '#1d2124' : '#e9e9e6'
   const host = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(host)
@@ -37,6 +63,7 @@ export default function Stage({
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}
+      onCreated={({ gl }) => setQuality(detectQuality(gl))}
     >
       <PerspectiveCamera makeDefault fov={30} near={0.5} far={500} position={[40, 26, 44]} />
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
@@ -47,7 +74,7 @@ export default function Stage({
         intensity={ink ? 3.2 : 3}
         color={ink ? '#ffd4a8' : '#fff3e4'}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'low' ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-34}
         shadow-camera-right={34}
         shadow-camera-top={34}
@@ -66,9 +93,21 @@ export default function Stage({
         <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[-20, 8, -10]} scale={[20, 8, 1]} target={[0, 0, 0]} />
       </Environment>
 
-      <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
-        {children}
-      </Rig>
+      {controls === 'studio' ? (
+        <>
+          <StudioControls radius={radius} height={height} garden={focus?.garden} />
+          {children}
+        </>
+      ) : (
+        <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
+          {children}
+        </Rig>
+      )}
+      {quality === 'high' && (
+        <Suspense fallback={null}>
+          <Effects ink={ink} />
+        </Suspense>
+      )}
     </Canvas>
     </div>
   )

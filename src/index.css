@@ -75,3 +75,11 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
 }
+
+/* faixas roláveis (vistas do visualizador 3D) sem barra visível */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

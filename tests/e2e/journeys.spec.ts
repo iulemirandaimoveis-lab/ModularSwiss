@@ -221,3 +221,36 @@ test('P1 · estúdio por etapas: abas, fachada ao vivo no 3D e resumo com CTA', 
   await tabs.getByRole('tab', { name: 'Resumo' }).click()
   await expect(page.getByRole('tabpanel').getByRole('link', { name: /Receber estudo técnico/ })).toBeVisible()
 })
+
+test('P1 · visualizador 3D: zoom, vistas prontas e tela cheia acessível (Esc devolve o foco)', async ({ page }) => {
+  await page.goto('/#palco-3d')
+  const stage = page.locator('#palco-3d')
+  await stage.getByRole('button', { name: 'Aproximar câmera' }).click()
+  await stage.getByRole('button', { name: 'Afastar câmera' }).click()
+
+  await stage.getByRole('button', { name: 'Ver em tela cheia' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Visualização 3D em tela cheia' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Fechar visualização 3D' })).toBeFocused()
+  // ocupa a janela inteira, com o investimento ainda visível, e trava a rolagem da página
+  const box = await dialog.boundingBox()
+  const vp = page.viewportSize()!
+  expect(Math.round(box!.width)).toBe(vp.width)
+  expect(Math.round(box!.height)).toBe(vp.height)
+  await expect(dialog.getByText('Investimento estimado')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden')
+
+  const views = dialog.getByRole('group', { name: 'Vistas da casa' })
+  await views.getByRole('button', { name: 'Aérea' }).click()
+  await expect(views.getByRole('button', { name: 'Aérea' })).toHaveAttribute('aria-pressed', 'true')
+  await views.getByRole('button', { name: 'Fachada' }).click()
+  await expect(views.getByRole('button', { name: 'Fachada' })).toHaveAttribute('aria-pressed', 'true')
+
+  const a11y = await new AxeBuilder({ page }).include('#palco-3d').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(a11y.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([])
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(stage.getByRole('button', { name: 'Ver em tela cheia' })).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('')
+})

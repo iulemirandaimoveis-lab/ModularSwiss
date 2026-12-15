@@ -31,6 +31,14 @@ export const SOLAR = new THREE.MeshStandardMaterial({ color: '#1c2a44', roughnes
 export const FOLIAGE = new THREE.MeshStandardMaterial({ color: '#4f6e35', roughness: 0.9, flatShading: true })
 export const FOLIAGE_DARK = new THREE.MeshStandardMaterial({ color: '#3a5428', roughness: 0.9, flatShading: true })
 export const BLOOM = new THREE.MeshStandardMaterial({ color: '#b5407a', roughness: 0.9, flatShading: true })
+/** copas com sombreamento suave e variação de tom (vegetação orgânica) */
+export const LEAVES = ['#4a6a32', '#57773a', '#3f5d2b', '#62803f', '#44622e'].map(
+  (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 }),
+)
+export const LEAVES_BLOOM = ['#b5407a', '#c4528a', '#9e3468'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 }))
+export const PALM_LEAF = new THREE.MeshStandardMaterial({ color: '#5b7a36', roughness: 0.8, side: THREE.DoubleSide })
+export const LAMP = new THREE.MeshStandardMaterial({ color: '#fff1d6', emissive: '#ffc77a', emissiveIntensity: 4 })
+export const CONCRETE = new THREE.MeshStandardMaterial({ color: '#bdb8ae', roughness: 0.9 })
 export const TRUNK = new THREE.MeshStandardMaterial({ color: '#6b5440', roughness: 1 })
 export const POT = new THREE.MeshStandardMaterial({ color: '#2c2d2e', roughness: 0.7 })
 
