@@ -8,7 +8,7 @@ import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
 import { getAttribution } from '../lib/attribution'
 
-const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Gestão de renda', 'Corporativo']
+const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Renda com Host OS', 'Corporativo']
 const TIMING = ['Até 6 meses', '6 a 12 meses', 'Acima de 12 meses', 'Ainda avaliando']
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'

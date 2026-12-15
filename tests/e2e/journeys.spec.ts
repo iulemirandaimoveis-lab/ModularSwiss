@@ -223,6 +223,8 @@ test('P1 · estúdio por etapas: abas, fachada ao vivo no 3D e resumo com CTA', 
 })
 
 test('P1 · visualizador 3D: zoom, vistas prontas e tela cheia acessível (Esc devolve o foco)', async ({ page }) => {
+  // tela cheia em 1440×900 roda a poucos quadros/s no WebGL por software do CI
+  test.slow()
   await page.goto('/#palco-3d')
   const stage = page.locator('#palco-3d')
   await stage.getByRole('button', { name: 'Aproximar câmera' }).click()
@@ -246,6 +248,14 @@ test('P1 · visualizador 3D: zoom, vistas prontas e tela cheia acessível (Esc d
   await views.getByRole('button', { name: 'Fachada' }).click()
   await expect(views.getByRole('button', { name: 'Fachada' })).toHaveAttribute('aria-pressed', 'true')
 
+  // o foco do teclado não escapa para a página atrás do diálogo
+  const escaped: number[] = []
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab')
+    if (!(await page.evaluate(() => !!document.activeElement?.closest('#palco-3d')))) escaped.push(i)
+  }
+  expect(escaped).toEqual([])
+
   const a11y = await new AxeBuilder({ page }).include('#palco-3d').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(a11y.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([])
 
@@ -253,4 +263,23 @@ test('P1 · visualizador 3D: zoom, vistas prontas e tela cheia acessível (Esc d
   await expect(dialog).toHaveCount(0)
   await expect(stage.getByRole('button', { name: 'Ver em tela cheia' })).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('')
+})
+
+test('P1 · Host OS: código de acesso libera a demonstração e os módulos financeiros', async ({ page }) => {
+  await page.goto('/portal/')
+  await expect(page.getByRole('heading', { name: 'Acesso à demonstração' })).toBeVisible()
+  const keypad = page.getByRole('group', { name: 'Teclado numérico' })
+  for (const d of '1111') await keypad.getByRole('button', { name: d, exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Código incorreto' })).toBeVisible()
+  for (const d of '2020') await keypad.getByRole('button', { name: d, exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeVisible()
+
+  await page.goto('/portal/#pagamentos')
+  await expect(page.getByRole('heading', { name: 'Para onde foi cada real' })).toBeVisible()
+  await page.goto('/portal/#fiscal')
+  await expect(page.getByRole('article', { name: 'Documento da NFS-e selecionada' })).toBeVisible()
+
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
+  expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
 })

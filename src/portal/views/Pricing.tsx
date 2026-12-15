@@ -3,7 +3,7 @@ import type { Scope } from '../PortalApp'
 import { PRICING_CTX, RESERVATIONS, TODAY } from '../data/demo'
 import { addDays, toDate, weekday } from '../domain/dates'
 import { priceCalendar } from '../domain/pricing'
-import { Card } from '../ui/kit'
+import { Card, Select } from '../ui/kit'
 import { money } from '../ui/format'
 
 const WEEKS = 10
@@ -30,12 +30,7 @@ export default function Pricing({ scope }: { scope: Scope }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <label className="text-xs text-stone">
-          Unidade{' '}
-          <select value={unit.id} onChange={(e) => setUnitId(e.target.value)} className="ml-2 rounded-full border border-ink/10 bg-white px-3 py-2 text-xs text-ink">
-            {scope.units.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.code}</option>)}
-          </select>
-        </label>
+        <Select label="Unidade" value={unit.id} onChange={setUnitId} className="w-56" options={scope.units.map((u) => ({ value: u.id, label: u.name, hint: u.code }))} />
         <p className="text-xs text-stone">
           Base {money(unit.baseRate)} · piso {money(unit.minRate)} · teto {money(unit.maxRate)} · mínimo {unit.minNights} noites
         </p>
@@ -44,7 +39,7 @@ export default function Pricing({ scope }: { scope: Scope }) {
       <div className="grid gap-6 xl:grid-cols-3">
         <Card title="Diária sugerida — próximas semanas" className="xl:col-span-2">
           <div className="grid grid-cols-7 gap-1.5 text-center">
-            {WD.map((w) => <div key={w} className="eyebrow pb-1 !text-[9px] text-stone">{w}</div>)}
+            {WD.map((w) => <div key={w} className="pb-1 text-[10px] text-stone">{w}</div>)}
             {cal.map((c) => {
               const past = c.date < TODAY
               const isBooked = booked(c.date)

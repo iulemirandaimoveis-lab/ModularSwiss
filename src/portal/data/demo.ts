@@ -6,7 +6,8 @@
 import { CHANNELS } from '../domain/channels'
 import { addDays, diffDays, toDate } from '../domain/dates'
 import { suggestPrice } from '../domain/pricing'
-import type { ChannelId, ISODate, OpsTask, Owner, Reservation, Unit } from '../domain/types'
+import { gatewayFee } from '../domain/finance'
+import type { ChannelId, DirectMethod, ISODate, OpsTask, Owner, Reservation, Unit } from '../domain/types'
 
 export const TODAY: ISODate = '2026-12-15'
 const HISTORY_FROM: ISODate = '2026-01-01'
@@ -26,9 +27,9 @@ function rng(seed: number) {
 const R = (v: number) => Math.round(v * 100) // reais -> centavos
 
 export const OWNERS: Owner[] = [
-  { id: 'own-1', name: 'Família Albuquerque', managementFee: 0.2, payoutDay: 10 },
-  { id: 'own-2', name: 'Marina Toledo', managementFee: 0.2, payoutDay: 10 },
-  { id: 'own-3', name: 'Holding RCM Participações', managementFee: 0.18, payoutDay: 10 },
+  { id: 'own-1', name: 'Família Albuquerque', taxpayer: 'pf', document: '***.482.117-**', managementFee: 0.2, payoutDay: 10 },
+  { id: 'own-2', name: 'Marina Toledo', taxpayer: 'pf', document: '***.903.554-**', managementFee: 0.2, payoutDay: 10 },
+  { id: 'own-3', name: 'Holding RCM Participações', taxpayer: 'pj', document: '**.215.903/0001-**', managementFee: 0.18, payoutDay: 10 },
 ]
 
 const IMG = '/images/empreendimentos/bougainville'
@@ -82,6 +83,13 @@ function build() {
         const status: Reservation['status'] = cancelled ? 'cancelled' : checkOut <= TODAY ? 'completed' : d <= TODAY ? 'checked-in' : 'confirmed'
         const id = `R${seq++}`
         const gross = accommodation + unit.cleaningFee
+        // meio de pagamento da reserva direta (gerador separado: não altera a sequência principal)
+        let payment: Reservation['payment']
+        if (channel === 'direct') {
+          const p = rng(seq * 31)()
+          const method: DirectMethod = p < 0.58 ? 'pix' : p < 0.92 ? 'credit' : 'boleto'
+          payment = { method, installments: method === 'credit' ? 1 + Math.floor(rng(seq * 17)() * 6) : 1 }
+        }
         reservations.push({
           id, unitId: unit.id, channel,
           externalRef: `${channel.slice(0, 3).toUpperCase()}-${(seq * 7919).toString(36).toUpperCase()}`,
@@ -89,9 +97,11 @@ function build() {
           guests: Math.min(unit.maxGuests, 2 + Math.floor(rand() * (unit.maxGuests - 1))),
           checkIn: d, checkOut, nights, accommodation,
           cleaningFee: unit.cleaningFee,
-          channelFee: Math.round(gross * CHANNELS[channel].hostFee),
+          channelFee: payment ? gatewayFee(payment.method, gross, payment.installments) : Math.round(gross * CHANNELS[channel].hostFee),
+          payment,
           status,
-          bookedAt: addDays(d, -Math.max(1, Math.floor(rand() * Math.max(3, Math.min(150, lead > 0 ? lead : 60))))),
+          // reserva futura foi feita até hoje; passada, com antecedência de até 60 dias
+          bookedAt: lead > 0 ? addDays(TODAY, -Math.floor(rand() * Math.min(45, 150 - Math.min(lead, 149)))) : addDays(d, -Math.max(1, Math.floor(rand() * 60))),
           rating: status === 'completed' && rand() < 0.75 ? (rand() < 0.82 ? 5 : 4) : undefined,
         })
         if (!cancelled) {

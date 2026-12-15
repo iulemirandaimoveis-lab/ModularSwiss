@@ -19,6 +19,9 @@
   /* vermelho suíço: reservado à cruz, foco e estados de erro */
   --color-swiss: #B71C1C;
   --color-wood: #C9A27A;
+  /* Host OS: superfície de trabalho e sinal de atenção (AA sobre surface) */
+  --color-surface: #FCFCFB;
+  --color-amber: #8A5A00;
 
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -82,4 +85,11 @@ html.lenis, html.lenis body { height: auto; }
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Host OS: código incorreto na trava da demonstração */
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
 }

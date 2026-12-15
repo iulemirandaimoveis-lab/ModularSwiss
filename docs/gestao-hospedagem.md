@@ -89,7 +89,10 @@ Valores monetários em **centavos inteiros** em todo o domínio, para que o repa
 
 Perfis de acesso (no demo, alternáveis no topo):
 - **Proprietário** — visão geral, calendário, reservas, extrato e repasse, operação (com aprovação de orçamentos).
-- **Gestora** — tudo acima para o portfólio inteiro + canais e integrações + precificação dinâmica.
+- **Operação** — tudo acima para o portfólio inteiro + canais e integrações + precificação dinâmica + conciliação.
+
+Acesso à demonstração protegido por código (PIN de 4 dígitos, entregue pelo time comercial). **A trava é só de
+demonstração**: o código está no bundle do navegador. Produção exige login com senha + 2FA/passkey e sessão no servidor.
 
 | Tela | Conteúdo |
 |---|---|
@@ -100,15 +103,43 @@ Perfis de acesso (no demo, alternáveis no topo):
 | Canais e integrações | Status, modo de conexão, comissão, matriz de capacidades, log de sincronização |
 | Precificação dinâmica | Calendário de diárias (rampa sequencial), fatores que explicam cada preço, receita em aberto |
 | Operação | Limpezas, check-ins, vistorias, manutenção; aprovação de orçamento pelo dono |
+| Pagamentos | Gateway próprio: PIX, cartão em até 6x, boleto e repasses de OTA; split por transação; agenda de liquidação; antecipação; contestação; simulador de cobrança |
+| Contas e resultado (ERP) | Contas a pagar das unidades e da operação; DRE por competência; fluxo de caixa de 13 semanas; conciliação bancária |
+| Fiscal | NFS-e da taxa da plataforma (documento, rejeição e reemissão); ISS; destaque CBS/IBS 2026; carnê-leão do proprietário PF; informe de rendimentos |
 
-## 6. Caminho para produção
+Regras financeiras puras em `src/portal/domain/finance.ts` (MDR, liquidação, split com invariante de soma, ISS,
+carnê-leão, antecipação), cobertas por testes em `finance.test.ts`. Livro-razão da demo em `src/portal/data/ledger.ts`.
+
+## 6. Host OS: posicionamento como tecnologia e o que isso exige
+
+O produto passa a ser apresentado como **tecnologia (Host OS)** e não como "serviço de gestão". É o posicionamento
+certo para valor de marca e escala, mas não muda a natureza jurídica do que a empresa faz:
+
+1. **Dinheiro de terceiros (maior risco novo).** Receber o pagamento do hóspede e repassar ao proprietário pode
+   caracterizar atividade de instituição de pagamento (Lei 12.865/2013 e regulamentação do Banco Central).
+   Recomendação: **não custodiar**. Usar subadquirente/BaaS licenciado com **split na liquidação** (cada parte cai
+   direto na conta do destinatário, inclusive a do proprietário, aberta em nome dele). O split do Host OS foi
+   modelado assim. Antecipação de recebíveis só pelo parceiro licenciado e com aceite do proprietário.
+2. **Cartão (PCI DSS).** Dados de cartão nunca tocam nossos servidores: checkout/tokenização do gateway (escopo SAQ A).
+3. **Fiscal.** A plataforma emite NFS-e apenas da sua taxa (LC 116, item 17.12; ISS do município do prestador, 2–5%).
+   O aluguel do proprietário não é serviço e não gera NFS-e. O carnê-leão é **cálculo e lembrete**, não substitui o
+   contador; tabela progressiva e redutor de 2026 ficam parametrizados. CBS/IBS: destaque informativo em 2026
+   (LC 214/2025), regime específico de locação a partir de 2027 — validar com a contabilidade.
+4. **Operação continua sendo hospedagem.** "Ser tecnologia" não dispensa Cadastur/FNRH (se enquadrado como
+   hospedagem), convenção condominial nem o cuidado com a CVM (sem pool de receita, sem promessa de retorno).
+5. **LGPD.** CPF/CNPJ exibidos mascarados; dado completo e documentos fiscais só no backend, com trilha de auditoria.
+
+**Fornecedores a cotar (não vinculados ao código):** subadquirente com split e conta para o proprietário;
+emissor de NFS-e com acesso ao Emissor Nacional; Open Finance para extrato e conciliação; leitor de boletos/DDA.
+
+## 7. Caminho para produção
 
 **Backend (não incluído neste PR — o site é estático):**
 - API (Node/TypeScript, reutilizando `src/portal/domain` e `src/portal/integrations`) + Postgres.
 - Autenticação com perfis e escopo por proprietário (RLS no Postgres); 2FA para a gestora.
 - Filas para ARI e webhooks (retentativa, dead-letter, auditoria).
-- Pagamentos da reserva direta (PIX/cartão) com split: proprietário x operadora.
-- Emissão de NFS-e da taxa de administração; conciliação bancária dos repasses.
+- Gateway com split via parceiro licenciado (webhooks de pagamento, liquidação, chargeback, antecipação).
+- Emissão de NFS-e da taxa da plataforma no fechamento; conciliação bancária por Open Finance; DDA para contas.
 - Integrações de operação: fechadura digital, mensageria (WhatsApp Business API), FNRH.
 
 **Roadmap sugerido**

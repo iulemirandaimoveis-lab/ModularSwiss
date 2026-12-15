@@ -36,8 +36,8 @@ export default function Operations({ scope }: { scope: Scope }) {
         {(['cleaning', 'checkin', 'maintenance', 'inspection'] as const).map((k) => {
           const Icon = KIND[k].icon
           return (
-            <div key={k} className="rounded-2xl border border-ink/10 bg-white p-5">
-              <p className="eyebrow flex items-center gap-2 text-stone"><Icon size={14} aria-hidden />{KIND[k].label}</p>
+            <div key={k} className="rounded-md border border-ink/10 bg-surface p-5">
+              <p className="flex items-center gap-2 text-xs text-stone"><Icon size={14} aria-hidden />{KIND[k].label}</p>
               <p className="mt-3 text-3xl font-semibold tabular-nums">{tasks.filter((t) => t.kind === k).length}</p>
               <p className="mt-1 text-xs text-stone">próximos 7 dias</p>
             </div>
@@ -69,7 +69,7 @@ export default function Operations({ scope }: { scope: Scope }) {
               <h3 className="mb-2 text-sm font-medium">
                 {day === TODAY ? 'Hoje' : toDate(day).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', timeZone: 'UTC' })}
               </h3>
-              <ul className="divide-y divide-ink/5 rounded-xl border border-ink/5">
+              <ul className="divide-y divide-ink/5 rounded-md border border-ink/5">
                 {list.map((t) => {
                   const Icon = KIND[t.kind].icon
                   return (

@@ -26,14 +26,44 @@ export function ViewerControls() {
       if (e.key === 'Escape') viewerStore.setExpanded(false)
       else if (e.key === '+' || e.key === '=') viewerStore.zoom(1)
       else if (e.key === '-') viewerStore.zoom(-1)
+      else if (e.key === 'Tab') {
+        // Tab circula dentro do diálogo (o fundo inerte não recebe foco, mas o navegador sairia da página)
+        const dialog = closeBtn.current?.closest<HTMLElement>('[role="dialog"]')
+        const items = Array.from(dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])') ?? []).filter(
+          (el) => el.offsetParent !== null,
+        )
+        if (!items.length) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        const active = document.activeElement
+        if (e.shiftKey && (active === first || !dialog?.contains(active))) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && (active === last || !dialog?.contains(active))) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     const html = document.documentElement
     const prev = html.style.overflow
     html.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
+    // diálogo modal de fato: todo o resto da página fica inerte (fora do Tab e do leitor de tela)
+    const inerted: HTMLElement[] = []
+    const dialog = closeBtn.current?.closest<HTMLElement>('[role="dialog"]')
+    for (let el = dialog; el && el !== document.body; el = el.parentElement) {
+      for (const sib of Array.from(el.parentElement?.children ?? [])) {
+        if (sib !== el && sib instanceof HTMLElement && !sib.inert) {
+          sib.inert = true
+          inerted.push(sib)
+        }
+      }
+    }
     return () => {
       html.style.overflow = prev
       window.removeEventListener('keydown', onKey)
+      inerted.forEach((el) => (el.inert = false))
     }
   }, [expanded])
 
