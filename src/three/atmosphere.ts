@@ -1,68 +1,105 @@
+import { useSyncExternalStore } from 'react'
+
 /**
- * Presets de ambiência do palco 3D.
+ * Ambiências do palco 3D.
  *
- * Os valores seguem o baseline de iluminação usado em pipelines de tempo real
- * (Unity URP / Unreal): luz-chave quente com elevação de 35–50°, ambiente em
- * gradiente (céu frio · chão quente) para manter vivos os lados em sombra,
- * tonemapping fílmico, bloom apenas acima de 1.0 (HDR) e vinheta discreta.
+ * Valores no baseline de iluminação dos pipelines de tempo real (Unity URP / Unreal):
+ * luz-chave quente a 35–50°, ambiente em gradiente (céu frio · chão quente) para manter
+ * vivos os lados em sombra, bloom só acima de 1.0 (HDR) e vinheta discreta.
+ *
+ * "Entardecer" é exatamente a luz calibrada do palco escuro (perspectivas do Bougainville);
+ * Dia e Noite são variações dela. A ambiência é só de visualização: não entra no
+ * orçamento, na URL nem no lead.
  */
 export type AtmosphereId = 'dia' | 'entardecer' | 'noite'
 
-export interface Atmosphere {
-  id: AtmosphereId
-  label: string
-  /** luz-chave (sol) */
+export interface Lighting {
   key: { color: string; intensity: number; position: [number, number, number] }
-  /** luz de preenchimento oposta, fria */
   fill: { color: string; intensity: number }
-  /** ambiente em gradiente: céu, chão, intensidade */
+  /** céu, chão, intensidade */
   hemi: [string, string, number]
   /** intensidade do mapa de ambiente (reflexos em vidro e caixilhos) */
   env: number
-  /** emissivo dos interiores — >1 dispara o bloom (janelas acesas) */
+  /** multiplicadores sobre os emissivos base (paredes internas e fitas de LED) */
   interior: number
+  led: number
   bloom: { intensity: number; threshold: number }
   vignette: number
-  shadow: number
+}
+
+export interface Atmosphere extends Lighting {
+  id: AtmosphereId
+  label: string
 }
 
 export const ATMOSPHERES: Record<AtmosphereId, Atmosphere> = {
   dia: {
     id: 'dia',
     label: 'Dia',
-    key: { color: '#FFF4E2', intensity: 2.6, position: [14, 22, 9] },
-    fill: { color: '#C9D6FF', intensity: 0.5 },
-    hemi: ['#EAF1FF', '#C9BBA5', 0.9],
-    env: 1,
-    interior: 0.15,
-    bloom: { intensity: 0.25, threshold: 1.1 },
+    key: { color: '#fff6ea', intensity: 3.4, position: [18, 30, 14] },
+    fill: { color: '#c4d4f0', intensity: 0.55 },
+    hemi: ['#dfe9f7', '#5a5446', 1.15],
+    env: 0.9,
+    interior: 0.35,
+    led: 0.25,
+    bloom: { intensity: 0.15, threshold: 1.2 },
     vignette: 0.2,
-    shadow: 1,
   },
   entardecer: {
     id: 'entardecer',
     label: 'Entardecer',
-    key: { color: '#FFA45C', intensity: 3.1, position: [22, 9, 4] },
-    fill: { color: '#7C86D6', intensity: 0.6 },
-    hemi: ['#A9A4D6', '#6B4630', 0.55],
+    key: { color: '#ffd4a8', intensity: 3.2, position: [26, 20, 18] },
+    fill: { color: '#a9bde6', intensity: 0.4 },
+    hemi: ['#a4b6d4', '#3a362c', 0.9],
     env: 0.55,
-    interior: 2,
-    bloom: { intensity: 0.45, threshold: 1.05 },
+    interior: 1,
+    led: 1,
+    bloom: { intensity: 0.35, threshold: 1 },
     vignette: 0.28,
-    shadow: 1.15,
   },
   noite: {
     id: 'noite',
     label: 'Noite',
-    key: { color: '#9FB4E6', intensity: 0.55, position: [-12, 20, 10] },
-    fill: { color: '#2B3550', intensity: 0.3 },
-    hemi: ['#3A4766', '#121212', 0.35],
-    env: 0.25,
-    interior: 4.2,
-    bloom: { intensity: 0.9, threshold: 1 },
+    key: { color: '#9fb4e6', intensity: 0.45, position: [-14, 24, 12] },
+    fill: { color: '#2b3550', intensity: 0.25 },
+    hemi: ['#3a4766', '#121212', 0.35],
+    env: 0.18,
+    interior: 3.2,
+    led: 1.4,
+    bloom: { intensity: 0.85, threshold: 1 },
     vignette: 0.38,
-    shadow: 0.6,
   },
 }
 
 export const ATMOSPHERE_LIST = Object.values(ATMOSPHERES)
+
+/** Luz do palco claro (hero): a mesma calibração de antes, com o pós-processamento por cima. */
+export const PAPER_LIGHTING: Lighting = {
+  key: { color: '#fff3e4', intensity: 3, position: [26, 20, 18] },
+  fill: { color: '#a9bde6', intensity: 0.55 },
+  hemi: ['#ffffff', '#cfc6b4', 1.05],
+  env: 0.8,
+  interior: 1,
+  led: 1,
+  bloom: { intensity: 0.2, threshold: 1.1 },
+  vignette: 0.12,
+}
+
+/* estado de visualização, separado da configuração (que vira orçamento, URL e lead) */
+let current: AtmosphereId = 'entardecer'
+const listeners = new Set<() => void>()
+
+export const atmosphereStore = {
+  get: () => current,
+  set(id: AtmosphereId) {
+    if (id === current) return
+    current = id
+    listeners.forEach((l) => l())
+  },
+  subscribe(l: () => void) {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  },
+}
+
+export const useAtmosphere = () => useSyncExternalStore(atmosphereStore.subscribe, atmosphereStore.get, atmosphereStore.get)

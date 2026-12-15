@@ -1,20 +1,16 @@
 import { useMemo } from 'react'
 import Stage from './Stage'
-import ModuleMesh from './ModuleMesh'
-import { FINISHES } from '../data/content'
-import { layoutModules, useConfig } from '../lib/configurator'
+import House from './House'
+import { layoutMassing, useConfig } from '../lib/configurator'
+import { useAtmosphere } from './atmosphere'
 
 export default function ConfiguratorScene({ still = false }: { still?: boolean }) {
   const config = useConfig()
-  const placed = useMemo(() => layoutModules(config), [config])
-  const finish = FINISHES.find((f) => f.id === config.finish)!
-  const extent = Math.max(6, ...placed.map((m) => Math.abs(m.x) + m.width / 2)) * 2
-
+  const atmosphere = useAtmosphere()
+  const massing = useMemo(() => layoutMassing(config), [config])
   return (
-    <Stage extent={extent} interactive tone="ink" atmosphere={config.atmosphere}>
-      {placed.map((m) => (
-        <ModuleMesh key={m.key} kind={m.kind} width={m.width} x={m.x} level={m.y} finish={finish} still={still} />
-      ))}
+    <Stage radius={massing.radius} height={massing.height} interactive tone="ink" atmosphere={atmosphere}>
+      <House config={config} tone="ink" still={still} stagger={0.05} />
     </Stage>
   )
 }

@@ -3,10 +3,11 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { EASE } from '../lib/motion'
 
 export function Reveal({
-  children, delay = 0, y = 28, className,
-}: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+  children, delay = 0, y = 28, className, as = 'div',
+}: { children: ReactNode; delay?: number; y?: number; className?: string; as?: 'div' | 'li' }) {
+  const Tag = as === 'li' ? motion.li : motion.div
   return (
-    <motion.div
+    <Tag
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -14,7 +15,7 @@ export function Reveal({
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </Tag>
   )
 }
 

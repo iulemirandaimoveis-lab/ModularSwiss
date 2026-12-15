@@ -2,12 +2,13 @@ import SmoothScroll from './components/SmoothScroll'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Stats from './components/Stats'
-import Bougainville from './components/Bougainville'
+import Developments from './components/developments/Developments'
 import Process from './components/Process'
 import Configurator from './components/Configurator'
 import Collection from './components/Collection'
 import Technology from './components/Technology'
 import Investors from './components/Investors'
+import Hosting from './components/Hosting'
 import Faq from './components/Faq'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -22,12 +23,13 @@ export default function App() {
       <main>
         <Hero />
         <Stats />
-        <Bougainville />
+        <Developments />
         <Process />
         <Configurator />
         <Collection />
         <Technology />
         <Investors />
+        <Hosting />
         <Faq />
         <Contact />
       </main>

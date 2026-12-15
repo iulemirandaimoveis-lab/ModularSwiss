@@ -1,154 +1,119 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Grid, OrthographicCamera, PerformanceMonitor } from '@react-three/drei'
+import { Environment, Lightformer, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { ATMOSPHERES, type Atmosphere, type AtmosphereId } from './atmosphere'
-import { MaterialsContext, type StageMaterials } from './stageMaterials'
+import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from './atmosphere'
+import { INTERIOR_WALL, LED } from './materials'
 
-/** pós-processamento em chunk próprio: a cena aparece antes, o acabamento cinematográfico chega em seguida.
- * Se o chunk falhar (rede), a cena segue com o tonemapping padrão do renderer. */
+/**
+ * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
+ * chega em seguida. Se o chunk falhar (rede), segue o tonemapping do renderer.
+ */
 const PostFX = lazy(() => import('./PostFX').catch(() => ({ default: () => null })))
 
 type Quality = 'high' | 'low'
 
-/** GPUs móveis começam no perfil econômico; o PerformanceMonitor ajusta dali. */
+/** GPUs de toque começam no perfil econômico; o PerformanceMonitor rebaixa as demais se preciso. */
 const initialQuality = (): Quality =>
   typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
 
+/** emissivos base dos materiais compartilhados (cada palco aplica o seu multiplicador) */
+const BASE_EMISSIVE = { interior: INTERIOR_WALL.emissiveIntensity, led: LED.emissiveIntensity }
+
 /**
- * Palco compartilhado: câmera isométrica ortográfica, iluminação por ambiência
- * (dia · entardecer · noite), reflexos de estúdio, oclusão ambiente,
- * bloom HDR nas janelas acesas e tonemapping fílmico.
+ * Palco fotográfico: câmera em perspectiva com enquadramento automático,
+ * sol de fim de tarde (como nas perspectivas do Bougainville), reflexos procedurais
+ * para o vidro e névoa atmosférica. Sem HDRs externos.
+ * Por cima: ambiências (dia · entardecer · noite), AO, bloom HDR, ACES, vinheta e SMAA,
+ * com qualidade adaptativa à GPU.
  */
 export default function Stage({
   children,
-  extent,
+  radius,
+  height = 1,
   interactive = true,
   autoRotate = false,
   tone = 'paper',
-  atmosphere = 'dia',
+  atmosphere = 'entardecer',
 }: {
   children: ReactNode
-  extent: number
+  /** raio do conjunto (m) — define a distância da câmera */
+  radius: number
+  /** pavimentos — ajusta o ponto de mira */
+  height?: number
   interactive?: boolean
   autoRotate?: boolean
   tone?: 'paper' | 'ink'
+  /** só no palco escuro (configurador); o hero mantém a luz calibrada do palco claro */
   atmosphere?: AtmosphereId
 }) {
   const ink = tone === 'ink'
-  const atm = ATMOSPHERES[atmosphere]
+  const lighting: Lighting = ink ? ATMOSPHERES[atmosphere] : PAPER_LIGHTING
   const [quality, setQuality] = useState<Quality>(initialQuality)
   const high = quality === 'high'
-
-  const materials = useMemo<StageMaterials>(
-    () => ({
-      glass: new THREE.MeshPhysicalMaterial({
-        color: '#6F8794',
-        roughness: 0.06,
-        metalness: 0.2,
-        transparent: true,
-        opacity: 0.42,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
-        envMapIntensity: 0.55,
-      }),
-      interior: new THREE.MeshStandardMaterial({
-        color: '#F3E3C6',
-        emissive: '#FFD49C',
-        emissiveIntensity: atm.interior,
-      }),
-    }),
-    // o valor inicial vem da ambiência; as mudanças seguintes são interpoladas
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  )
-  useEffect(() => () => Object.values(materials).forEach((m) => m.dispose()), [materials])
-
+  // valor inicial do Environment; as trocas de ambiência são interpoladas em <Lights>
+  const [envStart] = useState(lighting.env)
+  const bg = ink ? '#1d2124' : '#e9e9e6'
+  const host = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(host)
   return (
+    <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
+      frameloop={visible ? 'always' : 'never'}
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={high ? [1, 2] : [1, 1.5]}
-      gl={{ antialias: false, alpha: true, powerPreference: 'high-performance', stencil: false }}
+      // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
+      gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}
     >
-      <PerformanceMonitor onDecline={() => setQuality('low')} flipflops={2} onFallback={() => setQuality('low')} />
-      <OrthographicCamera makeDefault position={[22, 17, 22]} zoom={30} near={-100} far={200} onUpdate={(c) => c.lookAt(0, 2.2, 0)} />
+      <PerspectiveCamera makeDefault fov={30} near={0.5} far={500} position={[40, 26, 44]} />
+      <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
 
-      <Lights atm={atm} ink={ink} materials={materials} />
+      <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />
+      <Lights lighting={lighting} />
 
-      <StudioEnvironment />
+      {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
+      <Environment resolution={256} frames={1} environmentIntensity={envStart}>
+        <color attach="background" args={[ink ? '#27303b' : '#c9d6e3']} />
+        <Lightformer form="rect" intensity={ink ? 3 : 2} color="#ffb070" position={[20, 6, 10]} scale={[30, 6, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.4} color="#9fc0ff" position={[0, 22, 0]} rotation-x={Math.PI / 2} scale={[50, 50, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[-20, 8, -10]} scale={[20, 8, 1]} target={[0, 0, 0]} />
+      </Environment>
 
-      <MaterialsContext.Provider value={materials}>
-        <Rig extent={extent} interactive={interactive} autoRotate={autoRotate}>
-          {children}
-        </Rig>
-      </MaterialsContext.Provider>
+      <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
+        {children}
+      </Rig>
 
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <planeGeometry args={[200, 200]} />
-        <shadowMaterial opacity={(ink ? 0.45 : 0.16) * atm.shadow} />
-      </mesh>
-      <Grid
-        position-y={-0.005}
-        args={[60, 60]}
-        cellSize={1.5}
-        cellThickness={0.6}
-        cellColor={ink ? '#2a2a2a' : '#d6d1c8'}
-        sectionSize={6}
-        sectionThickness={1}
-        sectionColor={ink ? '#3c3c3c' : '#c4bdb1'}
-        fadeDistance={60}
-        fadeStrength={2.2}
-        infiniteGrid
-      />
-      <ContactShadows position-y={0} opacity={(ink ? 0.7 : 0.45) * atm.shadow} scale={50} blur={2.4} far={8} resolution={high ? 512 : 256} />
-
-      {/* AO só no perfil alto: é o passe mais caro em GPU integrada/móvel */}
       <Suspense fallback={null}>
-        <PostFX ao={high} bloom={atm.bloom.intensity} threshold={atm.bloom.threshold} vignette={ink ? atm.vignette : atm.vignette * 0.5} />
+        {/* AO só no perfil alto: é o passe mais caro em GPU integrada/móvel */}
+        <PostFX ao={high} bloom={lighting.bloom.intensity} threshold={lighting.bloom.threshold} vignette={lighting.vignette} />
       </Suspense>
     </Canvas>
+    </div>
   )
-}
-
-/** Estúdio de reflexos procedural (PMREM): sem download de HDRI, ~1 ms na montagem. */
-function StudioEnvironment() {
-  const { gl, scene } = useThree()
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl)
-    const room = new RoomEnvironment()
-    const rt = pmrem.fromScene(room, 0.04)
-    scene.environment = rt.texture
-    return () => {
-      scene.environment = null
-      rt.dispose()
-      pmrem.dispose()
-      room.dispose()
-    }
-  }, [gl, scene])
-  return null
 }
 
 /**
- * Luz-chave quente + preenchimento frio + ambiente em gradiente.
- * Ao trocar de ambiência, tudo é interpolado (≈0,6 s), como um blend de Volume.
+ * Luz-chave + preenchimento + ambiente em gradiente, interpolados a cada troca de ambiência
+ * (≈0,6 s, como o blend de um Volume). Os emissivos compartilhados são escritos por quadro,
+ * antes do render deste palco: hero e configurador não disputam o mesmo valor.
  */
-function Lights({ atm, ink, materials }: { atm: Atmosphere; ink: boolean; materials: StageMaterials }) {
+function Lights({ lighting }: { lighting: Lighting }) {
   const key = useRef<THREE.DirectionalLight>(null)
   const fill = useRef<THREE.DirectionalLight>(null)
   const hemi = useRef<THREE.HemisphereLight>(null)
-  const scene = useThree((s) => s.scene)
+  const scene = useThree((st) => st.scene)
+  const emissive = useRef({ interior: lighting.interior, led: lighting.led })
 
   const target = useMemo(
     () => ({
-      key: new THREE.Color(atm.key.color),
-      keyPos: new THREE.Vector3(...atm.key.position),
-      fill: new THREE.Color(atm.fill.color),
-      sky: new THREE.Color(atm.hemi[0]),
-      ground: new THREE.Color(ink ? '#1a1a1a' : atm.hemi[1]),
+      key: new THREE.Color(lighting.key.color),
+      keyPos: new THREE.Vector3(...lighting.key.position),
+      fill: new THREE.Color(lighting.fill.color),
+      sky: new THREE.Color(lighting.hemi[0]),
+      ground: new THREE.Color(lighting.hemi[1]),
     }),
-    [atm, ink],
+    [lighting],
   )
 
   useFrame((_, dt) => {
@@ -157,51 +122,81 @@ function Lights({ atm, ink, materials }: { atm: Atmosphere; ink: boolean; materi
     if (key.current) {
       key.current.color.lerp(target.key, k)
       key.current.position.lerp(target.keyPos, k)
-      key.current.intensity = d(key.current.intensity, atm.key.intensity * (ink ? 0.85 : 1))
+      key.current.intensity = d(key.current.intensity, lighting.key.intensity)
     }
     if (fill.current) {
       fill.current.color.lerp(target.fill, k)
-      fill.current.intensity = d(fill.current.intensity, atm.fill.intensity)
+      fill.current.intensity = d(fill.current.intensity, lighting.fill.intensity)
     }
     if (hemi.current) {
       hemi.current.color.lerp(target.sky, k)
       hemi.current.groundColor.lerp(target.ground, k)
-      hemi.current.intensity = d(hemi.current.intensity, atm.hemi[2] * (ink ? 0.8 : 1.2))
+      hemi.current.intensity = d(hemi.current.intensity, lighting.hemi[2])
     }
-    materials.interior.emissiveIntensity = d(materials.interior.emissiveIntensity, atm.interior)
-    scene.environmentIntensity = d(scene.environmentIntensity, atm.env)
+    scene.environmentIntensity = d(scene.environmentIntensity, lighting.env)
+    const e = emissive.current
+    e.interior = d(e.interior, lighting.interior)
+    e.led = d(e.led, lighting.led)
+    INTERIOR_WALL.emissiveIntensity = BASE_EMISSIVE.interior * e.interior
+    LED.emissiveIntensity = BASE_EMISSIVE.led * e.led
   })
 
   return (
     <>
-      <hemisphereLight ref={hemi} args={[atm.hemi[0], ink ? '#1a1a1a' : atm.hemi[1], atm.hemi[2]]} />
+      <hemisphereLight ref={hemi} args={lighting.hemi} />
       <directionalLight
         ref={key}
-        position={atm.key.position}
-        intensity={atm.key.intensity}
-        color={atm.key.color}
+        position={lighting.key.position}
+        intensity={lighting.key.intensity}
+        color={lighting.key.color}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-25}
-        shadow-camera-right={25}
-        shadow-camera-top={25}
-        shadow-camera-bottom={-25}
-        shadow-bias={-0.0004}
+        shadow-camera-left={-34}
+        shadow-camera-right={34}
+        shadow-camera-top={34}
+        shadow-camera-bottom={-34}
+        shadow-camera-far={120}
+        shadow-bias={-0.0003}
         shadow-normalBias={0.02}
       />
-      <directionalLight ref={fill} position={[-10, 8, -6]} intensity={atm.fill.intensity} color={atm.fill.color} />
+      <directionalLight ref={fill} position={[-18, 10, -12]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
     </>
   )
 }
 
+/**
+ * Pausa o loop de renderização quando o palco sai da viewport ou a aba fica oculta:
+ * duas cenas com sombras 2048² a 60 fps fora da tela drenam CPU e bateria no celular.
+ */
+function useOnScreen(ref: RefObject<HTMLElement | null>) {
+  const [inView, setInView] = useState(true)
+  const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '200px' })
+    io.observe(el)
+    const onVis = () => setTabVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [ref])
+  return inView && tabVisible
+}
+
+const VIEW = new THREE.Vector3(0.75, 0.42, 1).normalize()
+
 function Rig({
-  children, extent, interactive, autoRotate,
-}: { children: ReactNode; extent: number; interactive: boolean; autoRotate: boolean }) {
+  children, radius, height, interactive, autoRotate,
+}: { children: ReactNode; radius: number; height: number; interactive: boolean; autoRotate: boolean }) {
   const group = useRef<THREE.Group>(null)
   const { size, camera, pointer, gl } = useThree()
   const drag = useRef({ active: false, lastX: 0, yaw: 0 })
+  const dist = useRef<number | null>(null)
 
-  // arrastar horizontalmente gira o conjunto (mouse e toque)
+  // arrastar horizontalmente gira o conjunto (mouse e toque; rolagem vertical preservada)
   useEffect(() => {
     if (!interactive) return
     const el = gl.domElement
@@ -223,24 +218,37 @@ function Rig({
     el.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
     return () => {
       el.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
     }
   }, [gl, interactive])
 
   useFrame((state, dt) => {
     const g = group.current
     if (!g) return
-    // zoom proporcional à extensão e ao tamanho do canvas
-    const target = Math.min(size.width / (extent * 1.75 + 10), size.height / 16)
-    const cam = camera as THREE.OrthographicCamera
-    cam.zoom = THREE.MathUtils.damp(cam.zoom, target, 3, dt)
-    cam.updateProjectionMatrix()
+    const cam = camera as THREE.PerspectiveCamera
+    // enquadra a esfera do conjunto no menor dos campos de visão (retrato/paisagem)
+    const aspect = size.width / Math.max(1, size.height)
+    const vfov = THREE.MathUtils.degToRad(cam.fov)
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect)
+    const fit = (radius * 0.78) / Math.sin(Math.min(vfov, hfov) / 2)
+    dist.current = dist.current === null ? fit : THREE.MathUtils.damp(dist.current, fit, 2.5, dt)
+    const target = new THREE.Vector3(0, height * 1.1, 1)
+    cam.position.copy(VIEW).multiplyScalar(dist.current).add(target)
+    cam.lookAt(target)
+    // em retrato (celular) sobe o enquadramento para não ficar sob o painel de métricas
+    const lift = aspect < 0.9 ? Math.round(size.height * 0.1) : 0
+    if (cam.view?.offsetY !== lift) {
+      if (lift) cam.setViewOffset(size.width, size.height, 0, lift, size.width, size.height)
+      else cam.clearViewOffset()
+    }
 
-    const auto = autoRotate ? Math.sin(state.clock.elapsedTime * 0.18) * 0.35 : 0
-    const px = interactive && !drag.current.active ? pointer.x * 0.2 : 0
+    const auto = autoRotate ? Math.sin(state.clock.elapsedTime * 0.15) * 0.4 : 0
+    const px = interactive && !drag.current.active ? pointer.x * 0.15 : 0
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, drag.current.yaw + auto + px, 4, dt)
   })
 
