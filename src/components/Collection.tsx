@@ -9,7 +9,7 @@ export default function Collection() {
     <section id="colecao" className="bg-paper py-28">
       <div className="container-x">
         <SectionLabel n="04">Coleção</SectionLabel>
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
             <SplitTitle lines={['Pontos de partida,', <span key="b" className="text-stone">não limites.</span>]} />
           </h2>
@@ -18,7 +18,7 @@ export default function Collection() {
           </p>
         </div>
 
-        <div className="mt-16 grid gap-5 md:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
           {MODELS.map((m, i) => (
             <Reveal key={m.id} delay={i * 0.1}>
               <motion.article
@@ -37,7 +37,7 @@ export default function Collection() {
                     <h3 className="text-4xl font-semibold tracking-[-0.04em]">{m.name}</h3>
                     <span className="font-mono text-sm text-stone">{m.area} m²</span>
                   </div>
-                  <p className="mt-2 text-sm text-ink/60">{m.rooms}</p>
+                  <p className="mt-2 text-sm text-ink/70">{m.rooms}</p>
                   <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-ink/10 pt-5 text-sm">
                     <div>
                       <dt className="eyebrow !text-[9px] text-stone">A partir de*</dt>
@@ -48,7 +48,7 @@ export default function Collection() {
                       <dd className="mt-1 font-semibold">{m.modules}</dd>
                     </div>
                   </dl>
-                  <p className="mt-4 text-xs leading-relaxed text-ink/50">{m.use}</p>
+                  <p className="mt-4 text-xs leading-relaxed text-ink/70">{m.use}</p>
                   <a
                     href="#configurador"
                     onClick={() => configStore.loadComposition(m.composition, m.composition.length > 5 ? 2 : 1)}
@@ -63,7 +63,7 @@ export default function Collection() {
           ))}
         </div>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-stone">
-          *Valores de referência, acabamento Essencial, sem terreno e sem projetos complementares específicos.
+          *Valores de referência, fachada Zermatt, sem terreno e sem projetos complementares específicos.
         </p>
       </div>
     </section>

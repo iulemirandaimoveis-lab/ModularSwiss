@@ -8,7 +8,7 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
     <section id="faq" className="bg-paper py-28">
-      <div className="container-x grid gap-12 lg:grid-cols-12">
+      <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionLabel n="08">Perguntas frequentes</SectionLabel>
           <h2 className="display mt-8 text-[clamp(40px,4.5vw,72px)]">

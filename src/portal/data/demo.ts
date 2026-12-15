@@ -31,7 +31,7 @@ export const OWNERS: Owner[] = [
   { id: 'own-3', name: 'Holding RCM Participações', managementFee: 0.18, payoutDay: 10 },
 ]
 
-const IMG = '/images/bougainville'
+const IMG = '/images/empreendimentos/bougainville'
 export const UNITS: Unit[] = [
   { id: 'u-p01', code: 'BGV-P01', name: 'Padrão 01', typology: 'padrao', ownerId: 'own-1', bedrooms: 3, maxGuests: 6, baseRate: R(780), minRate: R(520), maxRate: R(1900), cleaningFee: R(220), minNights: 2, channels: ['airbnb', 'booking', 'decolar', 'direct', 'google'], image: `${IMG}/tip-padrao.webp` },
   { id: 'u-p02', code: 'BGV-P02', name: 'Padrão 02', typology: 'padrao', ownerId: 'own-2', bedrooms: 3, maxGuests: 6, baseRate: R(780), minRate: R(520), maxRate: R(1900), cleaningFee: R(220), minNights: 2, channels: ['airbnb', 'booking', 'expedia', 'direct', 'google', 'tripadvisor'], image: `${IMG}/padrao-fachada.webp` },

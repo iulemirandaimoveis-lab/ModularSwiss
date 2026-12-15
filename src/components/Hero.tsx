@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight, MousePointer2 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { EASE } from '../lib/motion'
 import { SwissCross } from './Primitives'
+import { FOCUS_DEVELOPMENT } from '../data/developments'
 
 const LINES = ['Arquitetura', 'modular.', 'Precisão', 'suíça.']
 
@@ -55,7 +56,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.9, duration: 1, ease: EASE }}
-          className="pointer-events-auto mt-12 grid gap-8 md:grid-cols-12 md:items-end"
+          className="pointer-events-auto mt-12 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end"
         >
           <p className="max-w-md text-[17px] leading-relaxed text-ink/70 md:col-span-5">
             Precisão suíça, engenharia brasileira. Residências e empreendimentos em steel frame de alto desempenho,
@@ -65,7 +66,7 @@ export default function Hero() {
             <a href="#configurador" className="btn-primary">
               Configurar em 3D <ArrowUpRight size={16} />
             </a>
-            <a href="#bougainville" className="btn-ghost">Conhecer o Bougainville</a>
+            <a href={`#${FOCUS_DEVELOPMENT.slug}`} className="btn-ghost">Conhecer o {FOCUS_DEVELOPMENT.name}</a>
           </div>
           <div className="hidden items-center justify-end gap-6 text-stone md:col-span-3 md:flex">
             <span className="eyebrow flex items-center gap-2"><MousePointer2 size={13} /> Arraste para girar</span>

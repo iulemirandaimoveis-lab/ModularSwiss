@@ -29,15 +29,15 @@ export default function Hosting() {
           </div>
 
           <Reveal className="lg:col-span-6" delay={0.1}>
-            <a href="/portal/" className="group block rounded-[28px] bg-ink p-5 text-paper shadow-2xl shadow-ink/20 md:p-7" aria-label="Abrir demonstração do portal do proprietário">
+            <a href="/portal/" className="group block rounded-[28px] bg-ink p-5 text-paper shadow-2xl shadow-ink/20 md:p-7">
               <div className="flex items-center justify-between">
                 <span className="eyebrow text-accent-light">Portal do proprietário</span>
-                <span className="eyebrow !text-[9px] text-white/40">Ilustrativo</span>
+                <span className="eyebrow !text-[9px] text-white/70">Ilustrativo</span>
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3">
                 {['Ocupação', 'Diária média', 'Repasse'].map((l) => (
                   <div key={l} className="rounded-xl border border-white/10 p-3">
-                    <p className="eyebrow !text-[9px] text-white/45">{l}</p>
+                    <p className="eyebrow !text-[9px] text-white/70">{l}</p>
                     <div className="mt-3 h-4 w-3/4 rounded bg-white/15" />
                   </div>
                 ))}
