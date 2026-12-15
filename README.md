@@ -77,11 +77,23 @@ Reserva e venda continuam no comercial; o lead chega ao CRM com quadra, lotes, s
 **Deep links:** `#<slug>` abre o empreendimento; `#<slug>-lotes` vai ao bloco da planta;
 `?empreendimento=<slug>` também seleciona o empreendimento.
 
+## Modular Swiss Host — gestão de renda por temporada
+
+Feature para unidades com foco em rentabilidade: a empresa administra a hospedagem e o proprietário acompanha tudo.
+
+- **Site:** seção `#gestao` (`src/components/Hosting.tsx`) e perfil "Gestão de renda" no formulário.
+- **Portal:** `/portal/` (entrada própria do Vite, bundle separado, `noindex`). Perfis proprietário e gestora; visão geral,
+  calendário multicanal, reservas, extrato e repasse, canais e integrações, precificação dinâmica e operação.
+- **Integrações:** `src/portal/integrations/` — contrato `ChannelAdapter`, adapter para channel manager certificado
+  (Airbnb, Booking.com, Expedia, Vrbo, Decolar, Google), iCal e livro de inventário anti-overbooking.
+- **Dados de demonstração:** `src/portal/data/demo.ts`. Ainda não há backend: ver o caminho para produção, os riscos
+  jurídicos (CVM, convenção condominial, LGPD) e o roadmap em [`docs/gestao-hospedagem.md`](docs/gestao-hospedagem.md).
+
 ## Rodando
 
 ```bash
 npm install
-npm run dev        # desenvolvimento
+npm run dev        # desenvolvimento (site em /, portal em /portal/)
 npm run build      # typecheck + build de produção em dist/
 npm run lint
 npm test           # testes unitários (regras de lotes e estimativa)

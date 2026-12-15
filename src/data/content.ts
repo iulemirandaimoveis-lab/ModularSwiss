@@ -270,6 +270,14 @@ export const FAQ = [
     a: 'O sistema é modular, não padronizado. Combinação de módulos, implantação, fachadas, acabamentos e marcenaria são definidos por projeto, dentro de uma biblioteca técnica validada.',
   },
   {
+    q: 'Posso colocar minha casa para renda por temporada com a gestão da Modular Swiss?',
+    a: 'Sim. O Modular Swiss Host administra a unidade de ponta a ponta: anúncios em Airbnb, Booking.com, Expedia, Vrbo e outros canais, precificação, hóspedes, limpeza e manutenção. Você acompanha tudo pelo portal do proprietário e recebe o repasse mensal. A rentabilidade depende de mercado e não é garantida.',
+  },
+  {
+    q: 'A locação por temporada é permitida no condomínio?',
+    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias), mas a convenção do condomínio pode restringir a hospedagem de curta duração. Por isso, as regras de uso do empreendimento são verificadas antes de cada contrato de gestão.',
+  },
+  {
     q: 'Os valores do configurador são uma proposta?',
     a: 'Não. São faixas ilustrativas para orientar a conversa inicial. A proposta formal considera terreno, fundação, logística, aprovações e especificações finais.',
   },
@@ -285,3 +293,40 @@ export const WALL_LAYERS = [
   'Placa cimentícia interna',
   'Acabamento interno',
 ]
+
+/* ------------------------------------------------------------------ */
+/* Modular Swiss Host — gestão de renda por temporada                  */
+/* Modelo, taxas e canais ilustrativos: validar contrato e jurídico.   */
+/* ------------------------------------------------------------------ */
+
+export const HOST = {
+  name: 'Modular Swiss Host',
+  claim: 'Sua casa trabalha. Você acompanha.',
+  pillars: [
+    {
+      title: 'Distribuição em todos os canais',
+      text: 'Airbnb, Booking.com, Expedia, Vrbo, Decolar, Google e reserva direta, com calendário e preço sincronizados em tempo real. Uma reserva em qualquer canal bloqueia a data em todos os outros.',
+    },
+    {
+      title: 'Precificação dinâmica explicável',
+      text: 'Diária recalculada todos os dias por temporada, eventos de Garanhuns, dia da semana e ritmo de reservas, dentro de piso e teto definidos com você. Cada mudança mostra o porquê.',
+    },
+    {
+      title: 'Operação hoteleira completa',
+      text: 'Check-in digital com fechadura inteligente, limpeza e enxoval por estadia, vistoria com fotos, manutenção preventiva e atendimento ao hóspede 24/7.',
+    },
+    {
+      title: 'Transparência para o proprietário',
+      text: 'Portal próprio com ocupação, diária média, RevPAR, reservas por canal, agenda operacional e extrato mensal com repasse, exportável para o contador.',
+    },
+  ],
+  steps: [
+    { n: '01', title: 'Estudo de rentabilidade', text: 'Projeção de receita por tipologia com base em sazonalidade e comparáveis. Cenários conservador, base e otimista.' },
+    { n: '02', title: 'Preparação da unidade', text: 'Enxoval, kit de hospitalidade, fechadura digital, fotos profissionais e anúncios otimizados por canal.' },
+    { n: '03', title: 'Publicação e operação', text: 'Conexão a todos os canais, precificação dinâmica e equipe operacional dedicada.' },
+    { n: '04', title: 'Repasse mensal', text: 'Extrato detalhado e repasse até o dia 10, com comprovantes de todas as despesas.' },
+  ],
+  channels: ['Airbnb', 'Booking.com', 'Expedia', 'Vrbo', 'Hotels.com', 'Decolar', 'Google Vacation Rentals', 'Tripadvisor', 'Reserva direta'],
+  modelNote:
+    'Remuneração da gestora: percentual sobre a receita de diárias líquida de comissões das plataformas, sem mensalidade fixa. Condições comerciais definidas em contrato.',
+}

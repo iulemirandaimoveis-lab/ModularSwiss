@@ -8,6 +8,7 @@ import Configurator from './components/Configurator'
 import Collection from './components/Collection'
 import Technology from './components/Technology'
 import Investors from './components/Investors'
+import Hosting from './components/Hosting'
 import Faq from './components/Faq'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -28,6 +29,7 @@ export default function App() {
         <Collection />
         <Technology />
         <Investors />
+        <Hosting />
         <Faq />
         <Contact />
       </main>

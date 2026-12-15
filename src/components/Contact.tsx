@@ -8,7 +8,7 @@ import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
 import { getAttribution } from '../lib/attribution'
 
-const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Corporativo']
+const PROFILES = ['Residência própria', 'Incorporação', 'Loteador', 'Hospitalidade', 'Investimento', 'Gestão de renda', 'Corporativo']
 const TIMING = ['Até 6 meses', '6 a 12 meses', 'Acima de 12 meses', 'Ainda avaliando']
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -97,7 +97,7 @@ export default function Contact() {
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionLabel n="08" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
+          <SectionLabel n="09" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
             <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>
