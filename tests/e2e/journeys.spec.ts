@@ -221,3 +221,22 @@ test('P1 · estúdio por etapas: abas, fachada ao vivo no 3D e resumo com CTA', 
   await tabs.getByRole('tab', { name: 'Resumo' }).click()
   await expect(page.getByRole('tabpanel').getByRole('link', { name: /Receber estudo técnico/ })).toBeVisible()
 })
+
+test('P1 · Host OS: código de acesso libera a demonstração e os módulos financeiros', async ({ page }) => {
+  await page.goto('/portal/')
+  await expect(page.getByRole('heading', { name: 'Acesso à demonstração' })).toBeVisible()
+  const keypad = page.getByRole('group', { name: 'Teclado numérico' })
+  for (const d of '1111') await keypad.getByRole('button', { name: d, exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Código incorreto' })).toBeVisible()
+  for (const d of '2020') await keypad.getByRole('button', { name: d, exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Visão geral' })).toBeVisible()
+
+  await page.goto('/portal/#pagamentos')
+  await expect(page.getByRole('heading', { name: 'Para onde foi cada real' })).toBeVisible()
+  await page.goto('/portal/#fiscal')
+  await expect(page.getByRole('article', { name: 'Documento da NFS-e selecionada' })).toBeVisible()
+
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
+  expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
+})

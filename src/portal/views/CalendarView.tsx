@@ -24,9 +24,9 @@ export default function CalendarView({ scope }: { scope: Scope }) {
         title={`${toDate(start).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' })} — ${toDate(addDays(end, -1)).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}`}
         action={
           <div className="flex items-center gap-2">
-            <button onClick={() => setStart(addDays(start, -14))} className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white" aria-label="Duas semanas antes"><ChevronLeft size={16} /></button>
-            <button onClick={() => setStart(addDays(TODAY, -3))} className="rounded-full border border-ink/10 bg-white px-3 py-2 text-xs">Hoje</button>
-            <button onClick={() => setStart(addDays(start, 14))} className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white" aria-label="Duas semanas depois"><ChevronRight size={16} /></button>
+            <button onClick={() => setStart(addDays(start, -14))} className="grid h-9 w-9 place-items-center rounded-md border border-ink/10 bg-surface" aria-label="Duas semanas antes"><ChevronLeft size={16} /></button>
+            <button onClick={() => setStart(addDays(TODAY, -3))} className="rounded-md border border-ink/10 bg-surface px-3 py-2 text-xs">Hoje</button>
+            <button onClick={() => setStart(addDays(start, 14))} className="grid h-9 w-9 place-items-center rounded-md border border-ink/10 bg-surface" aria-label="Duas semanas depois"><ChevronRight size={16} /></button>
           </div>
         }
       >

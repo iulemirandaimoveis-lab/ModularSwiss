@@ -43,7 +43,7 @@ export function RevenueChart({ data, currentMonth }: { data: MonthPoint[]; curre
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={padL} x2={W} y1={y(t)} y2={y(t)} stroke="#1A1D1F" strokeOpacity={t === 0 ? 0.3 : 0.07} />
-                <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#6B6F72" fontFamily="JetBrains Mono Variable">{t ? compact(t).replace('R$ ', '') : '0'}</text>
+                <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#6B6F72">{t ? compact(t).replace('R$ ', '') : '0'}</text>
               </g>
             ))}
             {data.map((d, i) => {
@@ -64,7 +64,7 @@ export function RevenueChart({ data, currentMonth }: { data: MonthPoint[]; curre
                       opacity={hover === null || hover === i ? 1 : 0.45}
                     />
                   )}
-                  <text x={x + w / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={d.month === currentMonth ? '#1A1D1F' : '#6B6F72'} fontWeight={d.month === currentMonth ? 600 : 400} fontFamily="JetBrains Mono Variable">
+                  <text x={x + w / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={d.month === currentMonth ? '#1A1D1F' : '#6B6F72'} fontWeight={d.month === currentMonth ? 600 : 400}>
                     {monthLabel(d.month)}
                   </text>
                 </g>
@@ -73,15 +73,15 @@ export function RevenueChart({ data, currentMonth }: { data: MonthPoint[]; curre
           </svg>
           {h && hover !== null && (
             <div
-              className="pointer-events-none absolute top-0 z-10 w-48 -translate-x-1/2 rounded-xl bg-ink px-4 py-3 text-xs text-white shadow-xl"
+              className="pointer-events-none absolute top-0 z-10 w-48 -translate-x-1/2 rounded-md bg-ink px-4 py-3 text-xs text-white shadow-xl"
               style={{ left: `${((padL + (hover + 0.5) * bw) / W) * 100}%` }}
             >
-              <p className="font-medium">{monthLabel(h.month, true)} {h.month > currentMonth && <span className="text-white/50">· contratado</span>}</p>
+              <p className="font-medium">{monthLabel(h.month, true)} {h.month > currentMonth && <span className="text-white/70">· contratado</span>}</p>
               <dl className="mt-2 grid grid-cols-2 gap-y-1 tabular-nums">
-                <dt className="text-white/55">Receita</dt><dd className="text-right">{compact(h.revenue)}</dd>
-                <dt className="text-white/55">Ocupação</dt><dd className="text-right">{pct(h.occupancy)}</dd>
-                <dt className="text-white/55">ADR</dt><dd className="text-right">{money(h.adr)}</dd>
-                <dt className="text-white/55">RevPAR</dt><dd className="text-right">{money(h.revpar)}</dd>
+                <dt className="text-white/70">Receita</dt><dd className="text-right">{compact(h.revenue)}</dd>
+                <dt className="text-white/70">Ocupação</dt><dd className="text-right">{pct(h.occupancy)}</dd>
+                <dt className="text-white/70">ADR</dt><dd className="text-right">{money(h.adr)}</dd>
+                <dt className="text-white/70">RevPAR</dt><dd className="text-right">{money(h.revpar)}</dd>
               </dl>
             </div>
           )}

@@ -77,16 +77,17 @@ Reserva e venda continuam no comercial; o lead chega ao CRM com quadra, lotes, s
 **Deep links:** `#<slug>` abre o empreendimento; `#<slug>-lotes` vai ao bloco da planta;
 `?empreendimento=<slug>` também seleciona o empreendimento.
 
-## Modular Swiss Host — gestão de renda por temporada
+## Modular Swiss Host OS — tecnologia para casas de renda
 
-Feature para unidades com foco em rentabilidade: a empresa administra a hospedagem e o proprietário acompanha tudo.
+Plataforma para unidades com foco em rentabilidade: channel manager, precificação, pagamentos com split, ERP, fiscal e app do proprietário.
 
-- **Site:** seção `#gestao` (`src/components/Hosting.tsx`) e perfil "Gestão de renda" no formulário.
-- **Portal:** `/portal/` (entrada própria do Vite, bundle separado, `noindex`). Perfis proprietário e gestora; visão geral,
-  calendário multicanal, reservas, extrato e repasse, canais e integrações, precificação dinâmica e operação.
+- **Site:** seção `#gestao` (`src/components/Hosting.tsx`) e perfil "Renda com Host OS" no formulário.
+- **App (demo):** `/portal/` (entrada própria do Vite, bundle separado, `noindex`), protegido por código de acesso
+  de demonstração. Perfis proprietário e operação; visão geral, calendário, reservas, operação, canais, precificação,
+  pagamentos (gateway e split), extrato e repasse, ERP (contas, DRE, caixa, conciliação) e fiscal (NFS-e, carnê-leão).
 - **Integrações:** `src/portal/integrations/` — contrato `ChannelAdapter`, adapter para channel manager certificado
   (Airbnb, Booking.com, Expedia, Vrbo, Decolar, Google), iCal e livro de inventário anti-overbooking.
-- **Dados de demonstração:** `src/portal/data/demo.ts`. Ainda não há backend: ver o caminho para produção, os riscos
+- **Dados de demonstração:** `src/portal/data/demo.ts` e `src/portal/data/ledger.ts`. Ainda não há backend: ver o caminho para produção, os riscos
   jurídicos (CVM, convenção condominial, LGPD) e o roadmap em [`docs/gestao-hospedagem.md`](docs/gestao-hospedagem.md).
 
 ## Rodando
