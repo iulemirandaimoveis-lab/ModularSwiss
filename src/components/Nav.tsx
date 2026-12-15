@@ -9,6 +9,7 @@ const LINKS = [
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },
   { href: '#investidores', label: 'Incorporadores' },
+  { href: '#gestao', label: 'Gestão' },
   { href: '#faq', label: 'FAQ' },
 ]
 
