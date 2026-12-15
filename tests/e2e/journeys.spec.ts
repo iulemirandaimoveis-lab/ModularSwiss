@@ -204,3 +204,20 @@ test('WCAG 2.2 AA · sem violações críticas ou sérias', async ({ page }) => 
   const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
   expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([])
 })
+
+test('P1 · estúdio por etapas: abas, fachada ao vivo no 3D e resumo com CTA', async ({ page }) => {
+  await page.goto('/#palco-3d')
+  const tabs = page.getByRole('tablist', { name: 'Etapas do projeto' })
+  await tabs.getByRole('tab', { name: 'Fachada' }).click()
+  await expect(tabs.getByRole('tab', { name: 'Fachada' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('tabpanel').getByRole('button', { name: /Zermatt/ }).click()
+  await expect(page.locator('#palco-3d').getByText('Zermatt', { exact: true })).toBeVisible()
+
+  await tabs.getByRole('tab', { name: 'Resumo' }).click()
+  const panel = page.getByRole('tabpanel')
+  await expect(panel.getByText(/Zermatt · Madeira/)).toBeVisible()
+  await panel.getByRole('button', { name: 'Alterar módulos' }).click()
+  await expect(tabs.getByRole('tab', { name: 'Módulos' })).toHaveAttribute('aria-selected', 'true')
+  await tabs.getByRole('tab', { name: 'Resumo' }).click()
+  await expect(page.getByRole('tabpanel').getByRole('link', { name: /Receber estudo técnico/ })).toBeVisible()
+})
