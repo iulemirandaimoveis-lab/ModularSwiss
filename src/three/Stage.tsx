@@ -1,12 +1,31 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, PerspectiveCamera } from '@react-three/drei'
+import { Environment, Lightformer, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
+import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from './atmosphere'
+import { INTERIOR_WALL, LED } from './materials'
+
+/**
+ * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
+ * chega em seguida. Se o chunk falhar (rede), segue o tonemapping do renderer.
+ */
+const PostFX = lazy(() => import('./PostFX').catch(() => ({ default: () => null })))
+
+type Quality = 'high' | 'low'
+
+/** GPUs de toque começam no perfil econômico; o PerformanceMonitor rebaixa as demais se preciso. */
+const initialQuality = (): Quality =>
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+
+/** emissivos base dos materiais compartilhados (cada palco aplica o seu multiplicador) */
+const BASE_EMISSIVE = { interior: INTERIOR_WALL.emissiveIntensity, led: LED.emissiveIntensity }
 
 /**
  * Palco fotográfico: câmera em perspectiva com enquadramento automático,
  * sol de fim de tarde (como nas perspectivas do Bougainville), reflexos procedurais
  * para o vidro e névoa atmosférica. Sem HDRs externos.
+ * Por cima: ambiências (dia · entardecer · noite), AO, bloom HDR, ACES, vinheta e SMAA,
+ * com qualidade adaptativa à GPU.
  */
 export default function Stage({
   children,
@@ -15,6 +34,7 @@ export default function Stage({
   interactive = true,
   autoRotate = false,
   tone = 'paper',
+  atmosphere = 'entardecer',
 }: {
   children: ReactNode
   /** raio do conjunto (m) — define a distância da câmera */
@@ -24,8 +44,15 @@ export default function Stage({
   interactive?: boolean
   autoRotate?: boolean
   tone?: 'paper' | 'ink'
+  /** só no palco escuro (configurador); o hero mantém a luz calibrada do palco claro */
+  atmosphere?: AtmosphereId
 }) {
   const ink = tone === 'ink'
+  const lighting: Lighting = ink ? ATMOSPHERES[atmosphere] : PAPER_LIGHTING
+  const [quality, setQuality] = useState<Quality>(initialQuality)
+  const high = quality === 'high'
+  // valor inicial do Environment; as trocas de ambiência são interpoladas em <Lights>
+  const [envStart] = useState(lighting.env)
   const bg = ink ? '#1d2124' : '#e9e9e6'
   const host = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(host)
@@ -34,18 +61,95 @@ export default function Stage({
     <Canvas
       frameloop={visible ? 'always' : 'never'}
       shadows={{ type: THREE.PCFShadowMap }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
+      dpr={high ? [1, 2] : [1, 1.5]}
+      // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
+      gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}
     >
       <PerspectiveCamera makeDefault fov={30} near={0.5} far={500} position={[40, 26, 44]} />
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
 
-      <hemisphereLight args={[ink ? '#a4b6d4' : '#ffffff', ink ? '#3a362c' : '#cfc6b4', ink ? 0.9 : 1.05]} />
+      <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />
+      <Lights lighting={lighting} />
+
+      {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
+      <Environment resolution={256} frames={1} environmentIntensity={envStart}>
+        <color attach="background" args={[ink ? '#27303b' : '#c9d6e3']} />
+        <Lightformer form="rect" intensity={ink ? 3 : 2} color="#ffb070" position={[20, 6, 10]} scale={[30, 6, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.4} color="#9fc0ff" position={[0, 22, 0]} rotation-x={Math.PI / 2} scale={[50, 50, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[-20, 8, -10]} scale={[20, 8, 1]} target={[0, 0, 0]} />
+      </Environment>
+
+      <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
+        {children}
+      </Rig>
+
+      <Suspense fallback={null}>
+        {/* AO: só no palco escuro (sobre o canvas transparente do hero ele acinzentaria o chão distante
+            contra a página) e só no perfil alto, por ser o passe mais caro em GPU integrada/móvel */}
+        <PostFX ao={high && ink} bloom={lighting.bloom.intensity} threshold={lighting.bloom.threshold} vignette={lighting.vignette} />
+      </Suspense>
+    </Canvas>
+    </div>
+  )
+}
+
+/**
+ * Luz-chave + preenchimento + ambiente em gradiente, interpolados a cada troca de ambiência
+ * (≈0,6 s, como o blend de um Volume). Os emissivos compartilhados são escritos por quadro,
+ * antes do render deste palco: hero e configurador não disputam o mesmo valor.
+ */
+function Lights({ lighting }: { lighting: Lighting }) {
+  const key = useRef<THREE.DirectionalLight>(null)
+  const fill = useRef<THREE.DirectionalLight>(null)
+  const hemi = useRef<THREE.HemisphereLight>(null)
+  const scene = useThree((st) => st.scene)
+  const emissive = useRef({ interior: lighting.interior, led: lighting.led })
+
+  const target = useMemo(
+    () => ({
+      key: new THREE.Color(lighting.key.color),
+      keyPos: new THREE.Vector3(...lighting.key.position),
+      fill: new THREE.Color(lighting.fill.color),
+      sky: new THREE.Color(lighting.hemi[0]),
+      ground: new THREE.Color(lighting.hemi[1]),
+    }),
+    [lighting],
+  )
+
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-5 * dt)
+    const d = (a: number, b: number) => THREE.MathUtils.damp(a, b, 5, dt)
+    if (key.current) {
+      key.current.color.lerp(target.key, k)
+      key.current.position.lerp(target.keyPos, k)
+      key.current.intensity = d(key.current.intensity, lighting.key.intensity)
+    }
+    if (fill.current) {
+      fill.current.color.lerp(target.fill, k)
+      fill.current.intensity = d(fill.current.intensity, lighting.fill.intensity)
+    }
+    if (hemi.current) {
+      hemi.current.color.lerp(target.sky, k)
+      hemi.current.groundColor.lerp(target.ground, k)
+      hemi.current.intensity = d(hemi.current.intensity, lighting.hemi[2])
+    }
+    scene.environmentIntensity = d(scene.environmentIntensity, lighting.env)
+    const e = emissive.current
+    e.interior = d(e.interior, lighting.interior)
+    e.led = d(e.led, lighting.led)
+    INTERIOR_WALL.emissiveIntensity = BASE_EMISSIVE.interior * e.interior
+    LED.emissiveIntensity = BASE_EMISSIVE.led * e.led
+  })
+
+  return (
+    <>
+      <hemisphereLight ref={hemi} args={lighting.hemi} />
       <directionalLight
-        position={[26, 20, 18]}
-        intensity={ink ? 3.2 : 3}
-        color={ink ? '#ffd4a8' : '#fff3e4'}
+        ref={key}
+        position={lighting.key.position}
+        intensity={lighting.key.intensity}
+        color={lighting.key.color}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-34}
@@ -56,21 +160,8 @@ export default function Stage({
         shadow-bias={-0.0003}
         shadow-normalBias={0.02}
       />
-      <directionalLight position={[-18, 10, -12]} intensity={ink ? 0.4 : 0.55} color="#a9bde6" />
-
-      {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
-      <Environment resolution={256} frames={1} environmentIntensity={ink ? 0.55 : 0.8}>
-        <color attach="background" args={[ink ? '#27303b' : '#c9d6e3']} />
-        <Lightformer form="rect" intensity={ink ? 3 : 2} color="#ffb070" position={[20, 6, 10]} scale={[30, 6, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.4} color="#9fc0ff" position={[0, 22, 0]} rotation-x={Math.PI / 2} scale={[50, 50, 1]} />
-        <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[-20, 8, -10]} scale={[20, 8, 1]} target={[0, 0, 0]} />
-      </Environment>
-
-      <Rig radius={radius} height={height} interactive={interactive} autoRotate={autoRotate}>
-        {children}
-      </Rig>
-    </Canvas>
-    </div>
+      <directionalLight ref={fill} position={[-18, 10, -12]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
+    </>
   )
 }
 

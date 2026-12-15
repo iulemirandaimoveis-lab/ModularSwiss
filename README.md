@@ -8,6 +8,9 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Recurso | Implementação |
 |---|---|
 | Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
+| Render de padrão engine (baseline Unity URP / Unreal) | Sobre o palco fotográfico: AO (N8AO), bloom HDR (LEDs e interiores acesos), ACES, vinheta e SMAA — `src/three/PostFX.tsx`, `Stage.tsx` |
+| Ambiência Dia · Entardecer · Noite | Controle no palco do configurador; presets em `src/three/atmosphere.ts` (Entardecer = luz calibrada original), transição interpolada; fora do orçamento, URL e lead |
+| Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |
 | Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
 | Motor de implantação fiel às perspectivas do Bougainville | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
 | Planta real do loteamento: escolha de 1 a 4 lotes confrontantes | `public/data/bougainville-lotes.json` (3.609 lotes, 126 quadras, gerado da planta topográfica em AutoCAD, 1:2000) + `src/components/LotPicker.tsx` (SVG com zoom/pinça, busca por quadra/lote) |
@@ -17,7 +20,7 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
 | Formulário com validação, LGPD e anexo da configuração | POST para endpoint, WhatsApp ou e-mail (fallback em cascata) |
-| Performance | 3D em chunk sob demanda, montado só perto da viewport; fontes self-hosted |
+| Performance | 3D em chunk sob demanda, montado só perto da viewport; pós-processamento (≈75 kB gz) carregado após o 1º frame e AO (≈106 kB gz) só no configurador em perfil alto; fontes self-hosted |
 | Acessibilidade | `prefers-reduced-motion`, fallback sem WebGL, foco visível, skip link, `aria-*` |
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.

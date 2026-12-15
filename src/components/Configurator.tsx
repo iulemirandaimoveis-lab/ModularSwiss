@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import LotPicker from './LotPicker'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
@@ -9,6 +9,7 @@ import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYP
 import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
+import { ATMOSPHERE_LIST, atmosphereStore, useAtmosphere, type AtmosphereId } from '../three/atmosphere'
 
 /*
  * Leis de UX aplicadas neste componente:
@@ -99,7 +100,7 @@ export default function Configurator() {
         >
           <div className="relative h-[clamp(230px,38svh,340px)] md:h-[clamp(320px,50svh,480px)] lg:h-[clamp(460px,calc(100svh-15rem),640px)]">
             <SceneSlot scene="configurator" className="absolute inset-0" />
-            <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap gap-1.5 md:inset-x-6 md:top-6 md:gap-2">
+            <div className="pointer-events-none absolute left-3 right-[150px] top-3 flex flex-wrap gap-1.5 md:left-6 md:right-[220px] md:top-6 md:gap-2">
               <Tag>{e.modules} módulos</Tag>
               <Tag>{config.floors === 1 ? 'Térreo' : 'Sobrado'}</Tag>
               <Tag>{e.finish.name}</Tag>
@@ -107,6 +108,7 @@ export default function Configurator() {
               {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
               {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
+            <AtmosphereSwitch />
             <span className="eyebrow pointer-events-none absolute bottom-6 right-6 hidden items-center gap-1.5 !text-[9px] text-white/55 md:flex">
               <Move3d size={12} aria-hidden /> Arraste para girar
             </span>
@@ -527,6 +529,41 @@ function BudgetDetails({ lines, total, range, land, floors, pool, weeks }: {
         ligações às concessionárias.
       </p>
     </details>
+  )
+}
+
+const ATM_ICON: Record<AtmosphereId, typeof Sun> = { dia: Sun, entardecer: Sunset, noite: Moon }
+
+/** Ambiência do palco: controle de visualização (não é etapa do projeto, não altera orçamento). */
+function AtmosphereSwitch() {
+  const current = useAtmosphere()
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Ambiência da visualização 3D"
+      className="absolute right-3 top-3 flex rounded-full border border-white/15 bg-ink/60 p-0.5 backdrop-blur md:right-6 md:top-6"
+    >
+      {ATMOSPHERE_LIST.map((a) => {
+        const Icon = ATM_ICON[a.id]
+        const active = current === a.id
+        return (
+          <button
+            key={a.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={a.label}
+            title={a.label}
+            onClick={() => atmosphereStore.set(a.id)}
+            className={`relative z-10 flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 transition-colors ${active ? 'text-ink' : 'text-white/75 hover:text-white'}`}
+          >
+            {active && <motion.span layoutId="atm-pill" className="absolute inset-0 -z-10 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.45 }} />}
+            <Icon size={15} aria-hidden />
+            <span className="eyebrow hidden !text-[9px] md:inline">{a.label}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
