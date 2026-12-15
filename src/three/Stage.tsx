@@ -85,8 +85,9 @@ export default function Stage({
       </Rig>
 
       <Suspense fallback={null}>
-        {/* AO só no perfil alto: é o passe mais caro em GPU integrada/móvel */}
-        <PostFX ao={high} bloom={lighting.bloom.intensity} threshold={lighting.bloom.threshold} vignette={lighting.vignette} />
+        {/* AO: só no palco escuro (sobre o canvas transparente do hero ele acinzentaria o chão distante
+            contra a página) e só no perfil alto, por ser o passe mais caro em GPU integrada/móvel */}
+        <PostFX ao={high && ink} bloom={lighting.bloom.intensity} threshold={lighting.bloom.threshold} vignette={lighting.vignette} />
       </Suspense>
     </Canvas>
     </div>

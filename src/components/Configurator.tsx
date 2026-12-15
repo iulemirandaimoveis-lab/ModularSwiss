@@ -555,7 +555,7 @@ function AtmosphereSwitch() {
             aria-label={a.label}
             title={a.label}
             onClick={() => atmosphereStore.set(a.id)}
-            className={`relative flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-white/70 transition-colors hover:text-white ${active ? '!text-ink' : ''}`}
+            className={`relative z-10 flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 transition-colors ${active ? 'text-ink' : 'text-white/75 hover:text-white'}`}
           >
             {active && <motion.span layoutId="atm-pill" className="absolute inset-0 -z-10 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.45 }} />}
             <Icon size={15} aria-hidden />

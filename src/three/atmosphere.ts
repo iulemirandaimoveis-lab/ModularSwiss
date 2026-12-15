@@ -82,7 +82,8 @@ export const PAPER_LIGHTING: Lighting = {
   interior: 1,
   led: 1,
   bloom: { intensity: 0.2, threshold: 1.1 },
-  vignette: 0.12,
+  // canvas transparente sobre a página: vinheta escureceria o fundo (a própria página enquadra)
+  vignette: 0,
 }
 
 /* estado de visualização, separado da configuração (que vira orçamento, URL e lead) */

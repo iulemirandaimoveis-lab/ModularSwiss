@@ -20,7 +20,7 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
 | Formulário com validação, LGPD e anexo da configuração | POST para endpoint, WhatsApp ou e-mail (fallback em cascata) |
-| Performance | 3D em chunk sob demanda, montado só perto da viewport; pós-processamento (≈75 kB gz) carregado após o 1º frame e AO (≈106 kB gz) só no perfil alto; fontes self-hosted |
+| Performance | 3D em chunk sob demanda, montado só perto da viewport; pós-processamento (≈75 kB gz) carregado após o 1º frame e AO (≈106 kB gz) só no configurador em perfil alto; fontes self-hosted |
 | Acessibilidade | `prefers-reduced-motion`, fallback sem WebGL, foco visível, skip link, `aria-*` |
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.
