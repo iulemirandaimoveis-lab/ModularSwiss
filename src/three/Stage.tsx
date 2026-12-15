@@ -44,13 +44,6 @@ const initialQuality = (): Quality => {
   return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
 }
 
-function isSoftwareRenderer(gl: THREE.WebGLRenderer) {
-  const ctx = gl.getContext()
-  const info = ctx.getExtension('WEBGL_debug_renderer_info')
-  const name = String(info ? ctx.getParameter(info.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER))
-  return /swiftshader|llvmpipe|software|basic render/i.test(name)
-}
-
 /** emissivos base dos materiais compartilhados (cada palco aplica o seu multiplicador) */
 const BASE_EMISSIVE = { interior: INTERIOR_WALL.emissiveIntensity, led: LED.emissiveIntensity }
 
@@ -105,8 +98,6 @@ export default function Stage({
       // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
       gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}
-      // renderizador por software (SwiftShader/llvmpipe: CI, VMs, GPU bloqueada) começa no perfil econômico
-      onCreated={({ gl }) => isSoftwareRenderer(gl) && setQuality('low')}
     >
       <PerspectiveCamera makeDefault fov={30} near={0.5} far={500} position={[40, 26, 44]} />
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
