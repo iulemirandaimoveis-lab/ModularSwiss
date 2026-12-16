@@ -17,14 +17,16 @@ interface BuildCtxValue {
   exploded: boolean
   still: boolean
   spacing: number
+  /** segundos entre uma peça e a seguinte na montagem */
+  pace: number
 }
-const BuildCtx = createContext<BuildCtxValue>({ buildId: 0, exploded: false, still: false, spacing: 2.4 })
+const BuildCtx = createContext<BuildCtxValue>({ buildId: 0, exploded: false, still: false, spacing: 2.4, pace: 0.32 })
 
 const LAYER_INDEX: Record<LayerId, number> = { base: 0, estrutura: 1, envelope: 2, cobertura: 3.4 }
 
 function Part({ order, layer, children, drop = 7 }: { order: number; layer?: LayerId; children: ReactNode; drop?: number }) {
   const ref = useRef<THREE.Group>(null)
-  const { buildId, exploded, still, spacing } = useContext(BuildCtx)
+  const { buildId, exploded, still, spacing, pace } = useContext(BuildCtx)
   const born = useRef<{ id: number; t: number } | null>(null)
 
   useFrame((state, dt) => {
@@ -38,7 +40,7 @@ function Part({ order, layer, children, drop = 7 }: { order: number; layer?: Lay
       g.position.y = target
       return
     }
-    const t = now - born.current.t - order * 0.32
+    const t = now - born.current.t - order * pace
     if (t < 0) {
       g.visible = false
       g.position.y = target + drop
@@ -536,7 +538,7 @@ export function chaletLayout(e: Est, tech: Set<TechId>): ChaletLayout {
 }
 
 export default function ChaletModel({
-  e, tech, mood, brandName, brandColor, buildId, exploded, still, landscape,
+  e, tech, mood, brandName, brandColor, buildId, exploded, still, landscape, pace = 0.32,
 }: {
   e: Est
   tech: Set<TechId>
@@ -547,12 +549,13 @@ export default function ChaletModel({
   exploded: boolean
   still: boolean
   landscape: string
+  pace?: number
 }) {
   const mats = useMaterials(e, mood, brandColor)
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
   const { frame: g, volumes, houseZ, deck, pool } = lay
   const glow = MOOD_GLOW[mood]
-  const ctx = useMemo(() => ({ buildId, exploded, still, spacing: lay.top * 0.62 }), [buildId, exploded, still, lay.top])
+  const ctx = useMemo(() => ({ buildId, exploded, still, spacing: lay.top * 0.62, pace }), [buildId, exploded, still, lay.top, pace])
 
   const layers: LayerId[] = ['base', 'estrutura', 'envelope', 'cobertura']
   const nB = Math.max(3, Math.round(deck.w / 4))
