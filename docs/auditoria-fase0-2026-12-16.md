@@ -13,10 +13,13 @@
 2. **O risco mais grave não está na Vercel, e sim no GitHub:** a *default branch* é `claude/inspiring-brahmagupta-9md4aa`
    (3 commits, parada em `edbdfb5`), enquanto produção é `main` (43 commits). Toda sessão de agente, clone ou PR aberto
    pela interface nasce **40 commits atrás de produção**. Esta própria sessão nasceu nessa base e foi corrigida manualmente.
-3. **A duplicata tem um risco funcional, não só de custo:** os dois projetos publicam a função `/api/reservas`, que trava
-   lotes num KV **por projeto**. Se os KVs forem distintos, o mesmo lote pode ser pré-reservado duas vezes, uma por URL.
-   Isso é hipótese: as variáveis de ambiente retornaram 403 para esta sessão.
-4. **Qualidade de código está saudável:** lint, typecheck, 81 testes unitários, build e 45 E2E (desktop e mobile, com axe
+3. **A duplicata tem um risco funcional latente:** os dois projetos publicam a função `/api/reservas`, que trava lotes num
+   KV **por projeto**. Hoje nenhum dos dois tem KV (`503 sem-armazenamento`, verificado em produção), então o risco não está
+   ativo. Ele passa a existir no dia em que o KV for configurado com os dois projetos no ar: o mesmo lote poderia ser
+   pré-reservado duas vezes, uma por URL. Isso é mais um motivo para consolidar **antes** de ligar a pré-reserva.
+4. **Produção desktop está acima da meta de LCP já em laboratório:** 2,81 s sem throttling (meta ≤ 2,5 s). A causa está no
+   código: a imagem do hero entra com animação de opacidade (0,35 s de delay + 1,4 s) e só é descoberta após o JS rodar.
+5. **Qualidade de código está saudável:** lint, typecheck, 81 testes unitários, build e 45 E2E (desktop e mobile, com axe
    WCAG 2.2 AA) passam. O JS inicial é de cerca de 191 KB gz. O motor 3D (263 KB gz) só carrega perto do configurador.
 
 **Recomendação:** um único projeto de produção (`modular-swiss`) com previews por branch; `main` como default branch;
@@ -32,7 +35,8 @@ desativar RSX2 em duas etapas reversíveis. As ações estão na seção 5 e exi
 | E2 | `createdAt` 1797270781914 vs 1797270796184 | Projetos criados com 14 s de intervalo | Importação duplicada pelo fluxo "Import Git Repository" | Custo de build ×2, confusão operacional | Consolidar em `modular-swiss` | Alta |
 | E3 | 40 deployments listados: cada SHA aparece nos dois projetos com Δ < 40 ms, mesmo `target` | Ambos são production de `main` e fazem preview de todas as branches | — | Dois "production" sem propósito, o que o plano veda explicitamente | Idem | Alta |
 | E4 | `get_project`: framework, Node 26.x, SSO `all_except_custom_domains`, password off, Web Analytics off, nos dois | Configuração idêntica; nenhum domínio custom em nenhum | — | Nenhum dos dois é "o oficial" por configuração | Definir A como oficial | Alta |
-| E5 | `api/reservas.ts` + `server/reservations.ts`: trava em `KV_REST_API_URL`/`UPSTASH_*` por projeto | Pré-reserva usa trava atômica em KV e envia lead ao CRM | Se RSX2 tiver KV próprio, trava não é global; se tiver o mesmo CRM, leads podem vir de duas origens | **P0 condicional**: dupla pré-reserva de lote real | Ler as env vars dos dois projetos (nomes apenas) antes de qualquer ação | Média (env 403) |
+| E5 | `api/reservas.ts` + `server/reservations.ts`: trava em `KV_REST_API_URL`/`UPSTASH_*` por projeto. `GET /api/reservas?dev=bougainville` nos dois hosts → `503 sem-armazenamento` | Pré-reserva **inativa** nos dois: nenhum tem KV | Ao configurar KV com os dois projetos vivos, a trava deixa de ser global | **P1 latente** (vira P0 ao ligar a feature) | Consolidar projetos **antes** de configurar KV/CRM | Alta |
+| E5b | `site-C2A6jpdG.js` com o mesmo hash e conteúdo byte a byte (`cmp`) nos dois hosts | Builds idênticos, logo as `VITE_*` embutidas também são idênticas | Env de servidor (sem `VITE_`) pode diferir | — | Confirmar no passo 1 da §5 | Alta |
 | E6 | `filter_project_envs` → 403 nos dois | Esta sessão não lê metadados de env | — | Não dá para provar quais integrações (KV, CRM) cada projeto tem | Verificação manual no painel (§5, passo 1) | — |
 | E7 | `get_runtime_errors` 7 d → nenhum, nos dois | Sem erros de runtime registrados | Tráfego baixo ou feature de reserva desligada (`VITE_RESERVAS`) | — | — | Alta |
 | E8 | `index.html`: sem `<link rel=canonical>`, `og:image=/og.jpg` relativo, sem `sitemap.xml` | SEO técnico incompleto | — | **P1**: conteúdo duplicado em 6 hosts `*.vercel.app` indexáveis; preview de compartilhamento sem imagem em WhatsApp/LinkedIn | Canonical + `og:url` + og:image absoluto + sitemap, após domínio definido | Alta |
@@ -47,6 +51,8 @@ desativar RSX2 em duas etapas reversíveis. As ações estão na seção 5 e exi
 | E17 | `PinGate.tsx`: `DEMO_CODE = '2020'` no bundle; `robots.txt` bloqueia `/portal/` | Trava de demonstração, documentada como não-segurança | Dados do portal são fictícios (`portal/data/demo.ts`) | P2 se dado real entrar no portal | Manter enquanto demo; nunca ligar a dados reais sem auth de servidor | Alta |
 | E18 | Web Analytics `enabledAt: null` nos dois | Não há dado de campo de Core Web Vitals | — | **P1**: o critério de aceite (LCP/INP/CLS no p75) não é mensurável | Habilitar Speed Insights/Analytics no projeto A | Alta |
 | E19 | `DELETE /api/reservas` compara token com `!==` | Comparação não é de tempo constante | — | P3 (exige token longo; exploração impraticável na prática) | `timingSafeEqual` sobre hashes | Alta |
+| E21 | Produção, Playwright, Chromium sem throttling: desktop 1440 → **LCP 2.812 ms, CLS 0,062**, TTFB 231 ms; mobile Pixel 7 → LCP 2.140 ms, CLS 0. Console sem erros. Elemento LCP: imagem do hero | `Hero.tsx:80-95`: `<motion.figure initial={{opacity:0}}` com `delay 0.35, duration 1.4`; imagem só aparece após hidratação; sem `<link rel=preload>` no HTML | CLS desktop vem do `clipPath`/`y` da entrada ou da troca de fonte | **P1**: meta de LCP violada em laboratório sem rede lenta; campo será pior | Hero sem fade de opacidade (animar só `clip-path`/`transform`), `preload` com `imagesrcset` no `index.html` | Alta |
+| E22 | `GET /sitemap.xml` → 404 nos dois hosts; `/portal/` → 200 público | Sem sitemap; portal demo acessível por URL | — | P1 (SEO) / P2 | Ver E8 e E17 | Alta |
 | E20 | Aviso `Unknown env config "cache-dir"` (plano) não reproduz localmente (`npm ci` limpo, Node 22) | Origem está no ambiente de build da Vercel | Variável `NPM_CONFIG_CACHE_DIR` ou equivalente no projeto | P3 | Localizar na lista de env vars (passo 1 da §5) | Média |
 
 ---
@@ -61,11 +67,13 @@ desativar RSX2 em duas etapas reversíveis. As ações estão na seção 5 e exi
 | Build | `vite build` | ✅ 3.260 módulos, chunks idênticos aos do plano |
 | E2E + axe | `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --trace off` | ✅ 45 aprovados, 5 pulados (testes de menu mobile no projeto desktop), 1,1 min |
 | Runtime (Vercel, 7 d) | `get_runtime_errors` nos dois projetos | ✅ nenhum erro |
+| Produção (lab) | Playwright em `modular-swiss.vercel.app` | ⚠️ desktop LCP 2,81 s / CLS 0,062; mobile LCP 2,14 s / CLS 0; 0 erros de console |
+| Paridade A × B | `cmp` dos bundles + `/api/reservas` + rotas estáticas | Idênticos; reserva inativa (503) nos dois |
 
 **Limitações (não inventar resultados):**
 - Env vars dos projetos: 403 para esta integração. Integrações KV/CRM de cada projeto **não verificadas**.
-- URLs de produção bloqueadas pelo proxy desta sessão. **Não** usei link de compartilhamento da Vercel, porque ele contorna
-  a proteção do deployment, o que esta fase proíbe. Sem inspeção visual da produção nem Lighthouse de produção.
+- Produção inspecionada só depois da liberação de rede, sem link de compartilhamento da Vercel (que contornaria a proteção).
+  Screenshots em `docs/evidencias/fase0/`. Métricas de laboratório (PerformanceObserver), não Lighthouse nem campo.
 - Proteção da branch `main`: 403.
 - E2E rodou contra build local (`vite preview`), em Chromium headless sem GPU. Não houve aparelhos reais.
 
@@ -109,10 +117,11 @@ Os passos 2, 3, 6 e 7 também desbloqueiam a medição exigida pelos critérios 
 
 Pode ser feita já em branch/PR, porque não depende das decisões acima:
 
-1. `engines.node` + CI alinhado à versão da Vercel (E10).
-2. SEO técnico: canonical, `og:url`, og:image absoluto, `sitemap.xml`. Usa `VITE_SITE_URL` para não fixar o domínio antes do passo 6 (E8).
-3. `SceneSlot`: medir recriação de contexto e trocar desmontagem por pausa, se confirmado (E15).
-4. Remover `HeroScene` morto; nomear chunk `vendor` (E14, E16).
-5. `timingSafeEqual` no `DELETE` (E19).
+1. **LCP do hero** (E21): remover fade de opacidade da imagem principal, `preload` responsivo no HTML. Meta de laboratório: < 1,8 s.
+2. `engines.node` + CI alinhado à versão da Vercel (E10).
+3. SEO técnico: canonical, `og:url`, og:image absoluto, `sitemap.xml`. Usa `VITE_SITE_URL` para não fixar o domínio antes do passo 6 (E8).
+4. `SceneSlot`: medir recriação de contexto e trocar desmontagem por pausa, se confirmado (E15).
+5. Remover `HeroScene` morto; nomear chunk `vendor` (E14, E16).
+6. `timingSafeEqual` no `DELETE` (E19).
 
 Estimativa: 1 a 1,5 dia de engenharia, com E2E e axe existentes como rede de regressão.
