@@ -4,12 +4,13 @@ import { hasWebGL } from '../lib/motion'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
 const ConfiguratorScene = lazy(() => import('../three/ConfiguratorScene'))
+const ChaletScene = lazy(() => import('../three/ChaletScene'))
 
 /**
  * Monta o canvas 3D apenas quando a área se aproxima da viewport
  * (economia de GPU/bateria) e oferece fallback estático sem WebGL.
  */
-export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | 'configurator'; className?: string }) {
+export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | 'configurator' | 'chalet'; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
@@ -23,7 +24,7 @@ export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | '
     return () => io.disconnect()
   }, [])
 
-  const Scene = scene === 'hero' ? HeroScene : ConfiguratorScene
+  const Scene = scene === 'hero' ? HeroScene : scene === 'chalet' ? ChaletScene : ConfiguratorScene
 
   return (
     <div ref={ref} className={className}>

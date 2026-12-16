@@ -3,6 +3,7 @@ import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Stats from './components/Stats'
 import Developments from './components/developments/Developments'
+import ChaletAtelier from './components/ChaletAtelier'
 import Process from './components/Process'
 import Configurator from './components/Configurator'
 import Collection from './components/Collection'
@@ -24,6 +25,7 @@ export default function App() {
         <Hero />
         <Stats />
         <Developments />
+        <ChaletAtelier />
         <Process />
         <Configurator />
         <Collection />

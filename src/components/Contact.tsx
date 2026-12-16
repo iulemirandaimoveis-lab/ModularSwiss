@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Check, Loader2, MapPin, X } from 'lucide-react'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { estimate, summary, useConfig } from '../lib/configurator'
+import { chaletEstimate, chaletSummary, useChalet } from '../lib/chalet'
 import { SITE, compactBrl } from '../lib/site'
 import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
@@ -15,7 +16,12 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 export default function Contact() {
   const config = useConfig()
-  const e = estimate(config)
+  const chalet = useChalet()
+  // a última experiência usada (atelier de chalés ou configurador modular) é a que segue anexada
+  const ce = chalet.touched ? chaletEstimate(chalet) : null
+  const me = estimate(config)
+  const e = ce ?? me
+  const configText = chalet.touched ? chaletSummary(chalet) : summary(config)
   const [profile, setProfile] = useState(PROFILES[0])
   const [attach, setAttach] = useState(true)
   const [status, setStatus] = useState<Status>('idle')
@@ -37,19 +43,19 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
-      development: data.development || (attach && config.lot ? config.lot.dev : undefined),
+      development: data.development || (attach ? (ce ? chalet.development : config.lot?.dev) : undefined),
       interest: interest?.label,
       lots: interest?.lots,
-      configuration: attach ? summary(config) : undefined,
+      configuration: attach ? configText : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
       // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
-      lot: attach && config.lot
+      lot: attach && !ce && config.lot
         ? {
             empreendimento: config.lot.dev,
             quadra: config.lot.q,
             lotes: config.lot.ns,
             situacao: config.lot.status ?? 'nao-informada',
-            terrenoTabela: e.land ?? undefined,
+            terrenoTabela: me.land ?? undefined,
             funil: config.lot.status === 'vendido' ? 'proprietario-construcao' : config.lot.status === 'disponivel' ? 'terreno-e-casa' : 'a-qualificar',
           }
         : undefined,
@@ -97,7 +103,7 @@ export default function Contact() {
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionLabel n="09" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
+          <SectionLabel n="10" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
             <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>
@@ -183,7 +189,7 @@ export default function Contact() {
                   <input type="checkbox" checked={attach} onChange={(ev) => setAttach(ev.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#2E4B3F]" />
                   <span className="text-sm">
                     <span className="font-medium">Anexar minha configuração</span>
-                    <span className="mt-1 block text-xs text-ink/70">{summary(config)} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
+                    <span className="mt-1 block text-xs text-ink/70">{configText} · {compactBrl(e.low)} – {compactBrl(e.high)}</span>
                   </span>
                 </label>
 

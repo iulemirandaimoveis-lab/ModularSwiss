@@ -36,7 +36,7 @@ export default function Investors() {
         </figcaption>
       </figure>
       <div className="container-x pt-20">
-        <SectionLabel n="06" dark>Incorporadores e investidores</SectionLabel>
+        <SectionLabel n="07" dark>Incorporadores e investidores</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 className="display text-[clamp(44px,5.5vw,88px)]">

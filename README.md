@@ -93,6 +93,33 @@ Plataforma para unidades com foco em rentabilidade: channel manager, precificaç
 - **Dados de demonstração:** `src/portal/data/demo.ts` e `src/portal/data/ledger.ts`. Ainda não há backend: ver o caminho para produção, os riscos
   jurídicos (CVM, convenção condominial, LGPD) e o roadmap em [`docs/gestao-hospedagem.md`](docs/gestao-hospedagem.md).
 
+## Atelier — Quadrados e Chalés (`#chales`)
+
+Experiência de configuração em 7 etapas, no estilo "build your own" de montadoras premium:
+**Projeto → Silhueta → Envelope → Esquadrias → Tecnologia → Identidade → Ficha**.
+
+| Recurso | Implementação |
+|---|---|
+| Empreendimento define lotes e metragem | `DEVELOPMENTS` em `src/data/chalets.ts` (mapa de cada empreendimento) |
+| Duas linhas com as mesmas funções | `QUADRADO_MODELS` (tipologias Bougainville) e `CHALET_MODELS` (pranchas Linha Chalés) |
+| Casa 100% paramétrica em 3D | `src/three/ChaletModel.tsx` — A-frame (pórticos MLC, oitões, mezanino) e volumes ortogonais (balanço, pátio em L, escalonado) |
+| Coreografia de montagem + vista técnica explodida | camadas base → estrutura → envelope → cobertura, com etiquetas técnicas |
+| Câmera cinematográfica por etapa | `Director` em `src/three/ChaletScene.tsx` (voo com arco, cede controle ao usuário) |
+| Golden hour, blue hour e noite | céu em shader, reflexos com `Lightformer` locais (sem HDR externo) |
+| Materiais procedurais com escala real | `src/three/chaletMaterials.ts` (UV em metros: ripado, stand-seam, pedra) |
+| Branding do projeto | nome, cor de assinatura e monograma no totem 3D, na ficha e na UI |
+| Preço, prazo e variação ao vivo | `chaletEstimate` em `src/lib/chalet.ts` |
+| Link compartilhável validado | `?chale=` (cada campo é validado contra as listas; nada da URL é confiado) |
+| Integração | a configuração segue anexada ao formulário de contato; as abas do Bougainville abrem o Atelier no modelo correspondente |
+
+**Pendências do Atelier (validar antes do lançamento):**
+
+- **Alto Bellevue**: lote de referência = lote mediano da planta de parcelamento (14 × 25 m, 360 m²), composições de 1 e 2 lotes. O lote exato (290 a 900 m²) é escolhido no Configurador.
+- **Linha Quadrados**: divisão térreo/superior e altura não constam nas pranchas (exibidas como "a validar").
+- **Pranchas dos chalés**: há inconsistências de unidade ("pé-direito duplo ≈ 6,00 m²/5,80 m²" deveria ser m) e altura
+  total do modelo 2 lotes aparece como 6,50 m e 7,50 m em pranchas diferentes (adotado 7,50 m).
+- Todos os preços por m², opcionais e prazos do Atelier são ilustrativos.
+
 ## Rodando
 
 ```bash

@@ -8,6 +8,7 @@ import { SITE } from '../lib/site'
 
 const LINKS = [
   { href: '#empreendimentos', label: 'Empreendimentos' },
+  { href: '#chales', label: 'Atelier' },
   { href: '#processo', label: 'Processo' },
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },

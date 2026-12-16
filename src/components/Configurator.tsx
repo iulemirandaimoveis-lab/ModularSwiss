@@ -72,7 +72,7 @@ export default function Configurator() {
   return (
     <section id="configurador" data-nav-tone="dark" ref={sectionRef} className="relative bg-ink text-paper swiss-grid-dark">
       <div className="container-x pt-24 md:pt-28">
-        <SectionLabel n="03" dark>Configurador</SectionLabel>
+        <SectionLabel n="04" dark>Configurador</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-8">
             <SplitTitle lines={['Componha.', <span key="b" className="text-white/55">Veja em tempo real.</span>]} />
