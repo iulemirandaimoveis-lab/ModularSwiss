@@ -32,7 +32,7 @@ export default function Developments() {
   }, [])
 
   return (
-    <section id="empreendimentos" className="bg-ink py-28 text-paper swiss-grid-dark">
+    <section id="empreendimentos" data-nav-tone="dark" className="bg-ink py-28 text-paper swiss-grid-dark">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-[240px] flex-1">

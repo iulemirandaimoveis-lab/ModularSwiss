@@ -39,6 +39,8 @@
     text-rendering: optimizeLegibility;
   }
   ::selection { @apply bg-accent text-white; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 2px solid var(--color-swiss); outline-offset: 3px; }
 }
 
@@ -49,10 +51,14 @@
   @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss;
 }
 @utility btn-primary {
-  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-accent text-white hover:bg-ink;
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-accent text-white hover:bg-ink active:scale-[0.97];
+  -webkit-tap-highlight-color: transparent;
+  & svg.lucide-arrow-up-right { @apply transition-transform duration-300 ease-swiss; }
+  &:hover svg.lucide-arrow-up-right { transform: translate(2px, -2px); }
 }
 @utility btn-ghost {
-  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current;
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current active:scale-[0.97];
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Lenis */
@@ -77,6 +83,7 @@ html.lenis, html.lenis body { height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
 /* faixas roláveis (vistas do visualizador 3D) sem barra visível */

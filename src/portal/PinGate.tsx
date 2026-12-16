@@ -87,7 +87,7 @@ export default function PinGate({ children }: { children: ReactNode }) {
     <div className="grid min-h-[100svh] bg-ink text-paper lg:grid-cols-[1fr_minmax(420px,520px)]">
       <section className="relative hidden overflow-hidden border-r border-white/10 p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
-          <LogoMark className="h-9 w-9 text-paper" />
+          <LogoMark className="h-9 w-9 text-paper" dark />
           <span className="text-sm font-semibold tracking-tight">Modular Swiss <span className="font-normal text-white/70">Host OS</span></span>
         </div>
         <div className="max-w-md">
@@ -103,7 +103,7 @@ export default function PinGate({ children }: { children: ReactNode }) {
 
       <main className="flex flex-col items-center justify-center px-6 py-14">
         <div className="mb-10 flex items-center gap-3 lg:hidden">
-          <LogoMark className="h-9 w-9 text-paper" />
+          <LogoMark className="h-9 w-9 text-paper" dark />
           <span className="text-sm font-semibold tracking-tight">Modular Swiss <span className="font-normal text-white/70">Host OS</span></span>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">Acesso à demonstração</h1>
