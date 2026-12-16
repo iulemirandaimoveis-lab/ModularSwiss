@@ -2,6 +2,21 @@
 @import "@fontsource-variable/inter-tight";
 @import "@fontsource-variable/jetbrains-mono";
 
+/*
+ * Fallback com métricas da Inter Tight (font-display: swap). Sem ele o texto nasce em Arial/sistema, mais
+ * largo, e quando a Inter Tight chega (~200 ms) as linhas reflowam: no hero o título e a imagem subiam ~90 px
+ * (CLS 0,19 no desktop). Valores medidos com fontTools sobre inter-tight-latin-wght-normal.woff2 (wght 400)
+ * contra Liberation Sans (métrica idêntica ao Arial), largura média ponderada por um texto do próprio site.
+ */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 95.41%;
+  ascent-override: 101.53%;
+  descent-override: 25.28%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* Paleta oficial Modular Swiss: #1A1D1F · #4B4F52 · #A6AAAD · #2E4B3F · #B71C1C */
   --color-paper: #F2F2F0;
@@ -23,7 +38,7 @@
   --color-surface: #FCFCFB;
   --color-amber: #8A5A00;
 
-  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
