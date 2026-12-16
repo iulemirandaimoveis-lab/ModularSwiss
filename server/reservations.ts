@@ -200,6 +200,20 @@ export function protocol(now: number) {
   return `MS-${now.toString(36).slice(-4).toUpperCase()}${[...r].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 4).toUpperCase()}`
 }
 
+/**
+ * Comparação de segredo em tempo constante: compara os SHA-256 (mesmo tamanho) byte a byte sem
+ * retorno antecipado, para o tempo de resposta não revelar quantos caracteres do token acertaram.
+ */
+export async function sameSecret(a: string, b: string) {
+  const enc = new TextEncoder()
+  const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(a)), crypto.subtle.digest('SHA-256', enc.encode(b))])
+  const u = new Uint8Array(x)
+  const v = new Uint8Array(y)
+  let diff = 0
+  for (let i = 0; i < u.length; i++) diff |= u[i] ^ v[i]
+  return diff === 0
+}
+
 async function hmac(secret: string, body: string) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body))
@@ -247,7 +261,7 @@ export async function handleReservations(req: Request, env: Env, deps: Deps): Pr
   /* ---- liberação pelo CRM (negócio perdido, venda concluída, expiração manual) ---- */
   if (req.method === 'DELETE') {
     const auth = req.headers.get('authorization') ?? ''
-    if (!env.RESERVATION_ADMIN_TOKEN || auth !== `Bearer ${env.RESERVATION_ADMIN_TOKEN}`) return json({ error: 'Não autorizado.' }, 401)
+    if (!env.RESERVATION_ADMIN_TOKEN || !(await sameSecret(auth, `Bearer ${env.RESERVATION_ADMIN_TOKEN}`))) return json({ error: 'Não autorizado.' }, 401)
     const body = (await req.json().catch(() => null)) as { dev?: string; q?: string; ns?: number[] } | null
     const dev = body?.dev ?? ''
     if (!(RESERVABLE_DEVELOPMENTS as readonly string[]).includes(dev) || !body?.q || !Array.isArray(body.ns)) {
