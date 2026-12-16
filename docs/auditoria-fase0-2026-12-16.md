@@ -150,10 +150,18 @@ mediana de 5 execuções. Mobile = Pixel 7 com CPU 4× e rede ~1 Mbps/150 ms. É
 | E15 | `SceneSlot` monta a cena uma vez; `useOnScreen` (agora módulo comum) pausa o render fora da tela também no `ChaletScene`, que antes não pausava | `SceneSlot.tsx`, `useOnScreen.ts`, `Stage.tsx`, `ChaletScene.tsx` |
 | E16 | `HeroScene` removido (código morto) | — |
 | E8 / E22 | `canonical`, `og:url`, `og:image` absoluto (+ dimensões), JSON-LD com URL absoluta, `sitemap.xml` e `robots.txt` com `Sitemap:` gerados no build a partir de `VITE_SITE_URL` (padrão `https://modular-swiss.vercel.app`; build falha se a URL for inválida) | `vite.config.ts`, `index.html`, `.env.example` |
-| E14 | Chunks com nome legível: `vendor` (React/motion/lucide) e `engine3d` (three.js, sob demanda). Limite: R3F/drei seguem num chunk nomeado pelo Rolldown a partir de um módulo (`useOnScreen-*`); agrupá-los arrastava helpers de interop CJS para o carregamento inicial (+284 KB gz), então ficou de fora | `vite.config.ts` |
+| E14 | Chunks com nome legível: `vendor` (React/motion/lucide) e `engine3d` (three.js, sob demanda). Limite: R3F/drei seguem num chunk nomeado pelo Rolldown a partir de um módulo (hoje `quality-*`); agrupá-los arrastava helpers de interop CJS para o carregamento inicial (+284 KB gz), então ficou de fora | `vite.config.ts` |
 | E10 | `engines.node: 26.x` (versão da Vercel); CI lê a versão do `package.json` | `package.json`, `ci.yml` |
 | E19 | `DELETE /api/reservas` compara o token em tempo constante (`sameSecret`, SHA-256 + XOR), com teste unitário | `server/reservations.ts` |
 
 **Validação:** `npm run check` (lint, tipos, 82 testes unitários, build) e `playwright test` (45 aprovados, 5 pulados; o mesmo baseline).
 
 **Ao apontar `modularswiss.com.br` (§5 passo 6):** definir `VITE_SITE_URL=https://modularswiss.com.br` no projeto da Vercel e fazer redeploy.
+
+### 7.1 E2E vermelho na `main` (achado durante a execução)
+
+O E2E do GitHub já falhava na `main` (`10dd337`, `bbc4023`): `journeys :107` e `:219` falham ou oscilam. A causa: o `ChaletScene`, cena padrão do configurador desde #12/#13, não herdou o perfil de WebGL por software do `Stage` (`e66d657`). O runner não tem GPU (SwiftShader). Lá a cena rodava a 4,4 fps, com quadros de 267 ms, e travava cliques e formulários.
+
+Correção (`bd9e8cc`): o perfil `software` foi para um módulo comum (`quality.ts`). Na CPU vale o mínimo (sem sombras, dpr 1, sem antialias) e `frameloop="demand"`. Há 3 s de quadros após cada mudança de estado e o OrbitControls invalida ao interagir. Com o palco parado, medido em SwiftShader: **60 fps, pior quadro de 17 ms**. Só o perfil, sem o modo sob demanda, chegava a 6,4 fps.
+
+Limitação: o throttling de CPU via CDP não reproduz o problema, porque o processo de GPU não é limitado. A prova definitiva é o CI do PR.
