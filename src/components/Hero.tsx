@@ -22,7 +22,7 @@ export default function Hero() {
       </motion.div>
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-paper via-paper/70 to-transparent lg:via-paper/30" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-paper via-paper/85 to-transparent lg:h-40 lg:via-transparent" />
 
       <motion.div style={{ y: textY, opacity: fade }} className="container-x pointer-events-none relative flex min-h-[100svh] flex-col justify-between pb-10 pt-32">
         <div>
@@ -33,7 +33,9 @@ export default function Hero() {
             className="mb-10 flex items-center gap-3"
           >
             <SwissCross className="h-3 w-3" />
-            <span className="eyebrow text-stone">Construção inteligente · Futuro sustentável</span>
+            <span className="eyebrow text-stone">
+              Construção inteligente<span className="hidden sm:inline"> · Futuro sustentável</span>
+            </span>
           </motion.div>
 
           <h1 className="display text-[clamp(52px,8.6vw,148px)]">
@@ -58,7 +60,7 @@ export default function Hero() {
           transition={{ delay: 0.9, duration: 1, ease: EASE }}
           className="pointer-events-auto mt-12 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end"
         >
-          <p className="max-w-md text-[17px] leading-relaxed text-ink/70 md:col-span-5">
+          <p className="max-w-md text-pretty text-[17px] leading-relaxed text-ink/75 md:col-span-5">
             Precisão suíça, engenharia brasileira. Residências e empreendimentos em steel frame de alto desempenho,
             com prazo previsível e desenho atemporal.
           </p>

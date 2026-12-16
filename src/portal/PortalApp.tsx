@@ -113,7 +113,7 @@ export default function PortalApp() {
       <div className="hidden bg-ink lg:block">
       <aside className="text-paper lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <a href="/" className="flex items-center gap-3 px-6 pb-8 pt-6" aria-label="Modular Swiss Host OS, voltar ao site">
-          <LogoMark className="h-8 w-8 text-paper" />
+          <LogoMark className="h-8 w-8 text-paper" dark />
           <span className="text-[13px] font-semibold leading-tight tracking-tight">Modular Swiss<span className="block font-normal text-white/70">Host OS</span></span>
         </a>
         <nav aria-label="Módulos" className="flex-1 overflow-y-auto px-3">{nav(true)}</nav>

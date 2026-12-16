@@ -5,7 +5,7 @@ const WORDS = ['Precisão', 'Prazo', 'Previsibilidade', 'Desempenho', 'Rastreabi
 
 export default function Stats() {
   return (
-    <section id="sistema" className="bg-ink text-paper">
+    <section id="sistema" data-nav-tone="dark" className="bg-ink text-paper">
       <div className="overflow-hidden border-b border-white/10 py-6">
         <div className="marquee flex w-max gap-16 whitespace-nowrap">
           {[...WORDS, ...WORDS, ...WORDS, ...WORDS].map((w, i) => (

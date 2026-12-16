@@ -14,7 +14,7 @@ export default function Investors() {
   const path = (arr: number[]) => arr.map((v, m) => `${m ? 'L' : 'M'}${px(m).toFixed(1)},${py(v).toFixed(1)}`).join(' ')
 
   return (
-    <section id="investidores" className="bg-ink pb-28 text-paper">
+    <section id="investidores" data-nav-tone="dark" className="bg-ink pb-28 text-paper">
       <figure className="relative h-[52vh] min-h-[340px] overflow-hidden">
         <motion.img
           src="/images/empreendimentos/bougainville/obra.webp"

@@ -3,9 +3,9 @@ import { SITE } from '../lib/site'
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-paper">
+    <footer data-nav-tone="dark" className="bg-ink text-paper">
       <div className="container-x py-20">
-        <div className="display select-none text-[clamp(64px,17vw,280px)] leading-[0.8] text-white/[0.06]" aria-hidden data-decorative>
+        <div className="display select-none whitespace-nowrap bg-gradient-to-b from-white/[0.09] to-white/[0.015] bg-clip-text text-[clamp(44px,14.6vw,232px)] leading-[0.86] text-transparent" aria-hidden data-decorative>
           Modular Swiss
         </div>
         <div className="mt-16 grid grid-cols-1 gap-10 border-t border-white/10 pt-10 md:grid-cols-12">

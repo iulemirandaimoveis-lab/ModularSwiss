@@ -93,7 +93,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contato" className="relative overflow-hidden bg-accent py-28 text-white">
+    <section id="contato" data-nav-tone="dark" className="relative overflow-hidden bg-accent py-28 text-white">
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
