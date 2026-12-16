@@ -125,3 +125,35 @@ Pode ser feita já em branch/PR, porque não depende das decisões acima:
 6. `timingSafeEqual` no `DELETE` (E19).
 
 Estimativa: 1 a 1,5 dia de engenharia, com E2E e axe existentes como rede de regressão.
+
+---
+
+## 7. Execução da §6 (16 dez 2026)
+
+Medição antes × depois: mesmos builds de produção servidos pelo mesmo servidor estático, Chromium headless,
+mediana de 5 execuções. Mobile = Pixel 7 com CPU 4× e rede ~1 Mbps/150 ms. É laboratório, não campo.
+
+| Métrica | `main@10dd337` | Esta branch | Item |
+|---|---|---|---|
+| LCP desktop 1440 | 2.012 ms | **180 ms** | E21 |
+| CLS desktop | 0,062 | **0** | E21 |
+| LCP mobile (throttled) | 2.140 ms | **1.960 ms** | E21 |
+| CLS mobile | 0,028 | **0** | E21 |
+| Canvas WebGL montados em 3 passadas de scroll | 3 (recriado a cada passada) | **1** (montado e pausado) | E15 |
+| JS inicial (gzip) | ≈ 191 KB | ≈ 193 KB (inalterado) | E13/E14 |
+
+| Item | O que mudou | Arquivos |
+|---|---|---|
+| E21 LCP | Imagem do hero sem fade de opacidade (entra só com recorte e deslocamento); `preload` responsivo da imagem e da fonte no HTML | `Hero.tsx`, `index.html` |
+| E21 CLS | Ao remover o fade apareceu o CLS da troca de fonte (0,19), antes mascarado pela imagem invisível. Fallback "Inter Tight Fallback" com `size-adjust`/`ascent-override` medidos com fontTools zera o reflow | `index.css` |
+| Acessibilidade | Entrada da imagem do hero passa a respeitar `prefers-reduced-motion` | `Hero.tsx` |
+| E15 | `SceneSlot` monta a cena uma vez; `useOnScreen` (agora módulo comum) pausa o render fora da tela também no `ChaletScene`, que antes não pausava | `SceneSlot.tsx`, `useOnScreen.ts`, `Stage.tsx`, `ChaletScene.tsx` |
+| E16 | `HeroScene` removido (código morto) | — |
+| E8 / E22 | `canonical`, `og:url`, `og:image` absoluto (+ dimensões), JSON-LD com URL absoluta, `sitemap.xml` e `robots.txt` com `Sitemap:` gerados no build a partir de `VITE_SITE_URL` (padrão `https://modular-swiss.vercel.app`; build falha se a URL for inválida) | `vite.config.ts`, `index.html`, `.env.example` |
+| E14 | Chunks com nome legível: `vendor` (React/motion/lucide) e `engine3d` (three.js, sob demanda). Limite: R3F/drei seguem num chunk nomeado pelo Rolldown a partir de um módulo (`useOnScreen-*`); agrupá-los arrastava helpers de interop CJS para o carregamento inicial (+284 KB gz), então ficou de fora | `vite.config.ts` |
+| E10 | `engines.node: 26.x` (versão da Vercel); CI lê a versão do `package.json` | `package.json`, `ci.yml` |
+| E19 | `DELETE /api/reservas` compara o token em tempo constante (`sameSecret`, SHA-256 + XOR), com teste unitário | `server/reservations.ts` |
+
+**Validação:** `npm run check` (lint, tipos, 82 testes unitários, build) e `playwright test` (45 aprovados, 5 pulados; o mesmo baseline).
+
+**Ao apontar `modularswiss.com.br` (§5 passo 6):** definir `VITE_SITE_URL=https://modularswiss.com.br` no projeto da Vercel e fazer redeploy.
