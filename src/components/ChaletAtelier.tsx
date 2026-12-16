@@ -62,7 +62,7 @@ export default function ChaletAtelier() {
         <SectionLabel n="02" dark>Atelier · Quadrados e Chalés</SectionLabel>
         <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(44px,7vw,112px)] lg:col-span-8">
-            <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/40">peça por peça.</span>]} />
+            <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/60">peça por peça.</span>]} />
           </h2>
           <div className="lg:col-span-4">
             <p className="text-2xl font-light italic leading-snug tracking-tight text-white/85">“Refúgio contemporâneo com a engenharia Modular Swiss.”</p>
@@ -98,7 +98,7 @@ export default function ChaletAtelier() {
                   <div className="mt-1 text-sm text-white/60">{e.model.tagline} · {e.silhouette.name}</div>
                 </motion.div>
               </AnimatePresence>
-              <div className="mt-3 font-mono text-[11px] tracking-[0.2em] text-white/45">{code}</div>
+              <div className="mt-3 font-mono text-[11px] tracking-[0.2em] text-white/60">{code}</div>
             </div>
 
             {/* barra de ferramentas */}
@@ -146,9 +146,9 @@ export default function ChaletAtelier() {
                   const done = i < stepIndex
                   return (
                     <li key={st.id} className="flex-1">
-                      <button onClick={() => go(i)} aria-current={on ? 'step' : undefined} className={`relative flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-xs transition-colors ${on ? 'text-ink' : done ? 'text-white/85' : 'text-white/50 hover:text-white'}`}>
+                      <button onClick={() => go(i)} aria-current={on ? 'step' : undefined} className={`relative flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-xs transition-colors ${on ? 'text-ink' : done ? 'text-white/85' : 'text-white/60 hover:text-white'}`}>
                         {on && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.18, duration: 0.55 }} />}
-                        <span className="relative font-mono text-[10px] opacity-60">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="relative font-mono text-[10px] opacity-80">{String(i + 1).padStart(2, '0')}</span>
                         <span className="relative">{st.label}</span>
                       </button>
                     </li>
@@ -161,15 +161,15 @@ export default function ChaletAtelier() {
 
           {/* painel de opções */}
           <aside className="relative z-10 flex flex-col border-white/10 bg-ink lg:absolute lg:bottom-5 lg:right-5 lg:top-5 lg:w-[400px] lg:rounded-[22px] lg:border lg:bg-ink/75 lg:backdrop-blur-xl">
-            <header className="flex items-baseline justify-between border-b border-white/10 px-6 py-5">
+            <div className="flex items-baseline justify-between border-b border-white/10 px-6 py-5">
               <div>
-                <span className="eyebrow text-white/45">{String(stepIndex + 1).padStart(2, '0')} / {String(CHALET_STEPS.length).padStart(2, '0')}</span>
+                <span className="eyebrow text-white/60">{String(stepIndex + 1).padStart(2, '0')} / {String(CHALET_STEPS.length).padStart(2, '0')}</span>
                 <h3 className="mt-1 text-2xl font-semibold tracking-tight">{STEP_TITLES[s.step]}</h3>
               </div>
               <div className="h-1 w-20 overflow-hidden rounded-full bg-white/10">
                 <motion.div className="h-full" style={{ background: 'var(--brand)' }} animate={{ width: `${((stepIndex + 1) / CHALET_STEPS.length) * 100}%` }} transition={{ duration: 0.6, ease: EASE }} />
               </div>
-            </header>
+            </div>
             <div className="flex-1 overflow-y-auto px-6 py-5 lg:min-h-0" data-lenis-prevent>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={s.step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: EASE }}>
@@ -187,7 +187,7 @@ export default function ChaletAtelier() {
           </aside>
         </div>
 
-        <p className="mt-5 flex gap-2 text-[11px] leading-relaxed text-white/40">
+        <p className="mt-5 flex gap-2 text-[11px] leading-relaxed text-white/60">
           <Info size={14} className="mt-0.5 shrink-0" />
           Visualização paramétrica e valores ilustrativos, sem terreno, para orientar a conversa inicial. Áreas conforme pranchas
           comerciais, sujeitas ao projeto aprovado. Não constitui proposta comercial.
@@ -216,22 +216,22 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
       return (
         <div className="space-y-6">
           <div>
-            <span className="eyebrow text-white/45">Empreendimento</span>
+            <span className="eyebrow text-white/60">Empreendimento</span>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {DEVELOPMENTS.map((d) => (
                 <Card key={d.id} on={s.development === d.id} onClick={() => chaletStore.setDevelopment(d.id)} compact>
                   <span className="block text-sm font-semibold tracking-tight">{d.name}</span>
-                  <span className="eyebrow block !text-[9px] text-white/45">{d.kind}</span>
+                  <span className="eyebrow block !text-[9px] text-white/60">{d.kind}</span>
                 </Card>
               ))}
             </div>
-            <p className={`mt-2 flex gap-2 text-[11px] leading-relaxed ${dev.verified ? 'text-white/45' : 'text-amber-200/80'}`}>
+            <p className={`mt-2 flex gap-2 text-[11px] leading-relaxed ${dev.verified ? 'text-white/60' : 'text-amber-200/80'}`}>
               {dev.verified ? <Check size={13} className="mt-0.5 shrink-0" /> : <AlertTriangle size={13} className="mt-0.5 shrink-0" />} {dev.note}
             </p>
           </div>
 
           <div>
-            <span className="eyebrow text-white/45">Linha</span>
+            <span className="eyebrow text-white/60">Linha</span>
             <div className="relative mt-3 grid grid-cols-2 rounded-full border border-white/15 p-1" role="radiogroup" aria-label="Linha">
               {LINES.map((l) => (
                 <button key={l.id} role="radio" aria-checked={s.line === l.id} onClick={() => chaletStore.setLine(l.id)} className={`relative rounded-full py-2.5 text-sm transition-colors ${s.line === l.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
@@ -240,11 +240,11 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-white/50">{LINES.find((l) => l.id === s.line)!.detail}</p>
+            <p className="mt-2 text-xs text-white/60">{LINES.find((l) => l.id === s.line)!.detail}</p>
           </div>
 
           <div>
-            <span className="eyebrow text-white/45">Composição de lotes · mapa {dev.name}</span>
+            <span className="eyebrow text-white/60">Composição de lotes · mapa {dev.name}</span>
             <div className="mt-3 space-y-2">
               {ALL_MODELS.filter((m) => m.line === s.line && dev.lots.includes(m.lots)).map((m) => {
                 const on = s.model === m.id
@@ -254,14 +254,14 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                   <Card key={m.id} on={on} onClick={() => chaletStore.setLots(m.lots)}>
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <span className="eyebrow !text-[9px] text-white/45">{m.code} · {m.lots} lote{m.lots > 1 ? 's' : ''} · {lot.size}</span>
+                        <span className="eyebrow !text-[9px] text-white/60">{m.code} · {m.lots} lote{m.lots > 1 ? 's' : ''} · {lot.size}</span>
                         <div className="mt-1 text-lg font-semibold tracking-tight">{m.name}</div>
                         <div className="text-xs text-white/55">≈ {m.built} m² · {m.suites} {m.line === 'quadrado' && m.lots === 1 ? 'dormitórios' : `suíte${m.suites > 1 ? 's' : ''}`} · terreno {lot.area} m²</div>
                       </div>
                       <LotGlyph lots={m.lots} on={on} />
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                      <span className="text-white/45">nesta configuração</span>
+                      <span className="text-white/60">nesta configuração</span>
                       <span className="font-mono">a partir de {compactBrl(est.low)}</span>
                     </div>
                   </Card>
@@ -271,7 +271,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
           </div>
 
           <div>
-            <span className="eyebrow text-white/45">Programa</span>
+            <span className="eyebrow text-white/60">Programa</span>
             <ul className="mt-3 space-y-2 text-sm text-white/75">
               {e.model.program.map((p) => (
                 <li key={p} className="flex gap-2"><Check size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--brand)', filter: 'brightness(1.6)' }} /> {p}</li>
@@ -343,7 +343,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                       <span className="text-sm font-medium">{t.name}</span>
                       <span className="font-mono text-[11px] text-white/60">{included ? 'de série' : `+ ${compactBrl(t.price[idx])}`}</span>
                     </span>
-                    <span className="block text-xs text-white/50">{t.detail} <span className="text-white/35">· {t.spec[idx]}</span></span>
+                    <span className="block text-xs text-white/60">{t.detail} <span className="text-white/60">· {t.spec[idx]}</span></span>
                   </span>
                 </button>
               </li>
@@ -357,7 +357,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
       return (
         <div className="space-y-7">
           <div>
-            <label className="eyebrow text-white/45" htmlFor="brand-name">Nome do projeto</label>
+            <label className="eyebrow text-white/60" htmlFor="brand-name">Nome do projeto</label>
             <input
               id="brand-name"
               value={s.brandName}
@@ -368,7 +368,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             />
           </div>
           <div>
-            <span className="eyebrow text-white/45">Cor de assinatura</span>
+            <span className="eyebrow text-white/60">Cor de assinatura</span>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {BRAND_ACCENTS.map((a) => (
                 <button key={a.color} onClick={() => chaletStore.set({ brandColor: a.color })} title={a.name} aria-label={a.name} aria-pressed={s.brandColor.toLowerCase() === a.color.toLowerCase()} className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${s.brandColor.toLowerCase() === a.color.toLowerCase() ? 'border-paper' : 'border-transparent'}`} style={{ background: a.color }} />
@@ -391,7 +391,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             </div>
           </div>
           <div>
-            <span className="eyebrow text-white/45">Temperatura da luz</span>
+            <span className="eyebrow text-white/60">Temperatura da luz</span>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {LEDS.map((l) => (
                 <Card key={l.id} on={s.led === l.id} onClick={() => chaletStore.set({ led: l.id })} compact>
@@ -402,12 +402,12 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             </div>
           </div>
           <div>
-            <span className="eyebrow text-white/45">Paisagismo</span>
+            <span className="eyebrow text-white/60">Paisagismo</span>
             <div className="mt-3 space-y-2">
               {LANDSCAPES.map((l) => (
                 <Card key={l.id} on={s.landscape === l.id} onClick={() => chaletStore.set({ landscape: l.id })}>
                   <div className="flex items-baseline justify-between gap-2"><span className="text-sm font-medium">{l.name}</span><Price fixed={l.fixed} /></div>
-                  <p className="mt-1 text-xs text-white/50">{l.detail}</p>
+                  <p className="mt-1 text-xs text-white/60">{l.detail}</p>
                 </Card>
               ))}
             </div>
@@ -423,29 +423,29 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="eyebrow !text-[9px] text-white/45">{s.brandName || 'Modular Swiss'}</span>
+                  <span className="eyebrow !text-[9px] text-white/60">{s.brandName || 'Modular Swiss'}</span>
                   <div className="mt-1 text-xl font-semibold tracking-tight">{e.model.name}</div>
-                  <div className="text-xs text-white/50">{e.development.name} · {e.development.kind} · {e.silhouette.name}</div>
+                  <div className="text-xs text-white/60">{e.development.name} · {e.development.kind} · {e.silhouette.name}</div>
                 </div>
                 <SwissCross className="h-4 w-4" />
               </div>
-              <div className="mt-1 font-mono text-[11px] tracking-[0.16em] text-white/50">{code}</div>
+              <div className="mt-1 font-mono text-[11px] tracking-[0.16em] text-white/60">{code}</div>
               <dl className="mt-5 space-y-2 text-xs">
                 {e.items.map((it, i) => (
                   <div key={i} className="flex items-baseline justify-between gap-3 border-b border-dashed border-white/10 pb-2">
-                    <dt className="min-w-0"><span className="text-white/40">{it.group} · </span><span className="text-white/80">{it.name}</span></dt>
+                    <dt className="min-w-0"><span className="text-white/60">{it.group} · </span><span className="text-white/80">{it.name}</span></dt>
                     <dd className="shrink-0 font-mono text-white/70">{it.included ? 'série' : it.value ? brl(it.value) : 'incluso'}</dd>
                   </div>
                 ))}
                 <div className="flex justify-between gap-3 pb-1">
-                  <dt className="text-white/40">Fundação, transporte e içamento</dt>
+                  <dt className="text-white/60">Fundação, transporte e içamento</dt>
                   <dd className="font-mono text-white/70">{brl(e.site)}</dd>
                 </div>
               </dl>
               <div className="mt-4 rounded-xl bg-white/[0.05] p-4">
-                <span className="eyebrow !text-[9px] text-white/45">Faixa de investimento</span>
+                <span className="eyebrow !text-[9px] text-white/60">Faixa de investimento</span>
                 <div className="mt-1 text-2xl font-semibold tracking-tight">{compactBrl(e.low)} – {compactBrl(e.high)}</div>
-                <div className="mt-1 text-xs text-white/50">≈ {brl(Math.round(e.total / e.model.built))}/m² construído · {e.weeks} semanas do contrato às chaves</div>
+                <div className="mt-1 text-xs text-white/60">≈ {brl(Math.round(e.total / e.model.built))}/m² construído · {e.weeks} semanas do contrato às chaves</div>
               </div>
               <AreaTable e={e} />
             </div>
@@ -476,7 +476,7 @@ function AreaTable({ e }: { e: ReturnType<typeof chaletEstimate> }) {
   ]
   return (
     <div className="mt-5">
-      <span className="eyebrow text-white/45">Quadro de áreas (referência)</span>
+      <span className="eyebrow text-white/60">Quadro de áreas (referência)</span>
       <table className="mt-2 w-full text-xs">
         <tbody>
           {rows.map(([k, v, hl]) => (
@@ -496,7 +496,7 @@ function SwatchGroup<T extends string>({ title, list, value, onPick, metal, glas
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <span className="eyebrow text-white/45">{title}</span>
+        <span className="eyebrow text-white/60">{title}</span>
         <Price perM2={cur.perM2} fixed={cur.fixed} />
       </div>
       <div className="mt-3 flex flex-wrap gap-2.5">
@@ -522,7 +522,7 @@ function SwatchGroup<T extends string>({ title, list, value, onPick, metal, glas
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={cur.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }} className="mt-3">
           <div className="text-sm font-medium">{cur.name}</div>
-          <p className="text-xs text-white/50">{cur.detail}</p>
+          <p className="text-xs text-white/60">{cur.detail}</p>
         </motion.div>
       </AnimatePresence>
     </div>
@@ -581,7 +581,7 @@ function Price({ perM2, fixed }: { perM2?: number; fixed?: number }) {
 }
 
 function Note({ children }: { children: ReactNode }) {
-  return <p className="flex gap-2 pt-2 text-[11px] leading-relaxed text-white/40"><Info size={13} className="mt-0.5 shrink-0" /> {children}</p>
+  return <p className="flex gap-2 pt-2 text-[11px] leading-relaxed text-white/60"><Info size={13} className="mt-0.5 shrink-0" /> {children}</p>
 }
 
 function Tool({ children, label, onClick, active, className = '' }: { children: ReactNode; label: string; onClick: () => void; active?: boolean; className?: string }) {
@@ -603,7 +603,7 @@ function RailBtn({ children, label, onClick, primary }: { children: ReactNode; l
 function Metric({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <span className="eyebrow block !text-[9px] text-white/45">{label}</span>
+      <span className="eyebrow block !text-[9px] text-white/60">{label}</span>
       <span className="relative mt-1 flex items-center gap-1 text-sm font-semibold tracking-tight md:text-xl">{children}</span>
     </div>
   )

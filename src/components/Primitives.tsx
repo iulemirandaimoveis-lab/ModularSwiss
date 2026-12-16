@@ -3,10 +3,11 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { EASE } from '../lib/motion'
 
 export function Reveal({
-  children, delay = 0, y = 28, className,
-}: { children: ReactNode; delay?: number; y?: number; className?: string }) {
+  children, delay = 0, y = 28, className, as = 'div',
+}: { children: ReactNode; delay?: number; y?: number; className?: string; as?: 'div' | 'li' }) {
+  const Tag = as === 'li' ? motion.li : motion.div
   return (
-    <motion.div
+    <Tag
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -14,7 +15,7 @@ export function Reveal({
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </Tag>
   )
 }
 
@@ -74,10 +75,14 @@ export function SwissCross({ className = 'h-3 w-3' }: { className?: string }) {
  * Símbolo Modular Swiss (vetorização de referência a partir do manual de marca).
  * Substituir pelo arquivo vetorial oficial quando disponível.
  */
-export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
+export function LogoMark({ className = 'h-8 w-8', dark = false }: { className?: string; dark?: boolean }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden fill="none">
-      <path d="M8.6 44.5V22.8L14.6 16.9V30.6L10.4 44.5Z" fill="#2E4B3F" />
+      {/* lâmina verde: verde-floresta no claro, variante AA no escuro (senão desaparece) */}
+      <path
+        d="M8.6 44.5V22.8L14.6 16.9V30.6L10.4 44.5Z"
+        className={`transition-[fill] duration-500 ${dark ? 'fill-accent-light' : 'fill-accent'}`}
+      />
       <g stroke="currentColor" strokeWidth="2.4" strokeLinejoin="miter" strokeLinecap="square">
         <path d="M5 45V20.6L14.8 10.8L22.6 18" />
         <path d="M24.2 45V21.6L43 3.6V45Z" />
@@ -89,12 +94,12 @@ export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
 
 export function Logo({ className = '', tagline = false, dark = false }: { className?: string; tagline?: boolean; dark?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      <LogoMark className="h-9 w-9" />
+    <span className={`inline-flex items-center gap-3 ${dark ? 'text-paper' : ''} ${className}`}>
+      <LogoMark className="h-9 w-9" dark={dark} />
       <span className="h-8 w-px bg-current opacity-20" />
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-semibold tracking-[0.18em]">MODULAR</span>
-        <span className={`mt-1 flex items-center gap-1.5 text-[9px] font-medium tracking-[0.42em] ${dark ? 'text-accent-light' : 'text-accent'}`}>
+        <span className={`mt-1 flex items-center gap-1.5 text-[9px] font-medium tracking-[0.42em] transition-colors duration-500 ${dark ? 'text-accent-light' : 'text-accent'}`}>
           <i className="h-px w-2.5 bg-current opacity-60" />SWISS<SwissCross className="h-2 w-2" />
         </span>
         {tagline && <span className="mt-2 text-[8px] tracking-[0.2em] opacity-60">CONSTRUÇÃO INTELIGENTE. FUTURO SUSTENTÁVEL.</span>}

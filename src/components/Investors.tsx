@@ -14,10 +14,10 @@ export default function Investors() {
   const path = (arr: number[]) => arr.map((v, m) => `${m ? 'L' : 'M'}${px(m).toFixed(1)},${py(v).toFixed(1)}`).join(' ')
 
   return (
-    <section id="investidores" className="bg-ink pb-28 text-paper">
+    <section id="investidores" data-nav-tone="dark" className="bg-ink pb-28 text-paper">
       <figure className="relative h-[52vh] min-h-[340px] overflow-hidden">
         <motion.img
-          src="/images/bougainville/obra.webp"
+          src="/images/empreendimentos/bougainville/obra.webp"
           alt="Canteiro Modular Swiss em Garanhuns: içamento de painéis por caminhão-guindaste, estrutura em steel frame e residências concluídas ao fundo"
           width={1536}
           height={1024}
@@ -32,12 +32,12 @@ export default function Investors() {
         <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/20 to-ink" />
         <figcaption className="container-x absolute inset-x-0 bottom-6 flex flex-wrap items-end justify-between gap-4">
           <span className="eyebrow rounded-full bg-ink/60 px-3 py-1.5 text-white/75 backdrop-blur">Canteiro · escala de loteamento</span>
-          <span className="eyebrow !text-[9px] text-white/40">Imagem ilustrativa</span>
+          <span className="eyebrow !text-[9px] text-white/55">Imagem ilustrativa</span>
         </figcaption>
       </figure>
       <div className="container-x pt-20">
         <SectionLabel n="07" dark>Incorporadores e investidores</SectionLabel>
-        <div className="mt-8 grid gap-16 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 className="display text-[clamp(44px,5.5vw,88px)]">
               <SplitTitle lines={['Tempo de obra', <span key="b" className="text-accent-light">é custo de capital.</span>]} />
@@ -46,11 +46,11 @@ export default function Investors() {
               Ao comprimir o ciclo de produção, o sistema modular antecipa a geração de receita, reduz a exposição
               de caixa e permite lançar empreendimentos em fases — com produto padronizado e preço fechado por escopo.
             </p>
-            <div className="mt-12 grid gap-px overflow-hidden rounded-[24px] border border-white/10 sm:grid-cols-2">
+            <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[24px] border border-white/10 sm:grid-cols-2">
               {SEGMENTS.map((s, i) => (
                 <Reveal key={s.title} delay={i * 0.06} className="bg-white/[0.02] p-6">
                   <h3 className="flex items-center gap-3 text-xl font-semibold"><span className="h-1.5 w-1.5 bg-accent-light" />{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/55">{s.text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/65">{s.text}</p>
                 </Reveal>
               ))}
             </div>
@@ -85,7 +85,7 @@ export default function Investors() {
                   <text x={px(14.8)} y={py(0) - 14} fill="white" fontSize="12" textAnchor="middle">equilíbrio antecipado</text>
                 </motion.g>
               </svg>
-              <p className="mt-6 text-[11px] leading-relaxed text-white/35">
+              <p className="mt-6 text-[11px] leading-relaxed text-white/55">
                 Ilustração conceitual de fluxo de caixa para um empreendimento hipotético. Não representa projeção
                 financeira; a modelagem real depende de VGV, cronograma de vendas, custo de capital e financiamento.
               </p>

@@ -262,6 +262,9 @@ function readUrl(): Partial<ChaletState> {
       out.model = mdl.id
       const sil = SILHOUETTES.find((x) => x.id === v.silhouette && x.line === mdl.line)
       out.silhouette = sil ? sil.id : SILHOUETTES.find((x) => x.line === mdl.line)!.id
+      // coerência: a composição de lotes precisa existir no mapa do empreendimento
+      const dev = DEVELOPMENTS.find((d) => d.id === (out.development ?? CHALET_DEFAULT.development))!
+      if (!dev.lots.includes(mdl.lots)) out.model = modelFor(mdl.line, dev.lots[0]).id
     }
     if (ok(CLADDINGS, v.cladding)) out.cladding = v.cladding as CladdingId
     if (ok(ROOFS, v.roof)) out.roof = v.roof as RoofId

@@ -50,11 +50,11 @@ export const DEVELOPMENTS: Development[] = [
     name: 'Alto Bellevue',
     kind: 'Condomínio fechado',
     city: 'Garanhuns · PE',
-    // PROVISÓRIO: substituir pelas medidas do mapa oficial do condomínio
-    lot: { w: 10, d: 20 },
-    lots: [1, 2, 4],
-    verified: false,
-    note: 'Metragem provisória — aguardando o mapa oficial de lotes do condomínio.',
+    // lote mediano da planta de parcelamento (public/data/alto-bellevue-lotes.json · 383 lotes)
+    lot: { w: 14, d: 25 },
+    lots: [1, 2],
+    verified: true,
+    note: 'Planta de parcelamento (prancha 07): 383 lotes de 290 a 900 m² · lote mediano ≈ 14 × 25 m (360 m²). Lote exato no Configurador.',
   },
 ]
 
