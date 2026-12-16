@@ -8,7 +8,7 @@ export default function Collection() {
   return (
     <section id="colecao" className="bg-paper py-28">
       <div className="container-x">
-        <SectionLabel n="04">Coleção</SectionLabel>
+        <SectionLabel n="05">Coleção</SectionLabel>
         <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
             <SplitTitle lines={['Pontos de partida,', <span key="b" className="text-stone">não limites.</span>]} />

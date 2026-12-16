@@ -8,7 +8,7 @@ export default function Technology() {
       <div className="container-x grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SectionLabel n="05">Engenharia</SectionLabel>
+            <SectionLabel n="06">Engenharia</SectionLabel>
             <h2 className="display mt-8 text-[clamp(44px,5.5vw,88px)]">
               <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Desempenho que se sente.']} />
             </h2>

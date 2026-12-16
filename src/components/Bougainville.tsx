@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type KeyboardEvent } from 'react'
-import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
+import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler, SlidersHorizontal } from 'lucide-react'
+import { chaletStore } from '../lib/chalet'
 import { BOUGAINVILLE, TYPOLOGIES, type Shot } from '../data/content'
 import { EASE } from '../lib/motion'
 import { Reveal, SectionLabel, SplitTitle, SwissCross } from './Primitives'
@@ -121,9 +122,23 @@ export default function Bougainville() {
                     </li>
                   ))}
                 </ul>
-                <a href="#contato" className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
-                  Consultar disponibilidade <ArrowUpRight size={16} />
-                </a>
+                <div className="mt-8 flex flex-wrap gap-2 lg:mt-auto">
+                  <a href="#contato" className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                    Consultar disponibilidade <ArrowUpRight size={16} />
+                  </a>
+                  <a
+                    href="#chales"
+                    onClick={() => {
+                      chaletStore.setDevelopment('bougainville')
+                      chaletStore.setLine('quadrado')
+                      chaletStore.setLots(t.id === 'padrao' ? 1 : t.id === 'dupla' ? 2 : 4)
+                      chaletStore.ui({ step: 'modelo', exploded: false })
+                    }}
+                    className="btn-ghost text-white/85"
+                  >
+                    <SlidersHorizontal size={15} /> Personalizar no Atelier
+                  </a>
+                </div>
               </div>
             </div>
 

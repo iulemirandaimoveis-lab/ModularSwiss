@@ -5,6 +5,7 @@ import { Logo } from './Primitives'
 
 const LINKS = [
   { href: '#bougainville', label: 'Bougainville' },
+  { href: '#chales', label: 'Atelier' },
   { href: '#processo', label: 'Processo' },
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },
