@@ -70,7 +70,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       <color attach="background" args={[mood.horizon]} />
       <fog attach="fog" args={[mood.horizon, mood.fog[0], mood.fog[1]]} />
       <PerspectiveCamera makeDefault fov={34} near={0.5} far={600} position={[80, 60, 90]} />
-      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} />
+      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} fog={mood.fog} />
 
       <SkyDome top={mood.top} horizon={mood.horizon} />
       {mood.stars && <Stars radius={260} depth={40} count={2500} factor={5} fade speed={0.4} />}
@@ -207,16 +207,34 @@ function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; d: numb
  * Diretor de câmera: cada etapa tem um enquadramento cinematográfico.
  * A câmera voa até ele; se o usuário girar, a transição cede o controle.
  */
-function Director({ step, span, still, model }: { step: ChaletStepId | 'exploded'; span: number; still: boolean; model: string }) {
+function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; still: boolean; model: string; fog: [number, number] }) {
   const controls = useRef<OrbitImpl>(null)
-  const { camera, size } = useThree()
+
+  // OrbitControls força touch-action: none no elemento de eventos; no celular a página precisa
+  // continuar rolando com o dedo sobre o palco (gesto vertical rola, horizontal gira a casa)
+  const events = useThree((st) => st.events)
+  const gl = useThree((st) => st.gl)
+  useEffect(() => {
+    const targets = [events.connected, gl.domElement].filter((x): x is HTMLElement => x instanceof HTMLElement)
+    const apply = () => targets.forEach((el) => { if (el.style.touchAction !== 'pan-y') el.style.touchAction = 'pan-y' })
+    apply()
+    const mo = new MutationObserver(apply)
+    targets.forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ['style'] }))
+    return () => mo.disconnect()
+  }, [events.connected, gl])
+  const { camera, size, scene } = useThree()
+  // celular/tablet: pinça para aproximar; no desktop a roda continua rolando a página (zoom só em tela cheia)
+  const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, [])
+  const full = typeof document !== 'undefined' && !!document.fullscreenElement
+  const zoomable = coarse || full
   const flight = useRef({ active: true, t: 0, from: new THREE.Vector3(), fromT: new THREE.Vector3() })
   const autoIdle = useRef(0)
 
   const goal = useMemo(() => {
     const sh = SHOTS[step]
     const aspect = Math.max(0.6, size.width / Math.max(1, size.height))
-    const base = (span * 1.25 + 14) * (aspect < 1 ? 1.35 / aspect : 1)
+    // retrato: afasta só o necessário para a largura caber (antes afastava demais e a névoa apagava a casa)
+    const base = (span * 1.25 + 14) * (aspect < 1 ? Math.min(1.9, 1.15 / aspect) : 1)
     const d = base * sh.d
     const pos = new THREE.Vector3(Math.sin(sh.az) * Math.cos(sh.el) * d, Math.sin(sh.el) * d + 1.2, Math.cos(sh.az) * Math.cos(sh.el) * d + sh.tz)
     return { pos, target: new THREE.Vector3(0, sh.ty, sh.tz - 1.5) }
@@ -251,6 +269,12 @@ function Director({ step, span, still, model }: { step: ChaletStepId | 'exploded
   useFrame((_, dt) => {
     const c = controls.current
     if (!c) return
+    // a névoa acompanha a distância da câmera: a casa nunca some, só o horizonte esmaece
+    if (scene.fog instanceof THREE.Fog) {
+      const dist = camera.position.distanceTo(c.target)
+      scene.fog.near = Math.max(fog[0], dist * 1.05)
+      scene.fog.far = Math.max(fog[1], dist * 2.6)
+    }
     const f = flight.current
     if (still) {
       camera.position.copy(goal.pos)
@@ -278,7 +302,10 @@ function Director({ step, span, still, model }: { step: ChaletStepId | 'exploded
       ref={controls}
       makeDefault
       enablePan={false}
-      enableZoom={false}
+      enableZoom={zoomable}
+      zoomSpeed={0.8}
+      minDistance={span * 0.45 + 8}
+      maxDistance={(span * 1.25 + 14) * 3.2}
       enableDamping
       dampingFactor={0.08}
       rotateSpeed={0.55}

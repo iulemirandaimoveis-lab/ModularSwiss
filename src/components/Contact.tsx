@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Loader2, MapPin, X } from 'lucide-react'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { estimate, summary, useConfig } from '../lib/configurator'
 import { chaletEstimate, chaletSummary, useChalet } from '../lib/chalet'
+import { useConfigMode } from '../lib/configMode'
 import { SITE, compactBrl } from '../lib/site'
 import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
@@ -17,11 +18,12 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 export default function Contact() {
   const config = useConfig()
   const chalet = useChalet()
-  // a última experiência usada (atelier de chalés ou configurador modular) é a que segue anexada
-  const ce = chalet.touched ? chaletEstimate(chalet) : null
+  // anexa o projeto do modo em uso no Configurador (linhas Quadrados/Chalés ou sob medida no lote)
+  const mode = useConfigMode()
+  const ce = mode === 'linhas' ? chaletEstimate(chalet) : null
   const me = estimate(config)
   const e = ce ?? me
-  const configText = chalet.touched ? chaletSummary(chalet) : summary(config)
+  const configText = ce ? chaletSummary(chalet) : summary(config)
   const [profile, setProfile] = useState(PROFILES[0])
   const [attach, setAttach] = useState(true)
   const [status, setStatus] = useState<Status>('idle')
@@ -103,7 +105,7 @@ export default function Contact() {
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionLabel n="10" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
+          <SectionLabel n="09" dark accent="text-white"><span className="text-white/80">Estudo técnico</span></SectionLabel>
           <h2 className="display mt-8 text-[clamp(48px,6vw,104px)]">
             <SplitTitle lines={['Vamos', 'construir', <span key="c" className="text-silver">com precisão.</span>]} />
           </h2>

@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
+import { configModeStore } from '../../lib/configMode'
 import { activeDevelopmentStore } from '../../lib/activeDevelopment'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
 
@@ -83,7 +84,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 ))}
               </ul>
               {dev.plan && (
-                <a href="#configurador" onClick={() => activeDevelopmentStore.set(dev.slug)} className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
+                <a href="#configurador" onClick={() => { activeDevelopmentStore.set(dev.slug); configModeStore.set('lote') }} className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
                   Simular casa no lote <ArrowUpRight size={16} />
                 </a>
               )}
@@ -207,7 +208,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 </p>
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-                <a href="#configurador" onClick={() => activeDevelopmentStore.set(dev.slug)} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                <a href="#configurador" onClick={() => { activeDevelopmentStore.set(dev.slug); configModeStore.set('lote') }} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
                   Escolher lote na planta <ArrowUpRight size={16} />
                 </a>
                 <span className="text-xs text-white/55 lg:text-right">

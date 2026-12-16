@@ -8,7 +8,6 @@ import { SITE } from '../lib/site'
 
 const LINKS = [
   { href: '#empreendimentos', label: 'Empreendimentos' },
-  { href: '#chales', label: 'Atelier' },
   { href: '#processo', label: 'Processo' },
   { href: '#configurador', label: 'Configurador' },
   { href: '#colecao', label: 'Coleção' },
@@ -25,7 +24,6 @@ export default function Nav() {
   const reduce = useReducedMotion()
   const lenis = useLenis()
   const [scrolled, setScrolled] = useState(false)
-  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [tone, setTone] = useState<'light' | 'dark'>('light')
   const [active, setActive] = useState<string | null>(null)
@@ -70,10 +68,9 @@ export default function Nav() {
     }
   }, [measure])
 
+  // header sempre visível: esconder ao rolar parecia falha para quem não conhece o padrão
   useMotionValueEvent(scrollY, 'change', (y) => {
-    const prev = scrollY.getPrevious() ?? 0
     setScrolled(y > 24)
-    setHidden(y > 400 && y > prev + 2 && !open)
     measure()
   })
 
@@ -123,15 +120,14 @@ export default function Nav() {
   return (
     <>
       <motion.header
-        animate={{ y: hidden ? -90 : 0 }}
-        transition={{ duration: 0.45, ease: EASE }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color] duration-500 ease-swiss ${surface} ${
           dark ? 'text-paper' : 'text-ink'
         }`}
       >
-        <div className="container-x flex h-[72px] items-center justify-between">
-          <a href="#top" onClick={(e) => { if (open) go(e, '#top') }} aria-label="Modular Swiss — início" className="rounded-md">
+        <div className={`container-x flex items-center justify-between transition-[height] duration-500 ease-swiss ${scrolled && !open ? 'h-[60px] lg:h-[72px]' : 'h-[72px]'}`}>
+          <a href="#top" onClick={(e) => { if (open) go(e, '#top') }} className="rounded-md">
             <Logo dark={dark} />
+            <span className="sr-only">, voltar ao início</span>
           </a>
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
             {LINKS.map((l) => {

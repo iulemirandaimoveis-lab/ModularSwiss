@@ -26,7 +26,7 @@ test('P0 · página carrega sem erros de console', async ({ page }) => {
 })
 
 test('P0 · planta real: buscar lote → terreno aplicado → anexado ao formulário', async ({ page }) => {
-  await page.goto('/#configurador')
+  await page.goto('/?modo=lote#configurador')
   const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
   await search.scrollIntoViewIfNeeded()
   await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
@@ -40,7 +40,7 @@ test('P0 · planta real: buscar lote → terreno aplicado → anexado ao formul�
 })
 
 async function pickLot(page: Page, q: string) {
-  await page.goto('/#configurador')
+  await page.goto('/?modo=lote#configurador')
   const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
   await search.scrollIntoViewIfNeeded()
   await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
@@ -101,10 +101,21 @@ test('P1 · empreendimento em foco leva à planta de lotes', async ({ page }) =>
   await page.goto('/#bougainville-lotes')
   await page.getByRole('link', { name: /Escolher lote na planta/ }).click()
   await expect(page).toHaveURL(/#configurador/)
+  await expect(page.getByRole('tab', { name: /Sob medida no seu lote/ })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('P1 · configurador único: linhas por padrão e troca para o lote sem duplicar seção', async ({ page }) => {
+  await page.goto('/#configurador')
+  await expect(page.locator('section#configurador')).toHaveCount(1)
+  await expect(page.getByRole('tab', { name: /Linhas Quadrados e Chalés/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('region', { name: 'Atelier de configuração' }).or(page.getByLabel('Atelier de configuração'))).toBeVisible()
+  await page.getByRole('tab', { name: /Sob medida no seu lote/ }).click()
+  await expect(page).toHaveURL(/modo=lote/)
+  await expect(page.getByText('Terreno · planta real do loteamento')).toBeVisible()
 })
 
 test('P1 · lote inexistente gera mensagem clara (prevenção de erro)', async ({ page }) => {
-  await page.goto('/#configurador')
+  await page.goto('/?modo=lote#configurador')
   const search = page.getByRole('textbox', { name: 'Buscar quadra e lote' })
   await search.scrollIntoViewIfNeeded()
   await expect(page.getByText('Carregando planta do loteamento…')).toBeHidden({ timeout: 15_000 })
@@ -114,7 +125,7 @@ test('P1 · lote inexistente gera mensagem clara (prevenção de erro)', async (
 })
 
 async function openAltoBellevue(page: Page) {
-  await page.goto('/#configurador')
+  await page.goto('/?modo=lote#configurador')
   const toggle = page.getByRole('group', { name: 'Loteamento' }).getByRole('button', { name: /Alto Bellevue/ })
   await toggle.scrollIntoViewIfNeeded()
   await toggle.click()

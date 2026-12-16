@@ -238,7 +238,7 @@ export function shareUrl(s: ChaletState) {
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   const url = new URL(window.location.href)
   url.searchParams.set('chale', encoded)
-  url.hash = 'chales'
+  url.hash = 'configurador'
   return url.toString()
 }
 

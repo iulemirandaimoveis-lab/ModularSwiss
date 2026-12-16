@@ -4,7 +4,7 @@ import {
   AlertTriangle, ArrowUpRight, Check, ChevronLeft, ChevronRight, Info, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, Sun, Sunset,
 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
-import { SectionLabel, SplitTitle, SwissCross } from './Primitives'
+import { SwissCross } from './Primitives'
 import {
   ALL_MODELS, BRAND_ACCENTS, CHALET_STEPS, DEVELOPMENTS, LINES, CLADDINGS, FRAMES, GLASSES, LANDSCAPES, LEDS, MOODS, ROOFS, SILHOUETTES, STONES, TECH,
   type ChaletStepId, type MoodId, type Swatched,
@@ -57,24 +57,8 @@ export default function ChaletAtelier() {
   }
 
   return (
-    <section id="chales" className="relative overflow-hidden bg-ink text-paper swiss-grid-dark" style={{ '--brand': s.brandColor } as CSSProperties}>
-      <div className="container-x pt-28">
-        <SectionLabel n="02" dark>Atelier · Quadrados e Chalés</SectionLabel>
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="display text-[clamp(44px,7vw,112px)] lg:col-span-8">
-            <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/60">peça por peça.</span>]} />
-          </h2>
-          <div className="lg:col-span-4">
-            <p className="text-2xl font-light italic leading-snug tracking-tight text-white/85">“Refúgio contemporâneo com a engenharia Modular Swiss.”</p>
-            <p className="mt-4 max-w-sm text-white/55">
-              Escolha o empreendimento e a linha — Quadrados ou Chalés. A quantidade de lotes e a metragem seguem o mapa real de
-              cada empreendimento. Depois, a silhueta, cada material e tecnologia, assinados com a identidade do seu projeto.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="container-x pb-28 pt-12">
+    <div className="relative" style={{ '--brand': s.brandColor } as CSSProperties}>
+      <div className="container-x pb-28 pt-8 md:pt-10">
         <div
           ref={studio}
           onKeyDown={onKey}
@@ -82,7 +66,7 @@ export default function ChaletAtelier() {
           aria-label="Atelier de configuração"
         >
           {/* palco 3D */}
-          <div className="relative h-[72vh] min-h-[480px] lg:absolute lg:inset-0 lg:h-auto">
+          <div className="relative h-[56svh] min-h-[380px] max-h-[560px] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none">
             <SceneSlot scene="chalet" className="absolute inset-0" />
             <Sweep k={code} />
 
@@ -94,11 +78,11 @@ export default function ChaletAtelier() {
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={`${e.model.id}-${e.development.id}`} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: EASE }}>
-                  <div className="mt-2 text-3xl font-semibold tracking-[-0.045em] md:text-6xl">{e.model.name}</div>
-                  <div className="mt-1 text-sm text-white/60">{e.model.tagline} · {e.silhouette.name}</div>
+                  <div className="mt-1.5 text-2xl font-semibold tracking-[-0.045em] md:mt-2 md:text-6xl">{e.model.name}</div>
+                  <div className="mt-1 text-xs text-white/60 md:text-sm">{e.model.tagline} · {e.silhouette.name}</div>
                 </motion.div>
               </AnimatePresence>
-              <div className="mt-3 font-mono text-[11px] tracking-[0.2em] text-white/60">{code}</div>
+              <div className="mt-3 hidden font-mono text-[11px] tracking-[0.2em] text-white/60 md:block">{code}</div>
             </div>
 
             {/* barra de ferramentas */}
@@ -193,7 +177,7 @@ export default function ChaletAtelier() {
           comerciais, sujeitas ao projeto aprovado. Não constitui proposta comercial.
         </p>
       </div>
-    </section>
+    </div>
   )
 }
 
