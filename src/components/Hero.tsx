@@ -62,9 +62,9 @@ function useShowClock(running: boolean) {
 export default function Hero() {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion() ?? false
-  const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
-  // WebGL na CPU: o palco mostra o chalé montado e parado, então o HUD também fica no estado final
-  const [software] = useState(() => webgl && isSoftwareGL())
+  // WebGL na CPU (sem GPU, VM, CI): um segundo contexto 3D rasterizado na CPU disputa a thread principal com o
+  // configurador e trava cliques (auditoria Fase 0, §7.1). Ali o hero usa o render em foto, como sem WebGL.
+  const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL() && !isSoftwareGL())
   const [paused, setPaused] = useState(false)
   const [inView, setInView] = useState(true)
   const [ready, setReady] = useState(false)
@@ -78,9 +78,10 @@ export default function Hero() {
     return () => io.disconnect()
   }, [])
 
-  const animated = webgl && !reduce && !software
+  const animated = webgl && !reduce
   const { cycle, t, jump } = useShowClock(animated && inView && !paused && ready)
-  const baseAct = HERO_ACTS[cycle % HERO_ACTS.length]
+  // sem 3D a foto é sempre o Chalé Ampliado (primeiro ato)
+  const baseAct = HERO_ACTS[webgl ? cycle % HERO_ACTS.length : 0]
   const act: HeroAct = useMemo(() => (moodOverride ? { ...baseAct, mood: moodOverride } : baseAct), [baseAct, moodOverride])
   const onReady = useCallback(() => setReady(true), [])
   const model = modelOf(act)
@@ -236,7 +237,7 @@ export default function Hero() {
             className="rounded-[22px] bg-ink p-4 text-paper md:p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Modelo em cena" className="flex gap-1 rounded-full bg-white/[0.06] p-1">
+              <div role="tablist" aria-label="Modelo em cena" className={`gap-1 rounded-full bg-white/[0.06] p-1 ${webgl ? 'flex' : 'hidden'}`}>
                 {HERO_ACTS.map((a, i) => {
                   const on = a.model === act.model
                   return (
