@@ -23,7 +23,7 @@ export type StudioFocus = {
  */
 export default function StudioControls({ radius, height, garden }: StudioFocus) {
   const ref = useRef<CameraControlsImpl>(null)
-  const { size, camera, gl } = useThree()
+  const { size, camera, gl, invalidate } = useThree()
   const { expanded } = useViewer()
   const first = useRef(true)
 
@@ -154,7 +154,8 @@ export default function StudioControls({ radius, height, garden }: StudioFocus) 
     if (lift) cam.setViewOffset(size.width, size.height, 0, lift, size.width, size.height)
     else cam.clearViewOffset()
     cam.updateProjectionMatrix()
-  }, [camera, aspect, size, expanded])
+    invalidate()
+  }, [camera, aspect, size, expanded, invalidate])
 
   return (
     <CameraControls

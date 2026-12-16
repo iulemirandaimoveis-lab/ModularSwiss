@@ -165,3 +165,5 @@ O E2E do GitHub já falhava na `main` (`10dd337`, `bbc4023`): `journeys :107` e 
 Correção (`bd9e8cc`): o perfil `software` foi para um módulo comum (`quality.ts`). Na CPU vale o mínimo (sem sombras, dpr 1, sem antialias) e `frameloop="demand"`. Há 3 s de quadros após cada mudança de estado e o OrbitControls invalida ao interagir. Com o palco parado, medido em SwiftShader: **60 fps, pior quadro de 17 ms**. Só o perfil, sem o modo sob demanda, chegava a 6,4 fps.
 
 Limitação: o throttling de CPU via CDP não reproduz o problema, porque o processo de GPU não é limitado. A prova definitiva é o CI do PR.
+
+Segundo passo (CI de `64e8401`: 2 falhas, ambas no desktop e ambas no modo lote): o `Stage`, palco do modo lote, também desenhava sem parar na CPU, a 15 fps com quadros de 83 ms. O `Settle` foi para `src/three/Settle.tsx`, agora também acordado por interação do ponteiro, e passou a valer para as duas cenas. `StudioControls` invalida ao reenquadrar, e os comandos de vista já disparam `transitionstart` no CameraControls. Resultado em SwiftShader: **60 fps, pior quadro de 17 ms**. Conferido na tela: a vista "Aérea" anima até o fim no modo sob demanda.

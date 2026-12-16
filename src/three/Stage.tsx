@@ -7,6 +7,7 @@ import { INTERIOR_WALL, LED } from './materials'
 import StudioControls, { type StudioFocus } from './StudioControls'
 import { useOnScreen } from './useOnScreen'
 import { initialQuality, type Quality } from './quality'
+import { Settle } from './Settle'
 
 /**
  * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
@@ -62,7 +63,8 @@ export default function Stage({
   return (
     <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      frameloop={visible ? 'always' : 'never'}
+      // na CPU, render sob demanda (Settle): ~15 fps contínuos saturavam o main thread no CI
+      frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
       shadows={software ? false : { type: THREE.PCFShadowMap }}
       dpr={high ? [1, 2] : software ? 1 : [1, 1.5]}
       // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
@@ -73,6 +75,7 @@ export default function Stage({
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
 
       {!software && <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />}
+      {software && <Settle deps={[children, radius, height, atmosphere, focus?.garden]} />}
       <Lights lighting={lighting} />
 
       {/* reflexos: céu de fim de tarde em lightformers (procedural) */}

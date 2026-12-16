@@ -8,6 +8,7 @@ import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
 import type { ChaletStepId, MoodId } from '../data/chalets'
 import { useOnScreen } from './useOnScreen'
 import { initialQuality } from './quality'
+import { Settle } from './Settle'
 
 interface MoodCfg {
   top: string
@@ -221,24 +222,6 @@ function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; d: numb
  * Diretor de câmera: cada etapa tem um enquadramento cinematográfico.
  * A câmera voa até ele; se o usuário girar, a transição cede o controle.
  */
-/**
- * Com frameloop="demand", mantém quadros por alguns segundos depois de cada mudança de estado para o voo
- * da câmera e as animações do modelo (todas por dt) chegarem ao destino; depois o palco fica parado.
- */
-function Settle({ deps, ms = 3000 }: { deps: unknown[]; ms?: number }) {
-  const invalidate = useThree((st) => st.invalidate)
-  const until = useRef(0)
-  useEffect(() => {
-    until.current = performance.now() + ms
-    invalidate()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, invalidate, ms])
-  useFrame(() => {
-    if (performance.now() < until.current) invalidate()
-  })
-  return null
-}
-
 function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; still: boolean; model: string; fog: [number, number] }) {
   const controls = useRef<OrbitImpl>(null)
 
