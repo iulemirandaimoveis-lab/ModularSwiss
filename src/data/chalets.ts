@@ -317,6 +317,7 @@ export interface TechOption {
   name: string
   detail: string
   /** valor fixo por modelo [refugio, ampliado, resort] */
+  /** preço por composição [1, 2, 4 lotes]; zerado no orçamento quando o modelo já inclui o item */
   price: [number, number, number]
   weeks?: number
   /** aparece na cena 3D */
@@ -327,9 +328,9 @@ export interface TechOption {
 export const TECH: TechOption[] = [
   { id: 'solar', name: 'Usina fotovoltaica', detail: 'Módulos full black integrados à água sul.', price: [32000, 58000, 112000], visual: true, spec: ['4,4 kWp', '8,8 kWp', '17,6 kWp'] },
   { id: 'automacao', name: 'Automação KNX', detail: 'Cenas de luz, clima, persianas e segurança em um app.', price: [38000, 64000, 118000], spec: ['12 circuitos', '24 circuitos', '48 circuitos'] },
-  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, trocador de calor e LED subaquático.', price: [78000, 0, 0], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '≈ 60 m²'] },
-  { id: 'lareira', name: 'Lareira suspensa', detail: 'Bioetanol ou lenha ecológica, chaminé em pedra.', price: [42000, 0, 0], visual: true, spec: ['Frontal', 'Dupla face', 'Dupla face'] },
-  { id: 'wellness', name: 'Sauna & SPA', detail: 'Sauna seca em thermowood e hidro para 6 pessoas.', price: [96000, 118000, 0], visual: true, weeks: 1, spec: ['Sauna 2 pessoas', 'Sauna + spa', 'Sauna + spa 6 p.'] },
+  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, trocador de calor e LED subaquático.', price: [78000, 112000, 168000], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '≈ 60 m²'] },
+  { id: 'lareira', name: 'Lareira suspensa', detail: 'Bioetanol ou lenha ecológica, chaminé em pedra.', price: [42000, 56000, 68000], visual: true, spec: ['Frontal', 'Dupla face', 'Dupla face'] },
+  { id: 'wellness', name: 'Sauna & SPA', detail: 'Sauna seca em thermowood e hidro para 6 pessoas.', price: [96000, 118000, 142000], visual: true, weeks: 1, spec: ['Sauna 2 pessoas', 'Sauna + spa', 'Sauna + spa 6 p.'] },
   { id: 'firepit', name: 'Fire lounge', detail: 'Fogo de chão a gás com sofá em alvenaria.', price: [24000, 28000, 34000], visual: true, spec: ['Ø 0,9 m', 'Ø 1,2 m', 'Ø 1,5 m'] },
   { id: 'climatizacao', name: 'Piso radiante + VRF', detail: 'Calor por piso para as noites frias de Garanhuns.', price: [36000, 62000, 128000], spec: ['3 zonas', '6 zonas', '12 zonas'] },
   { id: 'agua', name: 'Reuso de chuva', detail: 'Cisterna enterrada para irrigação e descargas.', price: [14000, 19000, 28000], spec: ['5 m³', '10 m³', '20 m³'] },
