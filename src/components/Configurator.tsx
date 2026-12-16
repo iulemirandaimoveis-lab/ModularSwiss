@@ -6,9 +6,7 @@ import { ViewerControls } from './ViewerControls'
 import { useViewer } from '../lib/viewer'
 import LotPicker from './LotPicker'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
-import { SectionLabel, SplitTitle } from './Primitives'
 import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
-import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
 import { ATMOSPHERE_LIST, atmosphereStore, useAtmosphere, type AtmosphereId } from '../three/atmosphere'
@@ -35,7 +33,6 @@ export default function Configurator() {
   const upperDisabled = config.counts.suite + config.counts.studio === 0
   const range = `${compactBrl(e.low)} – ${compactBrl(e.high)}`
 
-  const sectionRef = useRef<HTMLElement>(null)
   const studioRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
   const ctaRef = useRef<HTMLAnchorElement>(null)
@@ -70,21 +67,8 @@ export default function Configurator() {
   ]
 
   return (
-    <section id="configurador" data-nav-tone="dark" ref={sectionRef} className="relative bg-ink text-paper swiss-grid-dark">
-      <div className="container-x pt-24 md:pt-28">
-        <SectionLabel n="04" dark>Configurador</SectionLabel>
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-8">
-            <SplitTitle lines={['Componha.', <span key="b" className="text-white/55">Veja em tempo real.</span>]} />
-          </h2>
-          <p className="max-w-sm text-white/60 lg:col-span-4">
-            Escolha o lote real na planta do loteamento ({PLANNED_DEVELOPMENTS.map((d) => d.name).join(', ')}), diga o que a família precisa e o motor recomenda o melhor
-            projeto Modular Swiss para aquele terreno. Depois, ajuste módulo a módulo: volumetria, implantação e orçamento ao vivo.
-          </p>
-        </div>
-      </div>
-
-      <div className="container-x pt-10 md:pt-12">
+    <div className="relative">
+      <div className="container-x pt-8 md:pt-10">
         <Panel step="01" title="Terreno · planta real do loteamento">
           <LotPicker />
         </Panel>
@@ -459,7 +443,7 @@ export default function Configurator() {
           </motion.div>
         )}
       </AnimatePresence>
-    </section>
+    </div>
   )
 }
 

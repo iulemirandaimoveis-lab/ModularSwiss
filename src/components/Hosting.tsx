@@ -22,7 +22,7 @@ export default function Hosting() {
   return (
     <section id="gestao" className="overflow-hidden bg-paper-2 py-28">
       <div className="container-x">
-        <SectionLabel n="08">Host OS · Tecnologia de renda</SectionLabel>
+        <SectionLabel n="07">Host OS · Tecnologia de renda</SectionLabel>
         <div className="mt-8 grid items-center gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="display text-[clamp(44px,5.4vw,88px)]">

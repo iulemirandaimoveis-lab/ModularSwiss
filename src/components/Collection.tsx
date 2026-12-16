@@ -2,13 +2,14 @@ import { motion } from 'motion/react'
 import { ArrowUpRight, Box } from 'lucide-react'
 import { MODELS, MODULE_TYPES, type ModuleKind } from '../data/content'
 import { configStore } from '../lib/configurator'
+import { configModeStore } from '../lib/configMode'
 import { Reveal, SectionLabel, SplitTitle } from './Primitives'
 
 export default function Collection() {
   return (
     <section id="colecao" className="bg-paper py-28">
       <div className="container-x">
-        <SectionLabel n="05">Coleção</SectionLabel>
+        <SectionLabel n="04">Coleção</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
             <SplitTitle lines={['Pontos de partida,', <span key="b" className="text-stone">não limites.</span>]} />
@@ -51,7 +52,7 @@ export default function Collection() {
                   <p className="mt-4 text-xs leading-relaxed text-ink/70">{m.use}</p>
                   <a
                     href="#configurador"
-                    onClick={() => configStore.loadComposition(m.composition, m.composition.length > 5 ? 2 : 1)}
+                    onClick={() => { configModeStore.set('lote'); configStore.loadComposition(m.composition, m.composition.length > 5 ? 2 : 1) }}
                     className="mt-auto flex items-center justify-between border-t border-ink/10 pt-5 text-sm font-medium transition-colors group-hover:text-accent"
                   >
                     <span className="flex items-center gap-2"><Box size={15} /> Abrir no configurador</span>

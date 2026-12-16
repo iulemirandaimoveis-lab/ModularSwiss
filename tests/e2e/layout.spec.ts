@@ -8,7 +8,7 @@ test('mobile/desktop · sem rolagem horizontal na página', async ({ page }) => 
 })
 
 test('configurador · faixa de investimento exibida por inteiro', async ({ page }) => {
-  await page.goto('/#configurador')
+  await page.goto('/?modo=lote#configurador')
   const value = page.locator('#configurador dt', { hasText: 'Investimento estimado' }).first().locator('xpath=following-sibling::dd')
   await expect(value).toBeVisible()
   expect(await value.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)

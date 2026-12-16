@@ -93,7 +93,16 @@ Plataforma para unidades com foco em rentabilidade: channel manager, precificaç
 - **Dados de demonstração:** `src/portal/data/demo.ts` e `src/portal/data/ledger.ts`. Ainda não há backend: ver o caminho para produção, os riscos
   jurídicos (CVM, convenção condominial, LGPD) e o roadmap em [`docs/gestao-hospedagem.md`](docs/gestao-hospedagem.md).
 
-## Atelier — Quadrados e Chalés (`#chales`)
+## Configurador único (`#configurador`)
+
+Uma seção, duas portas de entrada para o mesmo estudo técnico (`src/components/ConfiguratorHub.tsx`):
+
+- **Linhas Quadrados e Chalés** (padrão, `?modo=linhas`): o Atelier 3D descrito abaixo.
+- **Sob medida no seu lote** (`?modo=lote`): planta real, viabilidade, módulos e pré-reserva.
+
+O modo vem da URL (`?modo=`, `?chale=` → linhas, `?planta=` ou `#palco-3d` → lote) e o formulário de contato anexa o projeto do modo em uso. Links antigos para `#chales` continuam funcionando.
+
+### Atelier — Quadrados e Chalés
 
 Experiência de configuração em 7 etapas, no estilo "build your own" de montadoras premium:
 **Projeto → Silhueta → Envelope → Esquadrias → Tecnologia → Identidade → Ficha**.
@@ -110,7 +119,7 @@ Experiência de configuração em 7 etapas, no estilo "build your own" de montad
 | Branding do projeto | nome, cor de assinatura e monograma no totem 3D, na ficha e na UI |
 | Preço, prazo e variação ao vivo | `chaletEstimate` em `src/lib/chalet.ts` |
 | Link compartilhável validado | `?chale=` (cada campo é validado contra as listas; nada da URL é confiado) |
-| Integração | a configuração segue anexada ao formulário de contato; as abas do Bougainville abrem o Atelier no modelo correspondente |
+| Integração | a configuração segue anexada ao formulário de contato; a foto da home abre o Chalé Ampliado no Atelier; os CTAs dos empreendimentos e da Coleção abrem o modo por lote |
 
 **Pendências do Atelier (validar antes do lançamento):**
 
