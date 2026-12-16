@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  sameSecret,
   CONSENT_VERSION, RESERVABLE_DEVELOPMENTS, handleReservations, memoryStore, redisStore, storeFromEnv, validate,
   type Deps, type Env, type LockStore,
 } from '../reservations'
@@ -173,5 +174,14 @@ describe('configuração de produção', () => {
     const s = redisStore('https://kv.test', 'tok', f)
     expect(await s.acquireAll(['k1', 'k2'], 'v', 60)).toBe(true)
     expect(sent[0]).toEqual(['EVAL', expect.stringContaining("redis.call('EXISTS',k)"), 2, 'k1', 'k2', 'v', 60])
+  })
+})
+
+describe('sameSecret', () => {
+  it('aceita só o segredo idêntico, inclusive com tamanhos diferentes', async () => {
+    expect(await sameSecret('Bearer abc123', 'Bearer abc123')).toBe(true)
+    expect(await sameSecret('Bearer abc124', 'Bearer abc123')).toBe(false)
+    expect(await sameSecret('Bearer abc', 'Bearer abc123')).toBe(false)
+    expect(await sameSecret('', 'Bearer abc123')).toBe(false)
   })
 })

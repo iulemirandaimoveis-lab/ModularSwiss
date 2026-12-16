@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, OrbitControls, PerspectiveCamera, Stars } from '@react-three/drei'
 import * as THREE from 'three'
@@ -6,6 +6,9 @@ import type { OrbitControls as OrbitImpl } from 'three-stdlib'
 import ChaletModel, { Label, chaletLayout } from './ChaletModel'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
 import type { ChaletStepId, MoodId } from '../data/chalets'
+import { useOnScreen } from './useOnScreen'
+import { initialQuality } from './quality'
+import { Settle } from './Settle'
 
 interface MoodCfg {
   top: string
@@ -55,12 +58,22 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
   const tech = useMemo(() => activeTech(s), [s])
   const mood = MOODS[s.mood]
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
+  const host = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(host)
+  // WebGL na CPU (SwiftShader/llvmpipe: aceleração desligada, VM, CI) rodava esta cena a ~4 fps com quadros
+  // de ~270 ms, travando cliques e formulário; mesmo perfil mínimo do Stage (e66d657)
+  const [quality] = useState(initialQuality)
+  const software = quality === 'software'
+  const high = quality === 'high'
 
   return (
+    <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      shadows={{ type: THREE.PCFShadowMap }}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+      // na CPU, render sob demanda: quadros só após uma mudança (Settle) ou interação (OrbitControls invalida)
+      frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
+      shadows={software ? false : { type: THREE.PCFShadowMap }}
+      dpr={software ? 1 : high ? [1, 1.75] : [1, 1.5]}
+      gl={{ antialias: !software, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
@@ -73,7 +86,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} fog={mood.fog} />
 
       <SkyDome top={mood.top} horizon={mood.horizon} />
-      {mood.stars && <Stars radius={260} depth={40} count={2500} factor={5} fade speed={0.4} />}
+      {mood.stars && <Stars radius={260} depth={40} count={software ? 600 : 2500} factor={5} fade speed={software ? 0 : 0.4} />}
       <Mountains color={mood.mountains} />
 
       <hemisphereLight args={mood.hemi} />
@@ -81,8 +94,8 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         position={mood.sun.pos}
         color={mood.sun.color}
         intensity={mood.sun.intensity}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={!software}
+        shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-32}
         shadow-camera-right={32}
         shadow-camera-top={32}
@@ -105,8 +118,9 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         <meshStandardMaterial color={mood.ground} roughness={1} />
       </mesh>
       <Lot w={lay.lotW} d={lay.lotD} unitW={e.lot.unit.w} color={mood.lot} lots={e.model.lots} showDims={s.step === 'modelo' && !s.exploded} gated={e.development.id === 'alto-bellevue'} />
-      <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still ? 1 : Infinity} />
+      <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
 
+      {software && <Settle deps={[s, lay, still]} />}
       <ChaletModel
         e={e}
         tech={tech}
@@ -119,6 +133,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         landscape={s.landscape}
       />
     </Canvas>
+    </div>
   )
 }
 

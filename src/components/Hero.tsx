@@ -77,10 +77,12 @@ export default function Hero() {
         </div>
 
         {/* render da Linha Chalés: imagem principal da home */}
+        {/* LCP da página: entra só com recorte e deslocamento. Opacidade 0 adiaria o LCP até o fim do fade
+            (o navegador ignora elementos invisíveis); a imagem é pré-carregada no index.html */}
         <motion.figure
-          initial={{ opacity: 0, y: 40, clipPath: 'inset(8% 4% 0% 4% round 28px)' }}
-          animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0% round 28px)' }}
-          transition={{ delay: 0.35, duration: 1.4, ease: EASE }}
+          initial={reduce ? false : { y: 40, clipPath: 'inset(8% 4% 0% 4% round 28px)' }}
+          animate={{ y: 0, clipPath: 'inset(0% 0% 0% 0% round 28px)' }}
+          transition={{ delay: 0.1, duration: 1.2, ease: EASE }}
           className="relative mt-8 min-h-[300px] flex-1 overflow-hidden rounded-[28px] bg-ink md:mt-10 md:min-h-[340px] lg:max-h-[520px]"
         >
           <motion.img
