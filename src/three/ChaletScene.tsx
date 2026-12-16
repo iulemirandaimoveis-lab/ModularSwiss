@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitImpl } from 'three-stdlib'
 import ChaletModel, { Label, chaletLayout } from './ChaletModel'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
 import type { ChaletStepId, MoodId } from '../data/chalets'
+import { useOnScreen } from './useOnScreen'
 
 interface MoodCfg {
   top: string
@@ -55,9 +56,13 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
   const tech = useMemo(() => activeTech(s), [s])
   const mood = MOODS[s.mood]
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
+  const host = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(host)
 
   return (
+    <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
+      frameloop={visible ? 'always' : 'never'}
       shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
@@ -119,6 +124,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         landscape={s.landscape}
       />
     </Canvas>
+    </div>
   )
 }
 

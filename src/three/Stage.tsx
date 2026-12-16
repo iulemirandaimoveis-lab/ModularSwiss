@@ -1,10 +1,11 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
 import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from './atmosphere'
 import { INTERIOR_WALL, LED } from './materials'
 import StudioControls, { type StudioFocus } from './StudioControls'
+import { useOnScreen } from './useOnScreen'
 
 /**
  * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
@@ -203,28 +204,6 @@ function Lights({ lighting }: { lighting: Lighting }) {
       <directionalLight ref={fill} position={[-18, 10, -12]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
     </>
   )
-}
-
-/**
- * Pausa o loop de renderização quando o palco sai da viewport ou a aba fica oculta:
- * duas cenas com sombras 2048² a 60 fps fora da tela drenam CPU e bateria no celular.
- */
-function useOnScreen(ref: RefObject<HTMLElement | null>) {
-  const [inView, setInView] = useState(true)
-  const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '200px' })
-    io.observe(el)
-    const onVis = () => setTabVisible(!document.hidden)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
-    }
-  }, [ref])
-  return inView && tabVisible
 }
 
 const VIEW = new THREE.Vector3(0.75, 0.42, 1).normalize()

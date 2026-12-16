@@ -2,15 +2,15 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { hasWebGL } from '../lib/motion'
 
-const HeroScene = lazy(() => import('../three/HeroScene'))
 const ConfiguratorScene = lazy(() => import('../three/ConfiguratorScene'))
 const ChaletScene = lazy(() => import('../three/ChaletScene'))
 
 /**
- * Monta o canvas 3D apenas quando a área se aproxima da viewport
- * (economia de GPU/bateria) e oferece fallback estático sem WebGL.
+ * Monta o canvas 3D quando a área se aproxima da viewport pela primeira vez e o mantém montado:
+ * fora da tela a própria cena pausa o render (useOnScreen), sem destruir o contexto WebGL.
+ * Oferece fallback estático sem WebGL.
  */
-export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | 'configurator' | 'chalet'; className?: string }) {
+export default function SceneSlot({ scene, className = '' }: { scene: 'configurator' | 'chalet'; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
@@ -19,12 +19,16 @@ export default function SceneSlot({ scene, className = '' }: { scene: 'hero' | '
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '200px' })
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      setVisible(true)
+      io.disconnect()
+    }, { rootMargin: '200px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
-  const Scene = scene === 'hero' ? HeroScene : scene === 'chalet' ? ChaletScene : ConfiguratorScene
+  const Scene = scene === 'chalet' ? ChaletScene : ConfiguratorScene
 
   return (
     <div ref={ref} className={className}>
