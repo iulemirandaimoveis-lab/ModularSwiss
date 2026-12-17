@@ -16,17 +16,17 @@ import Footer from './components/Footer'
 export default function App() {
   return (
     <SmoothScroll>
-      <a href="#configurador" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
-        Ir para o configurador
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+        Ir para o conteúdo
       </a>
       <Nav />
-      <main>
+      <main id="conteudo" tabIndex={-1} className="outline-none">
         <Hero />
         <Stats />
         <Developments />
+        <Collection />
         <ConfiguratorHub />
         <Process />
-        <Collection />
         <Technology />
         <Investors />
         <Hosting />

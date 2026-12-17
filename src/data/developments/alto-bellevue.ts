@@ -17,11 +17,12 @@ export const altoBellevue: Development = {
   nickname: 'Condomínio de lotes',
   claim: 'Um condomínio fechado na serra, com 383 lotes e lazer completo.',
   summary:
-    'Lotes de cerca de 290 a 900 m² em 16 quadras, com portaria, piscinas com borda infinita e áreas verdes. A Modular Swiss projeta e constrói a residência no lote escolhido.',
+    'Lotes de cerca de 290 a 900 m² em 16 quadras, com portaria, piscinas com borda infinita e áreas verdes. A Modular Swiss constrói no lote escolhido um projeto das Linhas Chalés e Quadrados, em 1 ou 2 lotes, ou uma casa sob medida.',
   status: 'pre-lancamento',
   order: 2,
   address: 'Fazenda Bela Vista · BR-423 · Garanhuns · PE',
   optionals: [
+    'Linhas Chalés e Quadrados, em 1 ou 2 lotes',
     'Projeto sob medida para o lote',
     'Estudo de viabilidade e orçamento pelo site',
     'Energia solar (opcional)',

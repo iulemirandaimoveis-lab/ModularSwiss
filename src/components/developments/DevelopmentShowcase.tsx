@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type KeyboardEvent } from 'react'
-import { ArrowUpRight, Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
+import { Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
 import { configModeStore } from '../../lib/configMode'
 import { activeDevelopmentStore } from '../../lib/activeDevelopment'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
+import { ALL_MODELS, DEVELOPMENTS as LINE_DEVELOPMENTS, roomsText, type ChaletModelId, type DevelopmentId } from '../../data/chalets'
+import { chaletStore } from '../../lib/chalet'
 
 function Img({ shot, className = '', eager = false }: { shot: Shot; className?: string; eager?: boolean }) {
   return (
@@ -83,11 +85,6 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                   </li>
                 ))}
               </ul>
-              {dev.plan && (
-                <a href="#configurador" onClick={() => { activeDevelopmentStore.set(dev.slug); configModeStore.set('lote') }} className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
-                  Simular casa no lote <ArrowUpRight size={16} />
-                </a>
-              )}
             </div>
             <div className="lg:col-span-12">
               <ul className="flex gap-3 overflow-x-auto rounded-2xl pb-2" data-lenis-prevent tabIndex={0} aria-label={`${dev.amenities.title} (role para ver mais)`}>
@@ -105,8 +102,9 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
         )}
 
         {t && (<>
+        <h3 className="mt-16 text-2xl font-semibold tracking-tight md:text-3xl">Linha Quadrados no {dev.name}</h3>
         {/* seletor de tipologias */}
-        <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-16 grid grid-cols-1 gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-6 grid grid-cols-1 gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {TYPOLOGIES.map((ty, i) => {
             const on = i === active
             return (
@@ -124,9 +122,8 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
               >
                 <Img shot={ty.thumb} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 <span className="min-w-0">
-                  <span className={`eyebrow ${on ? 'text-accent-light' : 'text-white/55'}`}>{ty.code} · {ty.lot}</span>
-                  <span className="mt-1 block truncate text-lg font-semibold tracking-tight">{ty.name}</span>
-                  <span className="font-mono text-xs text-white/50">≈ {ty.builtArea} m² construídos</span>
+                  <span className="block truncate text-lg font-semibold tracking-tight">{ty.name}</span>
+                  <span className={`block text-xs ${on ? 'text-accent-light' : 'text-white/60'}`}>{ty.lot.replace(' · ', ', ')}, {ty.builtArea} m² construídos</span>
                 </span>
               </button>
             )
@@ -154,12 +151,11 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
               </figure>
 
               <div className="flex flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-7 lg:col-span-4">
-                <span className="eyebrow text-accent-light">Tipologia {t.code}</span>
-                <h3 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">{t.name}</h3>
+                <h3 className="text-4xl font-semibold tracking-[-0.04em]">{t.name}</h3>
                 <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-sm">
                   <Spec icon={<Maximize size={15} />} label="Terreno" value={`≈ ${t.lotArea} m²`} sub={t.lot} />
                   <Spec icon={<Ruler size={15} />} label="Área construída" value={`≈ ${t.builtArea} m²`} />
-                  <Spec icon={<BedDouble size={15} />} label="Dormitórios" value={t.bedrooms} />
+                  <Spec icon={<BedDouble size={15} />} label="Quartos" value={t.bedrooms} />
                   <Spec icon={<Bath size={15} />} label="Banheiros" value={String(t.baths)} />
                   <Spec icon={<Car size={15} />} label="Vagas" value={String(t.parking)} />
                   <Spec icon={<MapPin size={15} />} label="Endereço" value={dev.address} />
@@ -171,8 +167,12 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                     </li>
                   ))}
                 </ul>
-                <a href="#contato" className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto">
-                  Consultar disponibilidade <ArrowUpRight size={16} />
+                <a
+                  href="#configurador"
+                  onClick={() => { configModeStore.set('linhas'); chaletStore.openModel(`q-${t.id}` as ChaletModelId, dev.slug as DevelopmentId) }}
+                  className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto"
+                >
+                  Personalizar esta residência
                 </a>
               </div>
             </div>
@@ -195,6 +195,8 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
         </AnimatePresence>
         </>)}
 
+        <LineModels dev={dev} skipQuadrados={TYPOLOGIES.length > 0} />
+
         {/* planta real do loteamento → escolha de lote no configurador */}
         {dev.plan && (
           <Reveal className="mt-24">
@@ -209,7 +211,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
                 <a href="#configurador" onClick={() => { activeDevelopmentStore.set(dev.slug); configModeStore.set('lote') }} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
-                  Escolher lote na planta <ArrowUpRight size={16} />
+                  Escolher lote na planta
                 </a>
                 <span className="text-xs text-white/55 lg:text-right">
                   Fonte: {dev.plan.source}.{' '}
@@ -284,6 +286,51 @@ function Spec({ icon, label, value, sub }: { icon: React.ReactNode; label: strin
       <dt className="eyebrow flex items-center gap-2 !text-[9px] text-white/55">{icon} {label}</dt>
       <dd className="mt-2 font-semibold">{value}</dd>
       {sub && <dd className="text-xs text-white/55">{sub}</dd>}
+    </div>
+  )
+}
+
+/**
+ * Projetos das Linhas que cabem neste empreendimento (pela composição de lotes do mapa).
+ * Quando o empreendimento já mostra os Quadrados com fotos, aqui entram só os Chalés.
+ */
+function LineModels({ dev, skipQuadrados }: { dev: Development; skipQuadrados: boolean }) {
+  const lineDev = LINE_DEVELOPMENTS.find((d) => d.id === dev.slug)
+  if (!lineDev) return null
+  const models = ALL_MODELS.filter((m) => lineDev.lots.includes(m.lots) && !(skipQuadrados && m.line === 'quadrado'))
+  const groups = (['chale', 'quadrado'] as const)
+    .map((line) => ({ line, items: models.filter((m) => m.line === line) }))
+    .filter((g) => g.items.length)
+  return (
+    <div className="mt-16">
+      <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
+        {skipQuadrados ? `Linha Chalés no ${dev.name}` : `Projetos das Linhas no ${dev.name}`}
+      </h3>
+      <p className="mt-2 max-w-xl text-sm text-white/60">
+        {lineDev.lots.length === 3 ? 'Em 1, 2 ou 4 lotes vizinhos.' : 'Em 1 ou 2 lotes, conforme o lote escolhido.'} Abra no configurador para escolher acabamentos e ver a estimativa.
+      </p>
+      {groups.map((g) => (
+        <div key={g.line} className="mt-6">
+          {!skipQuadrados && <p className="mb-3 text-sm font-medium text-white/80">{g.line === 'chale' ? 'Linha Chalés' : 'Linha Quadrados'}</p>}
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items.map((m) => (
+              <li key={m.id}>
+                <a
+                  href="#configurador"
+                  onClick={() => { configModeStore.set('linhas'); chaletStore.openModel(m.id, lineDev.id) }}
+                  className="flex min-h-[72px] items-center justify-between gap-4 rounded-2xl border border-white/10 px-5 py-4 transition-colors hover:border-accent-light"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-lg font-semibold tracking-tight">{m.name}</span>
+                    <span className="block text-xs text-white/60">{m.lots} {m.lots > 1 ? 'lotes' : 'lote'}, {m.built} m², {roomsText(m)}</span>
+                  </span>
+                  <span className="shrink-0 text-sm text-accent-light">Personalizar</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }

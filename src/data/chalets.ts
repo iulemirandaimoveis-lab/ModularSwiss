@@ -4,6 +4,7 @@
  * Programas e áreas extraídos das pranchas comerciais (Bougainville · Garanhuns-PE).
  * Preços, prazos e acréscimos são ILUSTRATIVOS e precisam de validação técnica/comercial.
  */
+import { POOL_BY_LOTS, SOLAR_BY_LOTS } from './pricing'
 
 export type LineId = 'quadrado' | 'chale'
 export type DevelopmentId = 'bougainville' | 'alto-bellevue'
@@ -43,7 +44,7 @@ export const DEVELOPMENTS: Development[] = [
     lot: { w: 10, d: 20 },
     lots: [1, 2, 4],
     verified: true,
-    note: 'Rua Projetada 03 · lotes de 10 × 20 m (padrão, duplo e esquina).',
+    note: 'Rua Projetada 03, lotes de 10 × 20 m: o projeto ocupa 1, 2 ou 4 lotes vizinhos.',
   },
   {
     id: 'alto-bellevue',
@@ -53,8 +54,9 @@ export const DEVELOPMENTS: Development[] = [
     // lote mediano da planta de parcelamento (public/data/alto-bellevue-lotes.json · 383 lotes)
     lot: { w: 14, d: 25 },
     lots: [1, 2],
-    verified: true,
-    note: 'Planta de parcelamento (prancha 07): 383 lotes de 290 a 900 m² · lote mediano ≈ 14 × 25 m (360 m²). Lote exato no Configurador.',
+    // lote mediano: a medida exata depende do lote escolhido no mapa
+    verified: false,
+    note: 'Lotes de 290 a 900 m² na planta de parcelamento. O estudo usa o lote mediano, de cerca de 14 × 25 m; a medida exata vem do lote que você escolher no mapa.',
   },
 ]
 
@@ -81,6 +83,8 @@ export interface ChaletModel {
   deck: number
   pool: number
   suites: number
+  /** os quartos do modelo são dormitórios (não suítes) — Residência Padrão */
+  bedrooms?: true
   height: number | null
   program: string[]
   /** itens de tecnologia já incluídos de série */
@@ -185,6 +189,7 @@ export const QUADRADO_MODELS: ChaletModel[] = [
     deck: 22,
     pool: 10,
     suites: 3,
+    bedrooms: true,
     height: null,
     program: ['3 dormitórios', 'Living integrado', 'Área gourmet', 'Piscina privativa', 'Jardim', '2 vagas'],
     included: ['piscina'],
@@ -236,9 +241,14 @@ export const QUADRADO_MODELS: ChaletModel[] = [
     included: ['piscina', 'wellness'],
     basePerM2: 6500,
     baseWeeks: 24,
-    geo: { frameW: 30, frameL: 12, wings: [], pool: [4, 12] },
+    geo: { frameW: 30, frameL: 12, wings: [], pool: [4, 10] },
   },
 ]
+
+/** "2 suítes", "3 dormitórios": o mesmo rótulo em toda a interface */
+export const roomsText = (m: Pick<ChaletModel, 'suites' | 'bedrooms'>) =>
+  m.bedrooms ? `${m.suites} dormitório${m.suites > 1 ? 's' : ''}` : `${m.suites} suíte${m.suites > 1 ? 's' : ''}`
+export const roomsLabel = (m: Pick<ChaletModel, 'bedrooms'>) => (m.bedrooms ? 'Dormitórios' : 'Suítes')
 
 export const ALL_MODELS: ChaletModel[] = [...QUADRADO_MODELS, ...CHALET_MODELS]
 
@@ -326,9 +336,9 @@ export interface TechOption {
 }
 
 export const TECH: TechOption[] = [
-  { id: 'solar', name: 'Usina fotovoltaica', detail: 'Módulos full black integrados à água sul.', price: [32000, 58000, 112000], visual: true, spec: ['4,4 kWp', '8,8 kWp', '17,6 kWp'] },
+  { id: 'solar', name: 'Usina fotovoltaica', detail: 'Módulos full black integrados à água sul.', price: [SOLAR_BY_LOTS[0], SOLAR_BY_LOTS[1], SOLAR_BY_LOTS[2]], visual: true, spec: ['4,4 kWp', '8,8 kWp', '17,6 kWp'] },
   { id: 'automacao', name: 'Automação KNX', detail: 'Cenas de luz, clima, persianas e segurança em um app.', price: [38000, 64000, 118000], spec: ['12 circuitos', '24 circuitos', '48 circuitos'] },
-  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, trocador de calor e LED subaquático.', price: [78000, 112000, 168000], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '≈ 60 m²'] },
+  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, trocador de calor e LED subaquático.', price: [POOL_BY_LOTS[0], POOL_BY_LOTS[1], POOL_BY_LOTS[2]], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '4 × 15 m'] },
   { id: 'lareira', name: 'Lareira suspensa', detail: 'Bioetanol ou lenha ecológica, chaminé em pedra.', price: [42000, 56000, 68000], visual: true, spec: ['Frontal', 'Dupla face', 'Dupla face'] },
   { id: 'wellness', name: 'Sauna & SPA', detail: 'Sauna seca em thermowood e hidro para 6 pessoas.', price: [96000, 118000, 142000], visual: true, weeks: 1, spec: ['Sauna 2 pessoas', 'Sauna + spa', 'Sauna + spa 6 p.'] },
   { id: 'firepit', name: 'Fire lounge', detail: 'Fogo de chão a gás com sofá em alvenaria.', price: [24000, 28000, 34000], visual: true, spec: ['Ø 0,9 m', 'Ø 1,2 m', 'Ø 1,5 m'] },
@@ -362,8 +372,7 @@ export const MOODS: { id: MoodId; name: string }[] = [
   { id: 'night', name: 'Noite' },
 ]
 
-export const CHALET_DECK_PER_M2 = 1900
-export const CHALET_SITE_WORKS = 0.09
+export { DECK_PER_M2 as CHALET_DECK_PER_M2, SITE_WORKS as CHALET_SITE_WORKS } from './pricing'
 
 export const CHALET_STEPS = [
   { id: 'modelo', label: 'Projeto' },

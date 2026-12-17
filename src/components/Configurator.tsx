@@ -1,3 +1,4 @@
+import { configModeStore } from '../lib/configMode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
@@ -184,7 +185,7 @@ export default function Configurator() {
               className="flex min-w-0 flex-col gap-4"
             >
               {STEPS[step].id === 'tipologia' && (
-                <Panel compact step="03" title="Ponto de partida · tipologias Modular Swiss">
+                <Panel compact step="03" title="Programa inicial">
                   <div className="grid grid-cols-1 gap-2">
                     {PRESETS.map((p) => {
                       const pe = estimate({ ...p.config, finish: config.finish, lot: config.lot })
@@ -197,14 +198,17 @@ export default function Configurator() {
                         >
                           <span className="min-w-0">
                             <span className="block font-medium">{p.name}</span>
-                            <span className="block truncate font-mono text-[11px] text-white/55">{pe.modules} módulos · {pe.built} m²</span>
+                            <span className="block truncate text-xs text-white/60">{pe.modules} módulos, {pe.built} m²</span>
                           </span>
-                          <span className="shrink-0 font-mono text-xs text-white/70">a partir de {compactBrl(pe.low)}</span>
+                          <span className="shrink-0 text-xs text-white/75">a partir de {compactBrl(pe.low)}*</span>
                         </button>
                       )
                     })}
                   </div>
-                  <p className="mt-3 text-xs text-white/55">Escolha uma base e personalize nas próximas etapas — o 3D e o orçamento acompanham cada ajuste.</p>
+                  <p className="mt-3 text-xs text-white/60">Escolha uma base e ajuste nas próximas etapas: o 3D e a estimativa acompanham cada mudança. *Valores ilustrativos.</p>
+                  <button type="button" onClick={() => configModeStore.set('linhas')} className="mt-2 min-h-11 text-left text-sm text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                    Prefere um projeto pronto? Ver as Linhas Chalés e Quadrados
+                  </button>
                 </Panel>
               )}
 

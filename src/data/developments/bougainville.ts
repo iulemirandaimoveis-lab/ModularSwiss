@@ -17,7 +17,7 @@ export const bougainville: Development = {
   nickname: 'A Suíça Pernambucana',
   claim: 'Mais que terrenos. Um legado para o futuro.',
   summary:
-    'Três tipologias de residências em steel frame, desenhadas para o clima e a paisagem de Garanhuns, do lote padrão ao terreno de esquina.',
+    'Linhas Chalés e Quadrados em 1, 2 ou 4 lotes de 10 × 20 m, desenhadas para o clima e a paisagem de Garanhuns.',
   status: 'pre-lancamento',
   phase: 'Fase 1',
   focus: true,
@@ -26,7 +26,7 @@ export const bougainville: Development = {
   optionals: ['Automação residencial', 'Energia solar (opcional)', 'Captação de água da chuva (opcional)'],
   media: {
     hero: { src: `${IMG}/quadra.webp`, alt: 'Vista aérea noturna da quadra entre as Ruas Projetadas 01, 02, 03 e 04, com residências Modular Swiss e coberturas solares', w: 1090, h: 635 },
-    implantation: { src: `${IMG}/implantacao.webp`, alt: 'Vista aérea da Rua Projetada 03 com as três tipologias implantadas lado a lado: terreno padrão, duplo e de esquina', w: 1030, h: 303 },
+    implantation: { src: `${IMG}/implantacao.webp`, alt: 'Vista aérea da Rua Projetada 03 com as residências da Linha Quadrados implantadas lado a lado em 1, 2 e 4 lotes', w: 1030, h: 303 },
     block: { src: `${IMG}/quadra.webp`, alt: 'Vista aérea noturna da quadra entre as Ruas Projetadas 01, 02, 03 e 04, com residências Modular Swiss e coberturas solares', w: 1090, h: 635 },
   },
   plan: {

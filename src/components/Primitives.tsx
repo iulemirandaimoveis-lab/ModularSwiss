@@ -52,12 +52,16 @@ export function Counter({ to, suffix = '', className }: { to: number; suffix?: s
   return <motion.span ref={ref} className={className}>{text}</motion.span>
 }
 
-export function SectionLabel({ n, children, dark = false, accent }: { n: string; children: ReactNode; dark?: boolean; accent?: string }) {
+/**
+ * Marcador de seção: a cruz da marca e o nome da seção, como na navegação.
+ * Sem número (as seções não são uma sequência) e sem fio decorativo.
+ */
+export function SectionLabel({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
-    <div className={`flex items-center gap-4 border-t pt-4 ${dark ? 'border-white/15 text-white/60' : 'border-ink/15 text-stone'}`}>
-      <span className={`eyebrow ${accent ?? (dark ? 'text-accent-light' : 'text-accent')}`}>{n}</span>
-      <span className="eyebrow">{children}</span>
-    </div>
+    <p className={`flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.01em] ${dark ? 'text-white/75' : 'text-ink/70'}`}>
+      <SwissCross className="h-3.5 w-3.5" />
+      {children}
+    </p>
   )
 }
 

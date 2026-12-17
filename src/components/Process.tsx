@@ -1,3 +1,4 @@
+import { LEAD_TIME } from '../data/pricing'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
 import { PROCESS } from '../data/content'
@@ -13,10 +14,10 @@ export default function Process() {
     <section id="processo" ref={ref} className="relative bg-paper lg:h-[320vh]">
       <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
         <div className="container-x pt-24 lg:pt-0">
-          <SectionLabel n="03">Processo</SectionLabel>
+          <SectionLabel>Processo</SectionLabel>
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <h2 className="display text-[clamp(44px,6.5vw,104px)] lg:col-span-8">
-              <SplitTitle lines={['Da fábrica', <span key="b" className="text-stone">às chaves em</span>, '17 semanas.']} />
+              <SplitTitle lines={['Do projeto às chaves', `em ${LEAD_TIME.min} a ${LEAD_TIME.max}`, 'semanas.']} />
             </h2>
             <p className="max-w-sm text-ink/65 lg:col-span-4">
               Fundação e fabricação acontecem em paralelo. É assim que o prazo encolhe sem que a qualidade

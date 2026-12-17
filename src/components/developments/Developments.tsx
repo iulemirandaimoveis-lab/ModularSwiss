@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, MapPin, Plus } from 'lucide-react'
+import { MapPin, Plus } from 'lucide-react'
 import {
   DEVELOPMENT_STATUS_LABEL, DEVELOPMENTS, FOCUS_DEVELOPMENT, getDevelopment,
 } from '../../data/developments'
 import { interestStore } from '../../lib/interest'
 import { readParam } from '../../lib/urlState'
+import { ALL_MODELS, DEVELOPMENTS as LINE_DEVELOPMENTS } from '../../data/chalets'
 import { Reveal, SectionLabel } from '../Primitives'
 import DevelopmentShowcase from './DevelopmentShowcase'
 
@@ -36,7 +37,7 @@ export default function Developments() {
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-[240px] flex-1">
-            <SectionLabel n="01" dark accent="text-accent-light">
+            <SectionLabel dark>
               {dev.focus ? 'Empreendimento em foco' : 'Empreendimentos'}
             </SectionLabel>
           </div>
@@ -71,8 +72,8 @@ export default function Developments() {
               <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Loteamentos atendidos</h3>
             </div>
             <p className="text-white/55 lg:col-span-5">
-              Levamos o sistema construtivo para loteamentos selecionados, com tipologias desenhadas para cada
-              quadra. Novas praças entram no portfólio conforme a aprovação dos projetos.
+              Levamos as Linhas Chalés e Quadrados para loteamentos selecionados, ajustadas ao mapa de cada um.
+              Novas praças entram no portfólio conforme a aprovação dos projetos.
             </p>
           </Reveal>
 
@@ -102,12 +103,10 @@ export default function Developments() {
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <span className="eyebrow flex items-center gap-2 text-white/55"><MapPin size={12} /> {d.city} · {d.state}</span>
-                      <span className="mt-2 flex items-center justify-between text-2xl font-semibold tracking-tight">
-                        {d.name} <ArrowUpRight size={18} className="text-white/55 transition-colors group-hover:text-accent-light" />
-                      </span>
-                      <span className="mt-auto pt-4 font-mono text-xs text-white/50">
-                        {[d.phase, d.typologies.length ? `${d.typologies.length} tipologias` : 'projeto sob medida', d.plan && 'planta de lotes'].filter(Boolean).join(' · ')}
+                      <span className="flex items-center gap-2 text-sm text-white/60"><MapPin size={13} /> {d.city}, {d.state}</span>
+                      <span className="mt-2 text-2xl font-semibold tracking-tight">{d.name}</span>
+                      <span className="mt-auto pt-4 text-sm text-white/60">
+                        {lineSummary(d.slug)}{d.plan ? ' e mapa de lotes' : ''}
                       </span>
                     </div>
                   </a>
@@ -138,4 +137,12 @@ export default function Developments() {
       </div>
     </section>
   )
+}
+
+/** "6 projetos de linha": derivado do mapa (composições de lotes aceitas) e do catálogo */
+function lineSummary(slug: string) {
+  const d = LINE_DEVELOPMENTS.find((x) => x.id === slug)
+  if (!d) return 'Projeto sob medida'
+  const n = ALL_MODELS.filter((m) => d.lots.includes(m.lots)).length
+  return `${n} projetos de linha`
 }

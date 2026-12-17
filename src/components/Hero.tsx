@@ -1,21 +1,15 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react'
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { EASE } from '../lib/motion'
 import { SwissCross } from './Primitives'
-import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { LEAD_TIME } from '../data/pricing'
 import { chaletStore } from '../lib/chalet'
 import { configModeStore } from '../lib/configMode'
-
-const LINES = ['Arquitetura modular.', 'Precisão suíça.']
 
 /** abre no Configurador exatamente o chalé da foto: Chalé Ampliado (2 lotes) no Bougainville */
 function openHeroChalet() {
   configModeStore.set('linhas')
-  chaletStore.setDevelopment('bougainville')
-  chaletStore.setLine('chale')
-  chaletStore.setLots(2)
-  chaletStore.ui({ step: 'modelo' })
+  chaletStore.openModel('ampliado', 'bougainville')
 }
 
 export default function Hero() {
@@ -30,28 +24,22 @@ export default function Hero() {
       <div className="container-x relative flex min-h-[100svh] flex-col pb-8 pt-28 md:pt-32">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 1 }} className="mb-6 flex items-center gap-3 md:mb-8">
           <SwissCross className="h-3 w-3" />
-          <span className="eyebrow text-stone">
-            Construção inteligente<span className="hidden sm:inline"> · Futuro sustentável</span>
+          <span className="text-sm text-stone">
+            Construção inteligente.<span className="hidden sm:inline"> Futuro sustentável.</span>
           </span>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h1 className="display text-[clamp(44px,7.2vw,124px)] lg:col-span-8">
-            {LINES.map((l, i) => (
+            {['Arquitetura modular.', 'Precisão suíça.'].map((l, i) => (
               <span key={l} className="block overflow-hidden pb-[0.04em]">
                 <motion.span
-                  className={`block ${i === 1 ? 'font-light italic tracking-[-0.06em] text-ink/80' : ''}`}
+                  className="block"
                   initial={{ y: '110%' }}
                   animate={{ y: '0%' }}
                   transition={{ duration: 1.2, ease: EASE, delay: 0.15 + i * 0.12 }}
                 >
-                  {i === 0 ? (
-                    <>
-                      Arquitetura <span className="text-accent">modular.</span>
-                    </>
-                  ) : (
-                    l
-                  )}
+                  {l}
                 </motion.span>
               </span>
             ))}
@@ -64,14 +52,12 @@ export default function Hero() {
             className="lg:col-span-4 lg:pb-3"
           >
             <p className="max-w-md text-pretty text-[17px] leading-relaxed text-ink/75">
-              Precisão suíça, engenharia brasileira. Residências em steel frame e CLT de alto desempenho, com prazo previsível e
-              desenho atemporal: das linhas Quadrados aos Chalés.
+              Casas de alto desempenho em duas linhas: Chalés, em aço e madeira engenheirada, e Quadrados, em steel frame.
+              Do contrato às chaves em {LEAD_TIME.min} a {LEAD_TIME.max} semanas.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#configurador" className="btn-primary">
-                Configurar em 3D <ArrowUpRight size={16} />
-              </a>
-              <a href={`#${FOCUS_DEVELOPMENT.slug}`} className="btn-ghost">Conhecer o {FOCUS_DEVELOPMENT.name}</a>
+              <a href="#colecao" className="btn-primary">Ver os modelos</a>
+              <a href="#configurador" className="btn-ghost">Configurar em 3D</a>
             </div>
           </motion.div>
         </div>
@@ -98,23 +84,20 @@ export default function Hero() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-ink/10" />
           <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4 text-paper md:p-6">
             <span>
-              <span className="eyebrow block !text-[10px] text-white/80">Linha Chalés · Bougainville · Garanhuns</span>
-              <span className="mt-1 block text-lg font-semibold tracking-tight md:text-2xl">Chalé Ampliado · 2 lotes · 138 m²</span>
+              <span className="block text-lg font-semibold tracking-tight md:text-2xl">Chalé Ampliado</span>
+              <span className="mt-0.5 block text-sm text-white/85">2 lotes no Bougainville, 138 m² construídos</span>
             </span>
             <a
               href="#configurador"
               onClick={openHeroChalet}
-              className="inline-flex items-center gap-2 rounded-full bg-paper/95 px-4 py-2.5 text-sm font-medium text-ink backdrop-blur transition-colors hover:bg-white"
+              className="inline-flex min-h-11 items-center rounded-full bg-paper/95 px-5 text-sm font-medium text-ink backdrop-blur transition-colors hover:bg-white"
             >
-              Personalizar este chalé <ArrowUpRight size={15} />
+              Personalizar este chalé
             </a>
           </figcaption>
         </motion.figure>
 
-        <div className="mt-5 hidden items-center justify-between text-stone md:flex">
-          <span className="eyebrow">Render ilustrativo · Linha Chalés</span>
-          <ArrowDown size={16} className="animate-bounce" aria-hidden />
-        </div>
+        <p className="mt-4 text-xs text-stone">Imagem ilustrativa do projeto.</p>
       </div>
     </section>
   )

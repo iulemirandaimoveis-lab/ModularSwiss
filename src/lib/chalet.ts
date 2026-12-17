@@ -5,6 +5,7 @@ import {
   type ChaletModelId, type ChaletStepId, type DevelopmentId, type LineId, type LotCount, type CladdingId, type FrameId, type GlassId, type LandscapeId, type LedId,
   type MoodId, type RoofId, type SilhouetteId, type StoneId, type TechId,
 } from '../data/chalets'
+import { RANGE } from '../data/pricing'
 
 export interface ChaletState {
   development: DevelopmentId
@@ -97,6 +98,19 @@ export const chaletStore = {
     const tech = state.tech.includes(id) ? state.tech.filter((t) => t !== id) : [...state.tech, id]
     chaletStore.set({ tech })
   },
+  /**
+   * Abre um modelo do catálogo (Coleção, home). Se o empreendimento atual não comporta
+   * a composição de lotes do modelo, migra para o primeiro que comporta: nunca abre um estado inválido.
+   */
+  openModel(id: ChaletModelId, dev?: DevelopmentId) {
+    const m = ALL_MODELS.find((x) => x.id === id)!
+    const fits = (d: DevelopmentId) => DEVELOPMENTS.find((x) => x.id === d)!.lots.includes(m.lots)
+    const target = dev && fits(dev) ? dev : fits(state.development) ? state.development : DEVELOPMENTS.find((d) => d.lots.includes(m.lots))!.id
+    if (target !== state.development) chaletStore.setDevelopment(target)
+    const silhouette = state.line === m.line ? state.silhouette : SILHOUETTES.find((x) => x.line === m.line)!.id
+    chaletStore.set({ line: m.line, model: m.id, silhouette })
+    chaletStore.ui({ step: 'modelo' })
+  },
   rebuild() {
     state = { ...state, buildId: state.buildId + 1 }
     emit()
@@ -142,6 +156,15 @@ export function resolve(s: ChaletState) {
   }
 }
 
+/** especificação do opcional no porte do modelo; a piscina vem da implantação do próprio modelo */
+export function techSpec(t: (typeof TECH)[number], m: ReturnType<typeof model>) {
+  if (t.id === 'piscina') {
+    const n = (v: number) => v.toLocaleString('pt-BR')
+    return `${n(m.geo.pool[0])} × ${n(m.geo.pool[1])} m`
+  }
+  return t.spec[m.lots === 1 ? 0 : m.lots === 2 ? 1 : 2]
+}
+
 export interface LineItem {
   group: string
   name: string
@@ -167,7 +190,7 @@ export function chaletEstimate(s: ChaletState) {
   TECH.forEach((t) => {
     if (!tech.has(t.id)) return
     const included = m.included.includes(t.id)
-    items.push({ group: 'Tecnologia', name: `${t.name} · ${t.spec[idx]}`, value: included ? 0 : t.price[idx], included })
+    items.push({ group: 'Tecnologia', name: `${t.name}, ${techSpec(t, m)}`, value: included ? 0 : t.price[idx], included })
   })
   items.push({ group: 'Paisagismo', name: r.landscape.name, value: r.landscape.fixed })
 
@@ -186,8 +209,8 @@ export function chaletEstimate(s: ChaletState) {
     items,
     site,
     total,
-    low: Math.round((total * 0.94) / 1000) * 1000,
-    high: Math.round((total * 1.09) / 1000) * 1000,
+    low: Math.round((total * RANGE.low) / 1000) * 1000,
+    high: Math.round((total * RANGE.high) / 1000) * 1000,
     weeks,
     occupancy: m.ground ? Math.round((m.ground / r.lot.area) * 100) : null,
   }

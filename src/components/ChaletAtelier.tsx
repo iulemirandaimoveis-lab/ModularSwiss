@@ -1,3 +1,5 @@
+import { configModeStore } from '../lib/configMode'
+import { activeDevelopmentStore } from '../lib/activeDevelopment'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
@@ -8,8 +10,9 @@ import { SwissCross } from './Primitives'
 import {
   ALL_MODELS, BRAND_ACCENTS, CHALET_STEPS, DEVELOPMENTS, LINES, CLADDINGS, FRAMES, GLASSES, LANDSCAPES, LEDS, MOODS, ROOFS, SILHOUETTES, STONES, TECH,
   type ChaletStepId, type MoodId, type Swatched,
+  roomsText,
 } from '../data/chalets'
-import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState } from '../lib/chalet'
+import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, techSpec, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState } from '../lib/chalet'
 import { EASE } from '../lib/motion'
 import { brl, compactBrl } from '../lib/site'
 
@@ -212,6 +215,13 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             <p className={`mt-2 flex gap-2 text-[11px] leading-relaxed ${dev.verified ? 'text-white/60' : 'text-amber-200/80'}`}>
               {dev.verified ? <Check size={13} className="mt-0.5 shrink-0" /> : <AlertTriangle size={13} className="mt-0.5 shrink-0" />} {dev.note}
             </p>
+            <button
+              type="button"
+              onClick={() => { activeDevelopmentStore.set(dev.id); configModeStore.set('lote') }}
+              className="mt-1 min-h-11 text-left text-sm text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+            >
+              Ver os lotes reais no mapa do {dev.name}
+            </button>
           </div>
 
           <div>
@@ -240,7 +250,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                       <div>
                         <span className="eyebrow !text-[9px] text-white/60">{m.code} · {m.lots} lote{m.lots > 1 ? 's' : ''} · {lot.size}</span>
                         <div className="mt-1 text-lg font-semibold tracking-tight">{m.name}</div>
-                        <div className="text-xs text-white/55">≈ {m.built} m² · {m.suites} {m.line === 'quadrado' && m.lots === 1 ? 'dormitórios' : `suíte${m.suites > 1 ? 's' : ''}`} · terreno {lot.area} m²</div>
+                        <div className="text-xs text-white/55">{m.built} m², {roomsText(m)}, terreno de {lot.area} m²</div>
                       </div>
                       <LotGlyph lots={m.lots} on={on} />
                     </div>
@@ -327,7 +337,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                       <span className="text-sm font-medium">{t.name}</span>
                       <span className="font-mono text-[11px] text-white/60">{included ? 'de série' : `+ ${compactBrl(t.price[idx])}`}</span>
                     </span>
-                    <span className="block text-xs text-white/60">{t.detail} <span className="text-white/60">· {t.spec[idx]}</span></span>
+                    <span className="block text-xs text-white/60">{t.detail} <span className="text-white/60">({techSpec(t, e.model)})</span></span>
                   </span>
                 </button>
               </li>

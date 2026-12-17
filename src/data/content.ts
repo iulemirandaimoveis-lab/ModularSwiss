@@ -1,3 +1,4 @@
+import { LEAD_TIME } from './pricing'
 /**
  * Fonte única de conteúdo do site.
  * Todos os números comerciais são ILUSTRATIVOS e devem ser validados
@@ -98,7 +99,7 @@ export const FINISHES: Finish[] = [
   },
 ]
 
-export const DECK_PRICE_PER_M2 = 1900
+export { DECK_PER_M2 as DECK_PRICE_PER_M2, SITE_WORKS as SITE_WORKS_FACTOR } from './pricing'
 /** itens de implantação — valores ILUSTRATIVOS */
 export const GARAGE_PRICE_PER_SPACE = 42000
 export const GARAGE_MAX = 3
@@ -112,13 +113,9 @@ export const LOT_SETBACKS = { front: 4, side: 1.5, back: 2 }
  * fração mínima permeável). Validar com o Plano Diretor de Garanhuns e o regulamento do loteamento.
  */
 export const LOT_RULES = { maxOccupancy: 0.6, minPermeable: 0.2 }
-export const POOL_PRICE = 98000
-export const SOLAR_PRICE = 34000
-/** fundação, transporte, içamento e ligações (percentual sobre o total) */
-export const SITE_WORKS_FACTOR = 0.09
 
 export const STATS = [
-  { value: 120, suffix: ' dias', label: 'do contrato às chaves, em projetos residenciais padrão' },
+  { value: LEAD_TIME.max, suffix: ' semanas', label: 'é o prazo máximo do contrato às chaves nas Linhas Chalés e Quadrados' },
   { value: 85, suffix: '%', label: 'da obra executada em fábrica, sob controle de qualidade' },
   { value: 70, suffix: '%', label: 'menos resíduo de obra frente à construção convencional' },
   { value: 50, suffix: ' anos', label: 'de vida útil de projeto para a estrutura metálica' },
@@ -129,95 +126,59 @@ export const PROCESS = [
     n: '01',
     title: 'Projeto',
     time: 'Semanas 1–3',
-    text: 'Estudo de viabilidade do terreno, implantação, programa de necessidades e projeto executivo coordenado em BIM.',
+    text: 'Estudo de viabilidade do lote, implantação, programa de necessidades e projeto executivo coordenado em BIM.',
   },
   {
     n: '02',
     title: 'Engenharia',
-    time: 'Semanas 3–5',
+    time: 'Semanas 4–5',
     text: 'Cálculo estrutural, instalações e aprovação legal. Cada peça recebe código e rastreabilidade de fabricação.',
   },
   {
     n: '03',
     title: 'Fábrica',
-    time: 'Semanas 5–12',
-    text: 'Módulos montados em linha, com estrutura, instalações, esquadrias e acabamentos. Enquanto isso, a fundação é executada no terreno.',
+    time: 'Semanas 6–11',
+    text: 'Estrutura, painéis, instalações, esquadrias e acabamentos produzidos em linha. Enquanto isso, a fundação é executada no lote.',
   },
   {
     n: '04',
     title: 'Logística',
-    time: 'Semana 13',
-    text: 'Transporte rodoviário planejado e içamento por guindaste. Cada módulo chega protegido e pronto para acoplamento.',
+    time: 'Semana 12',
+    text: 'Transporte rodoviário planejado e içamento por guindaste. Cada peça chega protegida e pronta para montagem.',
   },
   {
     n: '05',
     title: 'Montagem',
-    time: 'Semanas 14–17',
+    time: 'Semanas 13–16',
     text: 'Acoplamento, ligações e vistoria final. Obra limpa, silenciosa e com mínimo impacto na vizinhança.',
-  },
-]
-
-export const MODELS = [
-  {
-    id: 'alp-54',
-    name: 'Alp 54',
-    tagline: 'Refúgio compacto',
-    area: 54,
-    rooms: '1 suíte · living · core',
-    modules: 3,
-    from: 'R$ 310 mil',
-    use: 'Casa de campo, unidade de locação, hospedagem boutique',
-    composition: ['core', 'living', 'suite'] as ModuleKind[],
-  },
-  {
-    id: 'lago-99',
-    name: 'Lago 99',
-    tagline: 'Residência familiar',
-    area: 99,
-    rooms: '2 suítes · living · studio',
-    modules: 5,
-    from: 'R$ 640 mil',
-    use: 'Residência principal em condomínio ou lote urbano',
-    composition: ['core', 'living', 'suite', 'suite', 'studio'] as ModuleKind[],
-  },
-  {
-    id: 'matter-144',
-    name: 'Matter 144',
-    tagline: 'Dois pavimentos',
-    area: 144,
-    rooms: '3 suítes · 2 livings · core',
-    modules: 7,
-    from: 'R$ 1,05 mi',
-    use: 'Residência de alto padrão com balanço estrutural',
-    composition: ['core', 'living', 'living', 'suite', 'suite', 'suite', 'deck'] as ModuleKind[],
   },
 ]
 
 export const TECHNOLOGY = [
   {
-    title: 'Steel frame galvanizado',
-    text: 'Estrutura em perfis de aço galvanizado: leve, precisa, incombustível e imune a cupins. Menos carga na fundação e montagem rápida e limpa.',
-    metric: 'aço galvanizado',
+    title: 'Quadrados em steel frame',
+    text: 'Perfis de aço galvanizado leves e precisos, incombustíveis e imunes a cupins, fechados por um envelope de sete camadas com isolamento termoacústico contínuo.',
+    tag: 'Linha Quadrados',
   },
   {
-    title: 'Envelope em sete camadas',
-    text: 'Revestimento externo, placa cimentícia, membrana hidrófuga e isolamento termoacústico contínuo: estanqueidade e desempenho mensuráveis.',
-    metric: '7 camadas',
+    title: 'Chalés em aço e madeira engenheirada',
+    text: 'Pórticos metálicos sustentam vigas de madeira laminada colada (MLC) e painéis de madeira laminada cruzada (CLT), o que permite o pé-direito duplo e a fachada de vidro até a cumeeira.',
+    tag: 'Linha Chalés',
   },
   {
     title: 'Projetado para o clima de Garanhuns',
     text: 'Conforto térmico e acústico calibrado para o clima de altitude: noites frias, umidade e amplitude térmica, com resistência à umidade em todo o sistema.',
-    metric: 'clima de altitude',
+    tag: 'As duas linhas',
   },
   {
     title: 'Pronto para energia limpa',
-    text: 'Cobertura dimensionada para fotovoltaica, captação de água da chuva e automação residencial, como opcionais de projeto.',
-    metric: 'solar-ready',
+    text: 'Cobertura dimensionada para usina fotovoltaica, captação de água da chuva e automação residencial, como opcionais do projeto.',
+    tag: 'As duas linhas',
   },
 ]
 
 export const COMPARISON = [
-  { label: 'Prazo total típico', modular: '4 a 6 meses', conventional: '12 a 24 meses' },
+  { label: 'Prazo do contrato às chaves', modular: `${LEAD_TIME.min} a ${LEAD_TIME.max} semanas`, conventional: '12 a 24 meses' },
   { label: 'Previsibilidade de custo', modular: 'Preço fechado por escopo', conventional: 'Sujeito a aditivos' },
   { label: 'Dependência de clima', modular: 'Mínima — produção em fábrica', conventional: 'Alta' },
   { label: 'Resíduo no canteiro', modular: 'Reduzido', conventional: 'Elevado' },
@@ -247,7 +208,7 @@ export const SEGMENTS = [
 export const FAQ = [
   {
     q: 'Onde fica o Bougainville?',
-    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana. As residências Modular Swiss ocupam a quadra da Rua Projetada 03, em três tipologias: terreno padrão (1 lote), duplo (2 lotes) e de esquina (4 lotes).',
+    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana, na quadra da Rua Projetada 03. Ali cabem as Linhas Chalés e Quadrados em 1, 2 ou 4 lotes de 10 × 20 m. O Alto Bellevue, condomínio fechado na mesma cidade, recebe projetos de 1 e 2 lotes.',
   },
   {
     q: 'As imagens do empreendimento são fotos reais?',
@@ -263,19 +224,19 @@ export const FAQ = [
   },
   {
     q: 'Preciso ter o terreno?',
-    a: 'Para o estudo técnico, sim, ou ao menos uma área em análise. Avaliamos acesso de carreta e guindaste, topografia e legislação municipal antes de fechar escopo.',
+    a: 'Não. Você pode escolher o lote no mapa do Bougainville ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, avaliamos acesso de carreta e guindaste, topografia e legislação municipal antes de fechar o escopo.',
   },
   {
     q: 'O projeto pode ser personalizado?',
-    a: 'O sistema é modular, não padronizado. Combinação de módulos, implantação, fachadas, acabamentos e marcenaria são definidos por projeto, dentro de uma biblioteca técnica validada.',
+    a: 'Sim, de dois jeitos. Nas Linhas Chalés e Quadrados você parte de um projeto pronto e escolhe silhueta, revestimentos, esquadrias e opcionais. No modo sob medida, monta a casa por módulos sobre o lote escolhido. Nos dois casos a engenharia valida o resultado.',
   },
   {
     q: 'Posso colocar minha casa para renda por temporada?',
     a: 'Sim, pelo Modular Swiss Host OS: o sistema distribui a casa em Airbnb, Booking.com, Expedia, Vrbo e outros canais, recebe os pagamentos, paga as contas, emite as notas fiscais e opera hóspedes, limpeza e manutenção com equipe local. Você acompanha tudo no app e recebe o repasse mensal. A rentabilidade depende de mercado e não é garantida.',
   },
   {
-    q: 'A locação por temporada é permitida no condomínio?',
-    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias), mas a convenção do condomínio pode restringir a hospedagem de curta duração. Por isso, as regras de uso do empreendimento são verificadas antes de ativar a unidade na plataforma.',
+    q: 'A locação por temporada é permitida no empreendimento?',
+    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias). No Alto Bellevue, a convenção do condomínio pode restringir a hospedagem de curta duração; no Bougainville valem as regras do loteamento. Por isso, as regras de uso são verificadas antes de ativar a unidade na plataforma.',
   },
   {
     q: 'Os valores do configurador são uma proposta?',

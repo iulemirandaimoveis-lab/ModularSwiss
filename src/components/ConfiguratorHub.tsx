@@ -39,7 +39,7 @@ export default function ConfiguratorHub() {
     <section id="configurador" data-nav-tone="dark" className="relative overflow-hidden bg-ink text-paper swiss-grid-dark">
       <span id="chales" className="absolute top-0" aria-hidden />
       <div className="container-x pt-24 md:pt-28">
-        <SectionLabel n="02" dark>Configurador</SectionLabel>
+        <SectionLabel dark>Configurador</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-7">
             <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/55">peça por peça.</span>]} />

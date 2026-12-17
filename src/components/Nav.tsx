@@ -5,16 +5,9 @@ import { ArrowUpRight, Mail } from 'lucide-react'
 import { Logo, SwissCross } from './Primitives'
 import { EASE } from '../lib/motion'
 import { SITE } from '../lib/site'
+import { NAV_LINKS } from '../lib/sections'
 
-const LINKS = [
-  { href: '#empreendimentos', label: 'Empreendimentos' },
-  { href: '#processo', label: 'Processo' },
-  { href: '#configurador', label: 'Configurador' },
-  { href: '#colecao', label: 'Coleção' },
-  { href: '#investidores', label: 'Incorporadores' },
-  { href: '#gestao', label: 'Host OS' },
-  { href: '#faq', label: 'FAQ' },
-]
+const LINKS = NAV_LINKS
 
 /** Linha de leitura do header: o tom e a seção ativa são medidos sob ela */
 const PROBE_Y = 36
@@ -234,9 +227,6 @@ export default function Nav() {
                         }`}
                       >
                         {l.label}
-                      </span>
-                      <span className={`eyebrow tabular-nums ${isActive ? 'text-accent-light' : 'text-white/35'}`}>
-                        {String(i + 1).padStart(2, '0')}
                       </span>
                     </motion.a>
                   )
