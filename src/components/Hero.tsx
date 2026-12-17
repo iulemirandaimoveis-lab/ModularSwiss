@@ -110,9 +110,9 @@ export default function Hero() {
   const week = Math.max(1, Math.round(progress * model.baseWeeks))
 
   const status = exploded
-    ? { title: 'Sistema construtivo', detail: 'Vista explodida: base, estrutura, envelope e cobertura' }
+    ? { title: 'A casa por dentro', detail: 'São 4 partes: base, esqueleto, paredes e telhado.' }
     : done
-      ? { title: `${model.name} · ${model.built} m²`, detail: `${model.tagline}. Pronto para morar.` }
+      ? { title: `${model.name} · ${model.built}\u00a0m²`, detail: `${model.tagline}. Pronta para morar.` }
       : { title: HERO_PHASES[phase].label, detail: HERO_PHASES[phase].detail }
 
   const stage = webgl ? (
@@ -217,7 +217,7 @@ export default function Hero() {
         onClick={() => openInConfigurator(act)}
         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#3B5E4F] sm:w-auto"
       >
-        Personalizar o {short(model.name)} <ArrowUpRight size={15} />
+        Montar o meu {short(model.name)} <ArrowUpRight size={15} />
       </a>
     </motion.div>
   )
@@ -270,12 +270,12 @@ export default function Hero() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1, ease: EASE }} className="mt-6 lg:mt-8">
             {!desktop && sheet}
             <p className="mt-6 max-w-md text-pretty text-[17px] leading-relaxed text-ink/75 lg:mt-0">
-              Precisão suíça, engenharia brasileira. Residências em steel frame e CLT de alto desempenho, montadas peça por peça, com
-              prazo previsível e desenho atemporal.
+              Sua casa é feita na fábrica, em partes, e montada no seu terreno como um quebra-cabeça. Estrutura de aço que não
+              enferruja e paredes que seguram o frio e o barulho. Você vê o valor estimado e o prazo antes de começar.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#configurador" className="btn-primary group">
-                Configurar em 3D <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                Monte sua casa em 3D <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
               <a href={`#${FOCUS_DEVELOPMENT.slug}`} className="btn-ghost">Conhecer o {FOCUS_DEVELOPMENT.name}</a>
             </div>

@@ -74,7 +74,7 @@ export const FINISHES: Finish[] = [
     id: 'alpine',
     name: 'Zermatt',
     tier: 'Madeira',
-    description: 'Fachada ventilada em madeira termotratada, molduras grafite e caixilhos pretos.',
+    description: 'Madeira tratada no calor por fora, molduras grafite e janelas pretas.',
     pricePerM2: 5200,
     fascia: '#232425',
     cladding: '#B5875C',
@@ -129,13 +129,13 @@ export const PROCESS = [
     n: '01',
     title: 'Projeto',
     time: 'Semanas 1–3',
-    text: 'Estudo de viabilidade do terreno, implantação, programa de necessidades e projeto executivo coordenado em BIM.',
+    text: 'Estudamos o seu terreno, entendemos o que você precisa e desenhamos a casa inteira em 3D (BIM). Assim, nada é improvisado na obra.',
   },
   {
     n: '02',
     title: 'Engenharia',
     time: 'Semanas 3–5',
-    text: 'Cálculo estrutural, instalações e aprovação legal. Cada peça recebe código e rastreabilidade de fabricação.',
+    text: 'Calculamos a estrutura, a parte elétrica e hidráulica e aprovamos tudo na prefeitura. Cada peça ganha um código, como um RG.',
   },
   {
     n: '03',
@@ -195,34 +195,34 @@ export const MODELS = [
 
 export const TECHNOLOGY = [
   {
-    title: 'Steel frame galvanizado',
-    text: 'Estrutura em perfis de aço galvanizado: leve, precisa, incombustível e imune a cupins. Menos carga na fundação e montagem rápida e limpa.',
+    title: 'Estrutura de aço que não enferruja',
+    text: 'É o steel frame: aço galvanizado, leve e preciso. Não pega fogo e cupim não come. A obra é mais rápida e mais limpa.',
     metric: 'aço galvanizado',
   },
   {
-    title: 'Envelope em sete camadas',
-    text: 'Revestimento externo, placa cimentícia, membrana hidrófuga e isolamento termoacústico contínuo: estanqueidade e desempenho mensuráveis.',
+    title: 'Parede com 7 camadas de proteção',
+    text: 'Cada camada tem um trabalho: barrar a chuva, a umidade, o frio, o calor e o barulho. Por fora, beleza. Por dentro, conforto.',
     metric: '7 camadas',
   },
   {
-    title: 'Projetado para o clima de Garanhuns',
-    text: 'Conforto térmico e acústico calibrado para o clima de altitude: noites frias, umidade e amplitude térmica, com resistência à umidade em todo o sistema.',
-    metric: 'clima de altitude',
+    title: 'Feita para o clima de Garanhuns',
+    text: 'Pensada para a serra: noites frias, dias quentes e muita umidade. A casa fica agradável o ano inteiro e resiste à umidade.',
+    metric: 'clima da serra',
   },
   {
-    title: 'Pronto para energia limpa',
-    text: 'Cobertura dimensionada para fotovoltaica, captação de água da chuva e automação residencial, como opcionais de projeto.',
-    metric: 'solar-ready',
+    title: 'Pronta para energia solar',
+    text: 'O telhado já nasce preparado para placas solares, para guardar água da chuva e para a casa automática. Você escolhe se quer.',
+    metric: 'pronta para solar',
   },
 ]
 
 export const COMPARISON = [
-  { label: 'Prazo total típico', modular: '4 a 6 meses', conventional: '12 a 24 meses' },
-  { label: 'Previsibilidade de custo', modular: 'Preço fechado por escopo', conventional: 'Sujeito a aditivos' },
-  { label: 'Dependência de clima', modular: 'Mínima — produção em fábrica', conventional: 'Alta' },
-  { label: 'Resíduo no canteiro', modular: 'Reduzido', conventional: 'Elevado' },
-  { label: 'Controle de qualidade', modular: 'Checklists por módulo', conventional: 'Variável por equipe' },
-  { label: 'Retorno para investidor', modular: 'Receita antecipada', conventional: 'Capital imobilizado por mais tempo' },
+  { label: 'Quanto tempo leva', modular: '4 a 6 meses', conventional: '12 a 24 meses' },
+  { label: 'Preço', modular: 'Fechado no contrato', conventional: 'Costuma subir no meio da obra' },
+  { label: 'Se chover', modular: 'Quase não atrasa: é feita na fábrica', conventional: 'Para a obra' },
+  { label: 'Sujeira e entulho', modular: 'Pouco', conventional: 'Muito' },
+  { label: 'Qualidade', modular: 'Cada parte é conferida na fábrica', conventional: 'Depende de cada pedreiro' },
+  { label: 'Para quem vai alugar', modular: 'Começa a render antes', conventional: 'Dinheiro parado por mais tempo' },
 ]
 
 export const SEGMENTS = [
@@ -285,13 +285,13 @@ export const FAQ = [
 
 /** Camadas do sistema de vedação steel frame (de fora para dentro) */
 export const WALL_LAYERS = [
-  'Revestimento externo',
-  'Placa cimentícia',
-  'Membrana hidrófuga',
-  'Isolamento termoacústico',
-  'Steel frame galvanizado',
-  'Placa cimentícia interna',
-  'Acabamento interno',
+  'Acabamento de fora',
+  'Placa de cimento',
+  'Manta contra umidade',
+  'Isolamento: frio, calor e barulho',
+  'Estrutura de aço galvanizado',
+  'Placa de cimento interna',
+  'Acabamento de dentro',
 ]
 
 /* ------------------------------------------------------------------ */

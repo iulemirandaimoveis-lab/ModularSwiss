@@ -12,7 +12,7 @@ export default function Footer() {
           <div className="md:col-span-5">
             <Logo dark tagline />
             <p className="mt-4 max-w-sm text-sm text-white/50">
-              Precisão suíça. Engenharia brasileira. Steel frame de alto desempenho para residências e empreendimentos.
+              Precisão suíça. Engenharia brasileira. Casas de aço e madeira, feitas na fábrica e montadas no seu terreno.
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-3 text-sm text-white/60 md:col-span-4" aria-label="Rodapé">

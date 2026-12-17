@@ -33,12 +33,12 @@ export interface HeroPhase {
 
 /** fases exibidas no HUD; `at` acompanha a ordem das peças no ChaletModel (order × HERO_PACE) */
 export const HERO_PHASES: HeroPhase[] = [
-  { at: 0, label: 'Base', detail: 'Aço galvanizado nivelado sobre sapatas' },
-  { at: HERO_PACE * 1, label: 'Estrutura', detail: 'Pórticos metálicos e madeira laminada colada' },
-  { at: HERO_PACE * 2, label: 'Envelope', detail: 'Painéis CLT com lã de rocha e barreira de vapor' },
-  { at: HERO_PACE * 3, label: 'Cobertura', detail: 'Stand-seam com junta agrafada, ventilada' },
-  { at: HERO_PACE * 4, label: 'Lazer', detail: 'Deck termotratado, piscina e área gourmet' },
-  { at: HERO_PACE * 7 + 0.8, label: 'Pronto', detail: 'Chaves na mão, com prazo previsível' },
+  { at: 0, label: 'Base', detail: 'Uma base de aço, bem nivelada. Não enferruja.' },
+  { at: HERO_PACE * 1, label: 'Esqueleto', detail: 'Vigas de aço e madeira que seguram a casa inteira.' },
+  { at: HERO_PACE * 2, label: 'Paredes', detail: 'Madeira maciça com isolamento: segura o frio, o calor e o barulho.' },
+  { at: HERO_PACE * 3, label: 'Telhado', detail: 'Chapas de metal encaixadas, sem furos: a chuva não entra.' },
+  { at: HERO_PACE * 4, label: 'Lazer', detail: 'Deck de madeira, piscina e fogo de chão.' },
+  { at: HERO_PACE * 7 + 0.8, label: 'Pronto', detail: 'É só pegar a chave e entrar.' },
 ]
 
 export function heroPhaseIndex(t: number) {

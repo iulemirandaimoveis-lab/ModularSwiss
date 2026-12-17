@@ -95,7 +95,7 @@ export default function ChaletAtelier() {
                   </button>
                 ))}
               </div>
-              <Tool label={s.exploded ? 'Sair da vista técnica' : 'Vista técnica explodida'} active={s.exploded} onClick={() => chaletStore.ui({ exploded: !s.exploded })}><Layers size={15} /></Tool>
+              <Tool label={s.exploded ? 'Fechar a casa' : 'Ver a casa por dentro'} active={s.exploded} onClick={() => chaletStore.ui({ exploded: !s.exploded })}><Layers size={15} /></Tool>
               <Tool label="Remontar" onClick={() => chaletStore.rebuild()}><RotateCcw size={15} /></Tool>
               <Tool label={copied ? 'Link copiado' : 'Copiar link desta configuração'} active={copied} onClick={share}>{copied ? <Check size={15} /> : <Link2 size={15} />}</Tool>
               <Tool label={full ? 'Sair da tela cheia' : 'Tela cheia'} onClick={toggleFull} className="hidden md:grid">{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</Tool>
@@ -182,13 +182,13 @@ export default function ChaletAtelier() {
 }
 
 const STEP_TITLES: Record<ChaletStepId, string> = {
-  modelo: 'Empreendimento e linha',
-  silhueta: 'Defina a silhueta',
-  envelope: 'Materiais do envelope',
-  esquadrias: 'Esquadrias e vidro',
-  tecnologia: 'Tecnologia & bem-estar',
-  identidade: 'Identidade do projeto',
-  ficha: 'Ficha do seu projeto',
+  modelo: 'Onde e qual casa',
+  silhueta: 'Escolha o formato do telhado',
+  envelope: 'Escolha os materiais',
+  esquadrias: 'Janelas e vidros',
+  tecnologia: 'Conforto e lazer',
+  identidade: 'Dê um nome e uma cor',
+  ficha: 'Resumo da sua casa',
 }
 
 /* ------------------------------------------------------------------ */
@@ -293,16 +293,16 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
     case 'envelope':
       return (
         <div className="space-y-7">
-          <SwatchGroup title="Fachada e forros" list={CLADDINGS} value={s.cladding} onPick={(id) => chaletStore.set({ cladding: id })} />
-          <SwatchGroup title="Cobertura" list={ROOFS} value={s.roof} onPick={(id) => chaletStore.set({ roof: id })} metal />
-          <SwatchGroup title="Pedra natural · lareira e embasamento" list={STONES} value={s.stone} onPick={(id) => chaletStore.set({ stone: id })} />
+          <SwatchGroup title="Madeira de fora" list={CLADDINGS} value={s.cladding} onPick={(id) => chaletStore.set({ cladding: id })} />
+          <SwatchGroup title="Telhado" list={ROOFS} value={s.roof} onPick={(id) => chaletStore.set({ roof: id })} metal />
+          <SwatchGroup title="Pedra · lareira e base da casa" list={STONES} value={s.stone} onPick={(id) => chaletStore.set({ stone: id })} />
         </div>
       )
 
     case 'esquadrias':
       return (
         <div className="space-y-7">
-          <SwatchGroup title="Perfis de alumínio" list={FRAMES} value={s.frame} onPick={(id) => chaletStore.set({ frame: id })} metal />
+          <SwatchGroup title="Cor das janelas" list={FRAMES} value={s.frame} onPick={(id) => chaletStore.set({ frame: id })} metal />
           <SwatchGroup title="Vidro" list={GLASSES} value={s.glass} onPick={(id) => chaletStore.set({ glass: id })} glass />
           <Note>{s.line === 'chale' ? 'Fachada do piso à cumeeira com transoms alinhados ao mezanino (≈ 2,80 m).' : 'Panos de vidro do piso ao teto, modulados a cada ≈ 1,60 m.'}</Note>
         </div>

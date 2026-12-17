@@ -1,7 +1,7 @@
 import { STATS } from '../data/content'
 import { Counter, Reveal, SwissCross } from './Primitives'
 
-const WORDS = ['Precisão', 'Prazo', 'Previsibilidade', 'Desempenho', 'Rastreabilidade', 'Desenho']
+const WORDS = ['Precisão', 'Prazo certo', 'Sem surpresas', 'Conforto', 'Qualidade', 'Desenho']
 
 export default function Stats() {
   return (

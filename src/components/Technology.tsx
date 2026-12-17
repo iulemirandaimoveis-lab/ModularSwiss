@@ -10,11 +10,11 @@ export default function Technology() {
           <div className="lg:sticky lg:top-28">
             <SectionLabel n="05">Engenharia</SectionLabel>
             <h2 className="display mt-8 text-[clamp(44px,5.5vw,88px)]">
-              <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Desempenho que se sente.']} />
+              <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Conforto que se sente.']} />
             </h2>
             <p className="mt-8 max-w-md text-ink/65">
-              Cada módulo é um produto de engenharia: estrutura, envelope e instalações projetados juntos,
-              fabricados com tolerâncias milimétricas e inspecionados antes de sair da fábrica.
+              Cada parte da casa é feita na fábrica, medida ao milímetro e conferida antes de sair. No seu terreno,
+              a gente só monta. Menos sujeira, menos atraso, menos surpresa.
             </p>
             <Reveal className="mt-10 grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-6 rounded-[28px] border border-ink/10 bg-white p-4 md:p-5">
               <img
@@ -27,12 +27,12 @@ export default function Technology() {
                 className="h-full w-28 rounded-2xl object-cover md:w-36"
               />
               <div>
-                <span className="eyebrow text-stone">Parede steel frame · de fora para dentro</span>
+                <span className="eyebrow text-stone">Camadas da parede · de fora para dentro</span>
                 <ol className="mt-3 space-y-1.5">
                   {WALL_LAYERS.map((l, i) => (
                     <li key={l} className="flex items-center gap-3 text-sm">
                       <span className="font-mono text-[10px] text-accent">0{i + 1}</span>
-                      <span className={l.startsWith('Steel') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
+                      <span className={l.startsWith('Estrutura') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
                     </li>
                   ))}
                 </ol>
