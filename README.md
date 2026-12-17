@@ -7,7 +7,7 @@ com configurador 3D em tempo real e captação qualificada de leads.
 
 | Recurso | Implementação |
 |---|---|
-| Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
+| Hero 3D: o chalé da Linha Chalés se monta peça a peça, abre em vista explodida e alterna modelo e luz, com HUD de obra sincronizado | React Three Fiber + drei (mesmo motor do configurador), câmera cinematográfica sem OrbitControls |
 | Render de padrão engine (baseline Unity URP / Unreal) | Sobre o palco fotográfico: AO (N8AO), bloom HDR (LEDs e interiores acesos), ACES, vinheta e SMAA — `src/three/PostFX.tsx`, `Stage.tsx` |
 | Ambiência Dia · Entardecer · Noite | Controle no palco do configurador; presets em `src/three/atmosphere.ts` (Entardecer = luz calibrada original), transição interpolada; fora do orçamento, URL e lead |
 | Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |

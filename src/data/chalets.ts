@@ -98,7 +98,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH1',
     name: 'Chalé Refúgio',
-    tagline: 'Residência individual · 1 lote',
+    tagline: 'Casa individual · 1\u00a0lote',
     lots: 1,
     lotSize: '10 × 20 m',
     lotArea: 200,
@@ -121,7 +121,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH2',
     name: 'Chalé Ampliado',
-    tagline: 'Residência ampliada · 2 lotes',
+    tagline: 'Casa ampliada · 2\u00a0lotes',
     lots: 2,
     lotSize: '20 × 20 m',
     lotArea: 400,
@@ -144,7 +144,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH4',
     name: 'Chalé Resort',
-    tagline: 'Resort privativo · 4 lotes',
+    tagline: 'Resort particular · 4\u00a0lotes',
     lots: 4,
     lotSize: '40 × 20 m',
     lotArea: 800,
@@ -282,34 +282,34 @@ export interface Swatched<T extends string> {
 }
 
 export const CLADDINGS: Swatched<CladdingId>[] = [
-  { id: 'freijo', name: 'Freijó termotratado', detail: 'Ripado vertical, estabilizado a 212 °C. Tom mel.', color: '#B9834F', color2: '#8E5F35' },
-  { id: 'carvalho', name: 'Carvalho defumado', detail: 'Lâmina europeia escurecida por fumigação.', color: '#6E4C34', color2: '#4D3322', perM2: 260 },
-  { id: 'cumaru', name: 'Cumaru natural', detail: 'Madeira de alta densidade, classe 1 de durabilidade.', color: '#9A5D37', color2: '#72401F', perM2: 390 },
-  { id: 'carbonizada', name: 'Shou Sugi Ban', detail: 'Madeira carbonizada à mão. Preto profundo, textura viva.', color: '#2A2522', color2: '#0F0D0C', perM2: 540, weeks: 1 },
+  { id: 'freijo', name: 'Freijó termotratado', detail: 'Ripas de madeira tratadas no calor para durar mais. Cor de mel.', color: '#B9834F', color2: '#8E5F35' },
+  { id: 'carvalho', name: 'Carvalho defumado', detail: 'Madeira europeia escurecida. Cor de café.', color: '#6E4C34', color2: '#4D3322', perM2: 260 },
+  { id: 'cumaru', name: 'Cumaru natural', detail: 'Madeira muito dura. Está entre as que mais duram.', color: '#9A5D37', color2: '#72401F', perM2: 390 },
+  { id: 'carbonizada', name: 'Shou Sugi Ban', detail: 'Madeira queimada por fora, à mão, técnica japonesa. Preta e protegida.', color: '#2A2522', color2: '#0F0D0C', perM2: 540, weeks: 1 },
 ]
 
 export const ROOFS: Swatched<RoofId>[] = [
-  { id: 'grafite', name: 'Stand-seam grafite', detail: 'Aço pré-pintado, junta agrafada, sem furos.', color: '#2A2C2F', color2: '#1A1B1D', metalness: 0.55, roughness: 0.42 },
-  { id: 'zinco', name: 'Zinco titânio', detail: 'Pré-patinado, autoprotetor, vida útil > 80 anos.', color: '#7C8187', color2: '#5D6166', perM2: 210, metalness: 0.7, roughness: 0.35 },
-  { id: 'cobre', name: 'Cobre pré-oxidado', detail: 'Patina marrom que evolui com o tempo.', color: '#7A4A30', color2: '#5A321E', perM2: 460, weeks: 1, metalness: 0.8, roughness: 0.3 },
+  { id: 'grafite', name: 'Metal grafite', detail: 'Chapas de aço encaixadas, sem parafuso por cima: não vaza.', color: '#2A2C2F', color2: '#1A1B1D', metalness: 0.55, roughness: 0.42 },
+  { id: 'zinco', name: 'Zinco titânio', detail: 'Metal que se protege sozinho. Dura mais de 80 anos.', color: '#7C8187', color2: '#5D6166', perM2: 210, metalness: 0.7, roughness: 0.35 },
+  { id: 'cobre', name: 'Cobre pré-oxidado', detail: 'Começa marrom e muda de cor com os anos.', color: '#7A4A30', color2: '#5A321E', perM2: 460, weeks: 1, metalness: 0.8, roughness: 0.3 },
 ]
 
 export const STONES: Swatched<StoneId>[] = [
-  { id: 'regional', name: 'Pedra regional', detail: 'Granito do Agreste em cacos, assentado a seco.', color: '#9C9184', color2: '#6E665D' },
-  { id: 'basalto', name: 'Basalto escuro', detail: 'Placas serradas, junta seca, leitura monolítica.', color: '#46443F', color2: '#2D2C29', fixed: 18000 },
-  { id: 'quartzito', name: 'Quartzito claro', detail: 'Filetes brancos com reflexo cristalino.', color: '#D3CBBD', color2: '#ACA394', fixed: 26000 },
+  { id: 'regional', name: 'Pedra regional', detail: 'Pedra da região, em pedaços, encaixada à mão.', color: '#9C9184', color2: '#6E665D' },
+  { id: 'basalto', name: 'Basalto escuro', detail: 'Placas escuras e lisas, quase sem emenda.', color: '#46443F', color2: '#2D2C29', fixed: 18000 },
+  { id: 'quartzito', name: 'Quartzito claro', detail: 'Pedra clara que brilha com a luz.', color: '#D3CBBD', color2: '#ACA394', fixed: 26000 },
 ]
 
 export const FRAMES: Swatched<FrameId>[] = [
-  { id: 'preto', name: 'Preto fosco', detail: 'Alumínio com ruptura térmica, pintura texturizada.', color: '#141414', color2: '#000000', metalness: 0.4, roughness: 0.5 },
-  { id: 'bronze', name: 'Bronze anodizado', detail: 'Anodização profunda, tom quente que conversa com a madeira.', color: '#4E3B2A', color2: '#2F2318', perM2: 120, metalness: 0.75, roughness: 0.35 },
-  { id: 'champagne', name: 'Champagne', detail: 'Anodizado claro, leitura leve e contemporânea.', color: '#B5A27F', color2: '#8C7B5C', perM2: 120, metalness: 0.75, roughness: 0.3 },
+  { id: 'preto', name: 'Preto fosco', detail: 'Alumínio que barra o frio e o calor. Acabamento fosco.', color: '#141414', color2: '#000000', metalness: 0.4, roughness: 0.5 },
+  { id: 'bronze', name: 'Bronze anodizado', detail: 'Alumínio cor de bronze, combina com a madeira.', color: '#4E3B2A', color2: '#2F2318', perM2: 120, metalness: 0.75, roughness: 0.35 },
+  { id: 'champagne', name: 'Champagne', detail: 'Alumínio dourado claro, visual leve.', color: '#B5A27F', color2: '#8C7B5C', perM2: 120, metalness: 0.75, roughness: 0.3 },
 ]
 
 export const GLASSES: Swatched<GlassId>[] = [
-  { id: 'lowe', name: 'Laminado Low-E', detail: 'Controle solar e baixa emissividade. Padrão da linha.', color: '#9FB6BF', color2: '#6E8C97' },
-  { id: 'acustico', name: 'Insulado acústico', detail: 'Duplo, câmara de argônio, −42 dB. Silêncio absoluto.', color: '#93AAB5', color2: '#5E7A86', perM2: 190 },
-  { id: 'eletrocromico', name: 'Eletrocrômico', detail: 'Vidro inteligente: escurece por app ou automação.', color: '#5B7388', color2: '#2E4458', perM2: 640, weeks: 2 },
+  { id: 'lowe', name: 'Vidro de proteção solar', detail: 'Deixa a luz entrar e segura o calor do sol. Já incluso.', color: '#9FB6BF', color2: '#6E8C97' },
+  { id: 'acustico', name: 'Vidro antirruído', detail: 'Vidro duplo que corta o barulho de fora (−42 dB).', color: '#93AAB5', color2: '#5E7A86', perM2: 190 },
+  { id: 'eletrocromico', name: 'Vidro que escurece', detail: 'Escurece com um toque no celular, sem cortina.', color: '#5B7388', color2: '#2E4458', perM2: 640, weeks: 2 },
 ]
 
 export interface TechOption {
@@ -326,26 +326,26 @@ export interface TechOption {
 }
 
 export const TECH: TechOption[] = [
-  { id: 'solar', name: 'Usina fotovoltaica', detail: 'Módulos full black integrados à água sul.', price: [32000, 58000, 112000], visual: true, spec: ['4,4 kWp', '8,8 kWp', '17,6 kWp'] },
-  { id: 'automacao', name: 'Automação KNX', detail: 'Cenas de luz, clima, persianas e segurança em um app.', price: [38000, 64000, 118000], spec: ['12 circuitos', '24 circuitos', '48 circuitos'] },
-  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, trocador de calor e LED subaquático.', price: [78000, 112000, 168000], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '≈ 60 m²'] },
-  { id: 'lareira', name: 'Lareira suspensa', detail: 'Bioetanol ou lenha ecológica, chaminé em pedra.', price: [42000, 56000, 68000], visual: true, spec: ['Frontal', 'Dupla face', 'Dupla face'] },
-  { id: 'wellness', name: 'Sauna & SPA', detail: 'Sauna seca em thermowood e hidro para 6 pessoas.', price: [96000, 118000, 142000], visual: true, weeks: 1, spec: ['Sauna 2 pessoas', 'Sauna + spa', 'Sauna + spa 6 p.'] },
-  { id: 'firepit', name: 'Fire lounge', detail: 'Fogo de chão a gás com sofá em alvenaria.', price: [24000, 28000, 34000], visual: true, spec: ['Ø 0,9 m', 'Ø 1,2 m', 'Ø 1,5 m'] },
-  { id: 'climatizacao', name: 'Piso radiante + VRF', detail: 'Calor por piso para as noites frias de Garanhuns.', price: [36000, 62000, 128000], spec: ['3 zonas', '6 zonas', '12 zonas'] },
-  { id: 'agua', name: 'Reuso de chuva', detail: 'Cisterna enterrada para irrigação e descargas.', price: [14000, 19000, 28000], spec: ['5 m³', '10 m³', '20 m³'] },
-  { id: 'ev', name: 'Wallbox veicular', detail: 'Carregador 7,4 kW integrado ao fotovoltaico.', price: [9000, 9000, 14000], spec: ['1 ponto', '1 ponto', '2 pontos'] },
+  { id: 'solar', name: 'Energia solar', detail: 'Placas pretas no telhado que geram a sua energia.', price: [32000, 58000, 112000], visual: true, spec: ['4,4 kWp', '8,8 kWp', '17,6 kWp'] },
+  { id: 'automacao', name: 'Casa automática', detail: 'Luz, ar, cortinas e alarme pelo celular.', price: [38000, 64000, 118000], spec: ['12 circuitos', '24 circuitos', '48 circuitos'] },
+  { id: 'piscina', name: 'Piscina aquecida', detail: 'Borda infinita, água quentinha e luz embaixo d’água.', price: [78000, 112000, 168000], visual: true, weeks: 1, spec: ['2,2 × 4,6 m', '3 × 8 m', '≈ 60 m²'] },
+  { id: 'lareira', name: 'Lareira suspensa', detail: 'Lareira pendurada, com chaminé de pedra.', price: [42000, 56000, 68000], visual: true, spec: ['Frontal', 'Dupla face', 'Dupla face'] },
+  { id: 'wellness', name: 'Sauna & SPA', detail: 'Sauna de madeira e banheira de hidromassagem.', price: [96000, 118000, 142000], visual: true, weeks: 1, spec: ['Sauna 2 pessoas', 'Sauna + spa', 'Sauna + spa 6 p.'] },
+  { id: 'firepit', name: 'Fogo de chão', detail: 'Roda de fogo a gás com sofá em volta.', price: [24000, 28000, 34000], visual: true, spec: ['Ø 0,9 m', 'Ø 1,2 m', 'Ø 1,5 m'] },
+  { id: 'climatizacao', name: 'Piso aquecido + ar central', detail: 'Chão quentinho e ar-condicionado para as noites frias de Garanhuns.', price: [36000, 62000, 128000], spec: ['3 zonas', '6 zonas', '12 zonas'] },
+  { id: 'agua', name: 'Água da chuva', detail: 'Guarda a chuva para regar o jardim e usar na descarga.', price: [14000, 19000, 28000], spec: ['5 m³', '10 m³', '20 m³'] },
+  { id: 'ev', name: 'Carregador de carro elétrico', detail: 'Carrega o carro com a energia do sol.', price: [9000, 9000, 14000], spec: ['1 ponto', '1 ponto', '2 pontos'] },
 ]
 
 export const LANDSCAPES: { id: LandscapeId; name: string; detail: string; fixed: number }[] = [
-  { id: 'altitude', name: 'Jardim de altitude', detail: 'Coníferas, hortênsias e gramíneas — o clima serrano de Garanhuns.', fixed: 0 },
-  { id: 'tropical', name: 'Jardim tropical', detail: 'Palmeiras, bromélias e folhagens amplas, iluminação rasante.', fixed: 12000 },
+  { id: 'altitude', name: 'Jardim de altitude', detail: 'Pinheiros, hortênsias e capim: a cara da serra de Garanhuns.', fixed: 0 },
+  { id: 'tropical', name: 'Jardim tropical', detail: 'Palmeiras, bromélias e folhas grandes, com luz no chão.', fixed: 12000 },
 ]
 
 export const LEDS: { id: LedId; name: string; color: string }[] = [
-  { id: '2700', name: '2700 K · âmbar', color: '#FFB46B' },
-  { id: '3000', name: '3000 K · quente', color: '#FFC994' },
-  { id: '4000', name: '4000 K · neutro', color: '#FFE6CC' },
+  { id: '2700', name: 'Bem quente · âmbar', color: '#FFB46B' },
+  { id: '3000', name: 'Quente · aconchego', color: '#FFC994' },
+  { id: '4000', name: 'Neutra · branca', color: '#FFE6CC' },
 ]
 
 export const BRAND_ACCENTS = [
@@ -357,8 +357,8 @@ export const BRAND_ACCENTS = [
 ]
 
 export const MOODS: { id: MoodId; name: string }[] = [
-  { id: 'golden', name: 'Golden hour' },
-  { id: 'blue', name: 'Blue hour' },
+  { id: 'golden', name: 'Pôr do sol' },
+  { id: 'blue', name: 'Anoitecer' },
   { id: 'night', name: 'Noite' },
 ]
 
@@ -367,22 +367,22 @@ export const CHALET_SITE_WORKS = 0.09
 
 export const CHALET_STEPS = [
   { id: 'modelo', label: 'Projeto' },
-  { id: 'silhueta', label: 'Silhueta' },
-  { id: 'envelope', label: 'Envelope' },
-  { id: 'esquadrias', label: 'Esquadrias' },
-  { id: 'tecnologia', label: 'Tecnologia' },
-  { id: 'identidade', label: 'Identidade' },
-  { id: 'ficha', label: 'Ficha' },
+  { id: 'silhueta', label: 'Formato' },
+  { id: 'envelope', label: 'Materiais' },
+  { id: 'esquadrias', label: 'Janelas' },
+  { id: 'tecnologia', label: 'Conforto' },
+  { id: 'identidade', label: 'Nome e cor' },
+  { id: 'ficha', label: 'Resumo' },
 ] as const
 
 export type ChaletStepId = (typeof CHALET_STEPS)[number]['id']
 
 /** camadas do sistema construtivo (vista explodida) */
 export const CHALET_LAYERS = [
-  { id: 'base', name: 'Base em aço galvanizado', detail: 'Precisão milimétrica, nivelada sobre sapatas' },
-  { id: 'estrutura', name: 'Pórticos metálicos + MLC', detail: 'Aço e madeira laminada colada certificada' },
-  { id: 'envelope', name: 'Painéis CLT', detail: 'Lã de rocha, barreira de vapor, OSB estrutural' },
-  { id: 'cobertura', name: 'Cobertura stand-seam', detail: 'Junta agrafada, ventilada' },
+  { id: 'base', name: '1 · Base de aço', detail: 'Bem nivelada no terreno. Não enferruja.' },
+  { id: 'estrutura', name: '2 · Esqueleto', detail: 'Vigas de aço e madeira que seguram tudo' },
+  { id: 'envelope', name: '3 · Paredes', detail: 'Madeira maciça contra frio, calor e barulho' },
+  { id: 'cobertura', name: '4 · Telhado', detail: 'Chapas de metal sem furos: não vaza' },
 ] as const
 
 export type LayerId = (typeof CHALET_LAYERS)[number]['id']
