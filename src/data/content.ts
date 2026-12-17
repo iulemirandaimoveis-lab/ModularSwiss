@@ -228,19 +228,19 @@ export const COMPARISON = [
 export const SEGMENTS = [
   {
     title: 'Residencial',
-    text: 'Casas de alto padrão em condomínio, campo ou litoral, com projeto autoral e entrega previsível.',
+    text: 'Casas de alto padrão em condomínio, no campo ou na praia. Projeto exclusivo e data de entrega combinada desde o início.',
   },
   {
     title: 'Hospitalidade',
-    text: 'Pousadas, glampings e hotéis boutique escaláveis por fases, com operação iniciando antes da conclusão total.',
+    text: 'Pousadas, glampings e pequenos hotéis construídos por etapas. Os primeiros quartos recebem hóspedes antes de tudo ficar pronto.',
   },
   {
     title: 'Incorporação',
-    text: 'Multifamiliares de baixa altura e loteamentos com produto padronizado, menor exposição de caixa e giro mais rápido.',
+    text: 'Prédios baixos e loteamentos com o mesmo modelo de casa repetido. Menos dinheiro parado e vendas mais rápidas.',
   },
   {
     title: 'Corporativo',
-    text: 'Escritórios de obra, estruturas de apoio e unidades remotas com padrão de acabamento institucional.',
+    text: 'Escritórios de obra, áreas de apoio e unidades em lugares distantes, com acabamento de alto padrão.',
   },
 ]
 
