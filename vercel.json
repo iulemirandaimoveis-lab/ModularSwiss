@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "case \"$VERCEL_PROJECT_PRODUCTION_URL\" in *rsx2*) echo 'Projeto duplicado: build ignorado. Domínio oficial: modular-swiss.vercel.app'; exit 0;; esac; exit 1"
+}
