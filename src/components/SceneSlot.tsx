@@ -19,13 +19,17 @@ export default function SceneSlot({ scene, className = '' }: { scene: 'configura
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    let cancel = () => {}
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
-      setVisible(true)
       io.disconnect()
+      cancel = afterPaint(() => setVisible(true))
     }, { rootMargin: '200px' })
     io.observe(el)
-    return () => io.disconnect()
+    return () => {
+      io.disconnect()
+      cancel()
+    }
   }, [])
 
   const Scene = scene === 'chalet' ? ChaletScene : ConfiguratorScene
@@ -43,6 +47,24 @@ export default function SceneSlot({ scene, className = '' }: { scene: 'configura
       )}
     </div>
   )
+}
+
+/**
+ * Agenda o trabalho pesado (criação do contexto WebGL e compilação de shaders) para depois que a
+ * interface já foi pintada, para o toque ter resposta imediata. Devolve a função que cancela.
+ */
+function afterPaint(fn: () => void): () => void {
+  let idle: number | undefined
+  let timer: number | undefined
+  const frame = requestAnimationFrame(() => {
+    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(fn, { timeout: 400 })
+    else timer = window.setTimeout(fn, 60)
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    if (idle !== undefined) window.cancelIdleCallback(idle)
+    if (timer !== undefined) window.clearTimeout(timer)
+  }
 }
 
 function Fallback() {

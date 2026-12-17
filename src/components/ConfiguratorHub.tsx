@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { Layers3, MapPinned } from 'lucide-react'
 import ChaletAtelier from './ChaletAtelier'
@@ -86,20 +86,19 @@ export default function ConfiguratorHub() {
         </div>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={mode}
-          id="configurador-painel"
-          role="tabpanel"
-          aria-labelledby={`modo-${mode}`}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.45, ease: EASE }}
-        >
-          {mode === 'linhas' ? <ChaletAtelier /> : <Configurator />}
-        </motion.div>
-      </AnimatePresence>
+      {/* troca imediata: o painel anterior (e o seu contexto WebGL) sai no mesmo quadro em que o novo entra,
+          sem esperar animação de saída — a resposta ao toque fica abaixo de 400 ms (Doherty) */}
+      <motion.div
+        key={mode}
+        id="configurador-painel"
+        role="tabpanel"
+        aria-labelledby={`modo-${mode}`}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
+      >
+        {mode === 'linhas' ? <ChaletAtelier /> : <Configurator />}
+      </motion.div>
     </section>
   )
 }

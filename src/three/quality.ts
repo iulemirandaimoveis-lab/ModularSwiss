@@ -32,3 +32,10 @@ export const initialQuality = (): Quality => {
   if (isSoftwareGL()) return 'software'
   return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
 }
+
+/**
+ * Resolução do canvas quando o WebGL roda na CPU: cada pixel custa tempo do processador que a página
+ * também usa. Metade da resolução reduz ~4× o custo por quadro e mantém a interface respondendo ao toque
+ * enquanto a cena se acomoda; com GPU a resolução volta à densidade normal da tela.
+ */
+export const SOFTWARE_DPR = 0.5

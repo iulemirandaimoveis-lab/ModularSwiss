@@ -6,7 +6,7 @@ import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from '.
 import { INTERIOR_WALL, LED } from './materials'
 import StudioControls, { type StudioFocus } from './StudioControls'
 import { useOnScreen } from './useOnScreen'
-import { initialQuality, type Quality } from './quality'
+import { SOFTWARE_DPR, initialQuality, type Quality } from './quality'
 import { Settle } from './Settle'
 
 /**
@@ -66,7 +66,7 @@ export default function Stage({
       // na CPU, render sob demanda (Settle): ~15 fps contínuos saturavam o main thread no CI
       frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
       shadows={software ? false : { type: THREE.PCFShadowMap }}
-      dpr={high ? [1, 2] : software ? 1 : [1, 1.5]}
+      dpr={high ? [1, 2] : software ? SOFTWARE_DPR : [1, 1.5]}
       // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
       gl={{ antialias: false, alpha: true, stencil: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: ink ? 1.25 : 1.05 }}
       style={{ touchAction: 'pan-y' }}

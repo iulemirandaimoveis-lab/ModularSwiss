@@ -7,7 +7,7 @@ import { activeTech, CHALET_DEFAULT, chaletEstimate, type ChaletState } from '..
 import type { HeroAct } from '../lib/heroShow'
 import { HERO_PACE } from '../lib/heroShow'
 import { useOnScreen } from './useOnScreen'
-import { initialQuality } from './quality'
+import { SOFTWARE_DPR, initialQuality } from './quality'
 import { Settle } from './Settle'
 
 /** papel da marca (--color-paper): chão e névoa somem no fundo da página, como uma maquete em estúdio */
@@ -60,7 +60,7 @@ export default function HeroStage({ act, buildId, exploded, still, paused, onRea
       <Canvas
         frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
         shadows={software ? false : { type: THREE.PCFShadowMap }}
-        dpr={software ? 1 : high ? [1, 1.75] : [1, 1.5]}
+        dpr={software ? SOFTWARE_DPR : high ? [1, 1.75] : [1, 1.5]}
         gl={{ antialias: !software, alpha: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping
