@@ -10,11 +10,11 @@ export default function Technology() {
           <div className="lg:sticky lg:top-28">
             <SectionLabel>Engenharia</SectionLabel>
             <h2 className="display mt-8 text-[clamp(44px,5.5vw,88px)]">
-              <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Desempenho que se sente.']} />
+              <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Conforto que se sente.']} />
             </h2>
             <p className="mt-8 max-w-md text-ink/65">
-              Cada casa é um produto de engenharia: estrutura, envelope e instalações projetados juntos,
-              fabricados com tolerâncias milimétricas e inspecionados antes de sair da fábrica.
+              Cada parte da casa é feita na fábrica, medida ao milímetro e conferida antes de sair. No seu terreno,
+              a gente só monta. Menos sujeira, menos atraso, menos surpresa.
             </p>
             <Reveal className="mt-10 grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-6 rounded-[28px] border border-ink/10 bg-white p-4 md:p-5">
               <img
@@ -32,7 +32,7 @@ export default function Technology() {
                   {WALL_LAYERS.map((l, i) => (
                     <li key={l} className="flex items-center gap-3 text-sm">
                       <span className="w-4 text-right text-xs tabular-nums text-accent">{i + 1}</span>
-                      <span className={l.startsWith('Steel') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
+                      <span className={l.startsWith('Estrutura') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
                     </li>
                   ))}
                 </ol>

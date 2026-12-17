@@ -75,7 +75,7 @@ export const FINISHES: Finish[] = [
     id: 'alpine',
     name: 'Zermatt',
     tier: 'Madeira',
-    description: 'Fachada ventilada em madeira termotratada, molduras grafite e caixilhos pretos.',
+    description: 'Madeira tratada no calor por fora, molduras grafite e janelas pretas.',
     pricePerM2: 5200,
     fascia: '#232425',
     cladding: '#B5875C',
@@ -126,89 +126,89 @@ export const PROCESS = [
     n: '01',
     title: 'Projeto',
     time: 'Semanas 1–3',
-    text: 'Estudo de viabilidade do lote, implantação, programa de necessidades e projeto executivo coordenado em BIM.',
+    text: 'Estudamos o seu terreno, entendemos o que você precisa e desenhamos a casa inteira em 3D (BIM). Assim, nada é improvisado na obra.',
   },
   {
     n: '02',
     title: 'Engenharia',
     time: 'Semanas 4–5',
-    text: 'Cálculo estrutural, instalações e aprovação legal. Cada peça recebe código e rastreabilidade de fabricação.',
+    text: 'Calculamos a estrutura, a parte elétrica e hidráulica e aprovamos tudo na prefeitura. Cada peça ganha um código, como um RG.',
   },
   {
     n: '03',
     title: 'Fábrica',
     time: 'Semanas 6–11',
-    text: 'Estrutura, painéis, instalações, esquadrias e acabamentos produzidos em linha. Enquanto isso, a fundação é executada no lote.',
+    text: 'Estrutura, paredes, instalações, janelas e acabamentos são feitos na fábrica. Ao mesmo tempo, a fundação é feita no seu lote.',
   },
   {
     n: '04',
     title: 'Logística',
     time: 'Semana 12',
-    text: 'Transporte rodoviário planejado e içamento por guindaste. Cada peça chega protegida e pronta para montagem.',
+    text: 'As peças vão de caminhão e um guindaste coloca cada uma no lugar. Tudo chega protegido e pronto para montar.',
   },
   {
     n: '05',
     title: 'Montagem',
     time: 'Semanas 13–16',
-    text: 'Acoplamento, ligações e vistoria final. Obra limpa, silenciosa e com mínimo impacto na vizinhança.',
+    text: 'Encaixamos as partes, ligamos água e luz e fazemos a vistoria final. Obra limpa e silenciosa, sem incomodar os vizinhos.',
   },
 ]
 
 export const TECHNOLOGY = [
   {
-    title: 'Quadrados em steel frame',
-    text: 'Perfis de aço galvanizado leves e precisos, incombustíveis e imunes a cupins, fechados por um envelope de sete camadas com isolamento termoacústico contínuo.',
+    title: 'Quadrados: estrutura de aço que não enferruja',
+    text: 'É o steel frame: aço galvanizado, leve e preciso. Não pega fogo e cupim não come. A parede tem 7 camadas, cada uma com um trabalho: chuva, umidade, frio, calor e barulho.',
     tag: 'Linha Quadrados',
   },
   {
-    title: 'Chalés em aço e madeira engenheirada',
-    text: 'Pórticos metálicos sustentam vigas de madeira laminada colada (MLC) e painéis de madeira laminada cruzada (CLT), o que permite o pé-direito duplo e a fachada de vidro até a cumeeira.',
+    title: 'Chalés: aço e madeira de engenharia',
+    text: 'Pórticos de aço seguram vigas e painéis de madeira feitos na fábrica (MLC e CLT). É o que permite o pé-direito alto e o vidro até o topo do telhado.',
     tag: 'Linha Chalés',
   },
   {
-    title: 'Projetado para o clima de Garanhuns',
-    text: 'Conforto térmico e acústico calibrado para o clima de altitude: noites frias, umidade e amplitude térmica, com resistência à umidade em todo o sistema.',
+    title: 'Feita para o clima de Garanhuns',
+    text: 'Pensada para a serra: noites frias, dias quentes e muita umidade. A casa fica agradável o ano inteiro e resiste à umidade.',
     tag: 'As duas linhas',
   },
   {
-    title: 'Pronto para energia limpa',
-    text: 'Cobertura dimensionada para usina fotovoltaica, captação de água da chuva e automação residencial, como opcionais do projeto.',
+    title: 'Pronta para energia solar',
+    text: 'O telhado já nasce preparado para placas solares, para guardar água da chuva e para a casa automática. Você escolhe se quer.',
     tag: 'As duas linhas',
   },
 ]
 
 export const COMPARISON = [
-  { label: 'Prazo do contrato às chaves', modular: `${LEAD_TIME.min} a ${LEAD_TIME.max} semanas`, conventional: '12 a 24 meses' },
-  { label: 'Previsibilidade de custo', modular: 'Preço fechado por escopo', conventional: 'Sujeito a aditivos' },
-  { label: 'Dependência de clima', modular: 'Mínima — produção em fábrica', conventional: 'Alta' },
-  { label: 'Resíduo no canteiro', modular: 'Reduzido', conventional: 'Elevado' },
-  { label: 'Controle de qualidade', modular: 'Checklists por módulo', conventional: 'Variável por equipe' },
-  { label: 'Retorno para investidor', modular: 'Receita antecipada', conventional: 'Capital imobilizado por mais tempo' },
+  { label: 'Quanto tempo leva', modular: '4 a 6 meses', conventional: '12 a 24 meses' },
+  { label: 'Preço', modular: 'Fechado no contrato', conventional: 'Costuma subir no meio da obra' },
+  { label: 'Se chover', modular: 'Quase não atrasa: é feita na fábrica', conventional: 'Para a obra' },
+  { label: 'Sujeira e entulho', modular: 'Pouco', conventional: 'Muito' },
+  { label: 'Qualidade', modular: 'Cada parte é conferida na fábrica', conventional: 'Depende de cada pedreiro' },
+  { label: 'Para quem vai alugar', modular: 'Começa a render antes', conventional: 'Dinheiro parado por mais tempo' },
 ]
 
 export const SEGMENTS = [
   {
     title: 'Residencial',
-    text: 'Casas de alto padrão em condomínio, campo ou litoral, com projeto autoral e entrega previsível.',
+    text: 'Casas de alto padrão em condomínio, no campo ou na praia. Projeto exclusivo e data de entrega combinada desde o início.',
   },
   {
     title: 'Hospitalidade',
-    text: 'Pousadas, glampings e hotéis boutique escaláveis por fases, com operação iniciando antes da conclusão total.',
+    text: 'Pousadas, glampings e pequenos hotéis construídos por etapas. Os primeiros quartos recebem hóspedes antes de tudo ficar pronto.',
   },
   {
     title: 'Incorporação',
-    text: 'Multifamiliares de baixa altura e loteamentos com produto padronizado, menor exposição de caixa e giro mais rápido.',
+    text: 'Prédios baixos e loteamentos com o mesmo modelo de casa repetido. Menos dinheiro parado e vendas mais rápidas.',
   },
   {
     title: 'Corporativo',
-    text: 'Escritórios de obra, estruturas de apoio e unidades remotas com padrão de acabamento institucional.',
+    text: 'Escritórios de obra, áreas de apoio e unidades em lugares distantes, com acabamento de alto padrão.',
   },
 ]
 
 export const FAQ = [
   {
     q: 'Onde fica o Bougainville?',
-    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana, na quadra da Rua Projetada 03. Ali cabem as Linhas Chalés e Quadrados em 1, 2 ou 4 lotes de 10 × 20 m. O Alto Bellevue, condomínio fechado na mesma cidade, recebe projetos de 1 e 2 lotes.',
+    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana, na quadra da Rua Projetada 03. Lá cabem as casas das Linhas Chalés e Quadrados, em 1, 2 ou 4 lotes de 10 × 20 m. O Alto Bellevue, condomínio fechado na mesma cidade, recebe casas de 1 e 2 lotes.',
   },
   {
     q: 'As imagens do empreendimento são fotos reais?',
@@ -224,11 +224,11 @@ export const FAQ = [
   },
   {
     q: 'Preciso ter o terreno?',
-    a: 'Não. Você pode escolher o lote no mapa do Bougainville ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, avaliamos acesso de carreta e guindaste, topografia e legislação municipal antes de fechar o escopo.',
+    a: 'Não. Você pode escolher o lote no mapa do Bougainville ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite, antes de fechar o contrato.',
   },
   {
     q: 'O projeto pode ser personalizado?',
-    a: 'Sim, de dois jeitos. Nas Linhas Chalés e Quadrados você parte de um projeto pronto e escolhe silhueta, revestimentos, esquadrias e opcionais. No modo sob medida, monta a casa por módulos sobre o lote escolhido. Nos dois casos a engenharia valida o resultado.',
+    a: 'Sim, de dois jeitos. Nas Linhas Chalés e Quadrados você parte de uma casa pronta e escolhe o formato do telhado, a madeira, as janelas e os opcionais. No modo sob medida, monta a casa por partes sobre o lote que escolheu. Nos dois casos a nossa engenharia confere tudo.',
   },
   {
     q: 'Posso colocar minha casa para renda por temporada?',
@@ -236,7 +236,7 @@ export const FAQ = [
   },
   {
     q: 'A locação por temporada é permitida no empreendimento?',
-    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias). No Alto Bellevue, a convenção do condomínio pode restringir a hospedagem de curta duração; no Bougainville valem as regras do loteamento. Por isso, as regras de uso são verificadas antes de ativar a unidade na plataforma.',
+    a: 'A lei permite aluguel por temporada de até 90 dias. No Alto Bellevue, as regras do condomínio podem limitar hospedagens curtas; no Bougainville valem as regras do loteamento. Por isso conferimos essas regras antes de colocar a casa para alugar.',
   },
   {
     q: 'Os valores do configurador são uma proposta?',
@@ -246,13 +246,13 @@ export const FAQ = [
 
 /** Camadas do sistema de vedação steel frame (de fora para dentro) */
 export const WALL_LAYERS = [
-  'Revestimento externo',
-  'Placa cimentícia',
-  'Membrana hidrófuga',
-  'Isolamento termoacústico',
-  'Steel frame galvanizado',
-  'Placa cimentícia interna',
-  'Acabamento interno',
+  'Acabamento de fora',
+  'Placa de cimento',
+  'Manta contra umidade',
+  'Isolamento: frio, calor e barulho',
+  'Estrutura de aço galvanizado',
+  'Placa de cimento interna',
+  'Acabamento de dentro',
 ]
 
 /* ------------------------------------------------------------------ */

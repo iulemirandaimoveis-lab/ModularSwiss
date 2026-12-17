@@ -1,41 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, OrbitControls, PerspectiveCamera, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitImpl } from 'three-stdlib'
-import ChaletModel, { Label, chaletLayout } from './ChaletModel'
+import ChaletModel, { chaletLayout } from './ChaletModel'
+import { Lot, Mountains, SkyDome } from './ChaletEnv'
+import { MOODS } from './chaletMoods'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
-import type { ChaletStepId, MoodId } from '../data/chalets'
-
-interface MoodCfg {
-  top: string
-  horizon: string
-  ground: string
-  lot: string
-  sun: { pos: [number, number, number]; color: string; intensity: number }
-  hemi: [string, string, number]
-  fog: [number, number]
-  stars: boolean
-  mountains: string
-}
-
-const MOODS: Record<MoodId, MoodCfg> = {
-  golden: {
-    top: '#5E7FA8', horizon: '#F2B47E', ground: '#3C4A2E', lot: '#5A6B3A',
-    sun: { pos: [-40, 22, 30], color: '#FFC285', intensity: 3.1 },
-    hemi: ['#FFD9B5', '#3A2E22', 0.65], fog: [70, 230], stars: false, mountains: '#7B7A8E',
-  },
-  blue: {
-    top: '#16264A', horizon: '#C98B76', ground: '#1E2A22', lot: '#2E3B29',
-    sun: { pos: [-30, 9, -40], color: '#A9B9FF', intensity: 0.9 },
-    hemi: ['#5D74A8', '#141519', 0.55], fog: [60, 210], stars: false, mountains: '#3A3E5A',
-  },
-  night: {
-    top: '#04060C', horizon: '#18203A', ground: '#0D120F', lot: '#141C15',
-    sun: { pos: [30, 40, -20], color: '#8FA3D6', intensity: 0.35 },
-    hemi: ['#3A4870', '#07080A', 0.25], fog: [50, 190], stars: true, mountains: '#141A2C',
-  },
-}
+import type { ChaletStepId } from '../data/chalets'
+import { useOnScreen } from './useOnScreen'
+import { initialQuality } from './quality'
+import { Settle } from './Settle'
 
 /** enquadramentos por etapa: azimute, elevação, distância relativa, alvo */
 const SHOTS: Record<ChaletStepId | 'exploded', { az: number; el: number; d: number; ty: number; tz: number }> = {
@@ -55,12 +30,22 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
   const tech = useMemo(() => activeTech(s), [s])
   const mood = MOODS[s.mood]
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
+  const host = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(host)
+  // WebGL na CPU (SwiftShader/llvmpipe: aceleração desligada, VM, CI) rodava esta cena a ~4 fps com quadros
+  // de ~270 ms, travando cliques e formulário; mesmo perfil mínimo do Stage (e66d657)
+  const [quality] = useState(initialQuality)
+  const software = quality === 'software'
+  const high = quality === 'high'
 
   return (
+    <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      shadows={{ type: THREE.PCFShadowMap }}
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+      // na CPU, render sob demanda: quadros só após uma mudança (Settle) ou interação (OrbitControls invalida)
+      frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
+      shadows={software ? false : { type: THREE.PCFShadowMap }}
+      dpr={software ? 1 : high ? [1, 1.75] : [1, 1.5]}
+      gl={{ antialias: !software, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
@@ -73,7 +58,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} fog={mood.fog} />
 
       <SkyDome top={mood.top} horizon={mood.horizon} />
-      {mood.stars && <Stars radius={260} depth={40} count={2500} factor={5} fade speed={0.4} />}
+      {mood.stars && <Stars radius={260} depth={40} count={software ? 600 : 2500} factor={5} fade speed={software ? 0 : 0.4} />}
       <Mountains color={mood.mountains} />
 
       <hemisphereLight args={mood.hemi} />
@@ -81,8 +66,8 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         position={mood.sun.pos}
         color={mood.sun.color}
         intensity={mood.sun.intensity}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={!software}
+        shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-32}
         shadow-camera-right={32}
         shadow-camera-top={32}
@@ -105,8 +90,9 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         <meshStandardMaterial color={mood.ground} roughness={1} />
       </mesh>
       <Lot w={lay.lotW} d={lay.lotD} unitW={e.lot.unit.w} color={mood.lot} lots={e.model.lots} showDims={s.step === 'modelo' && !s.exploded} gated={e.development.id === 'alto-bellevue'} />
-      <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still ? 1 : Infinity} />
+      <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
 
+      {software && <Settle deps={[s, lay, still]} />}
       <ChaletModel
         e={e}
         tech={tech}
@@ -119,87 +105,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         landscape={s.landscape}
       />
     </Canvas>
-  )
-}
-
-function SkyDome({ top, horizon }: { top: string; horizon: string }) {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false,
-        uniforms: { top: { value: new THREE.Color(top) }, horizon: { value: new THREE.Color(horizon) } },
-        vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vP,1.); }',
-        fragmentShader:
-          'uniform vec3 top; uniform vec3 horizon; varying vec3 vP; void main(){ float h = normalize(vP).y; float k = smoothstep(-0.02, 0.55, h); gl_FragColor = vec4(mix(horizon, top, pow(k, 0.7)), 1.); }',
-      }),
-    [top, horizon],
-  )
-  useEffect(() => () => mat.dispose(), [mat])
-  return (
-    <mesh material={mat} renderOrder={-1}>
-      <sphereGeometry args={[400, 32, 16]} />
-    </mesh>
-  )
-}
-
-/** serras ao fundo — referência ao relevo do Agreste */
-function Mountains({ color }: { color: string }) {
-  const peaks = useMemo(() => {
-    let seed = 9
-    const r = () => {
-      seed = (seed * 16807) % 2147483647
-      return (seed - 1) / 2147483646
-    }
-    return Array.from({ length: 14 }, (_, i) => ({
-      x: -300 + i * 46 + r() * 20,
-      z: -200 - r() * 40,
-      h: 14 + r() * 22,
-      w: 110 + r() * 70,
-    }))
-  }, [])
-  return (
-    <group>
-      {peaks.map((p, i) => (
-        <mesh key={i} position={[p.x, p.h / 2 - 3, p.z]} scale={[1, 1, 0.5]}>
-          <coneGeometry args={[p.w / 2, p.h, 7]} />
-          <meshStandardMaterial color={color} roughness={1} flatShading />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; d: number; unitW: number; color: string; lots: number; showDims: boolean; gated: boolean }) {
-  const line = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35 }), [])
-  useEffect(() => () => line.dispose(), [line])
-  return (
-    <group>
-      <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
-        <planeGeometry args={[w, d]} />
-        <meshStandardMaterial color={color} roughness={1} />
-      </mesh>
-      {/* calçada */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, d / 2 + 1.2]} receiveShadow>
-        <planeGeometry args={[w + 30, 2.4]} />
-        <meshStandardMaterial color={gated ? '#6F6A62' : '#8E8A82'} roughness={0.95} />
-      </mesh>
-      {/* divisas dos lotes */}
-      {Array.from({ length: lots + 1 }, (_, i) => (
-        <mesh key={i} material={line} position={[-w / 2 + i * unitW, 0.02, 0]}>
-          <boxGeometry args={[0.05, 0.01, d]} />
-        </mesh>
-      ))}
-      {[-d / 2, d / 2].map((z) => (
-        <mesh key={z} material={line} position={[0, 0.02, z]}>
-          <boxGeometry args={[w, 0.01, 0.05]} />
-        </mesh>
-      ))}
-      {Array.from({ length: lots }, (_, i) => (
-        <Label key={i} title={`Lote ${i + 1} · ${unitW} × ${d} m`} visible={showDims} height={0.75} position={[-w / 2 + unitW / 2 + i * unitW, 0.6, d / 2 + 0.4]} />
-      ))}
-    </group>
+    </div>
   )
 }
 

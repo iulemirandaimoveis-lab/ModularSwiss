@@ -1,48 +1,19 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
 import { ATMOSPHERES, PAPER_LIGHTING, type AtmosphereId, type Lighting } from './atmosphere'
 import { INTERIOR_WALL, LED } from './materials'
 import StudioControls, { type StudioFocus } from './StudioControls'
+import { useOnScreen } from './useOnScreen'
+import { initialQuality, type Quality } from './quality'
+import { Settle } from './Settle'
 
 /**
  * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
  * chega em seguida. Se o chunk falhar (rede), segue o tonemapping do renderer.
  */
 const PostFX = lazy(() => import('./PostFX').catch(() => ({ default: () => null })))
-
-type Quality = 'high' | 'low' | 'software'
-
-/**
- * WebGL rasterizado na CPU (SwiftShader, llvmpipe, Microsoft Basic Render): aceleração de hardware
- * desligada, VM sem GPU ou navegador headless. Ali sombras, DPR alto e pós-processamento travam a
- * thread principal antes que o PerformanceMonitor consiga rebaixar a qualidade.
- */
-let softwareGL: boolean | undefined
-function isSoftwareGL(): boolean {
-  if (softwareGL !== undefined) return softwareGL
-  softwareGL = false
-  try {
-    const gl = document.createElement('canvas').getContext('webgl')
-    if (gl) {
-      const ext = gl.getExtension('WEBGL_debug_renderer_info')
-      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
-      softwareGL = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-    }
-  } catch {
-    /* sem WebGL: o Canvas trata o erro */
-  }
-  return softwareGL
-}
-
-/** Software começa no perfil mínimo; toque, no econômico; o PerformanceMonitor rebaixa as demais se preciso. */
-const initialQuality = (): Quality => {
-  if (typeof window === 'undefined') return 'high'
-  if (isSoftwareGL()) return 'software'
-  return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
-}
 
 /** emissivos base dos materiais compartilhados (cada palco aplica o seu multiplicador) */
 const BASE_EMISSIVE = { interior: INTERIOR_WALL.emissiveIntensity, led: LED.emissiveIntensity }
@@ -92,7 +63,8 @@ export default function Stage({
   return (
     <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      frameloop={visible ? 'always' : 'never'}
+      // na CPU, render sob demanda (Settle): ~15 fps contínuos saturavam o main thread no CI
+      frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
       shadows={software ? false : { type: THREE.PCFShadowMap }}
       dpr={high ? [1, 2] : software ? 1 : [1, 1.5]}
       // antialias pelo SMAA do pós-processamento: MSAA no canvas seria memória desperdiçada
@@ -103,6 +75,7 @@ export default function Stage({
       <fog attach="fog" args={[bg, radius * 4.5, radius * 11]} />
 
       {!software && <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />}
+      {software && <Settle deps={[children, radius, height, atmosphere, focus?.garden]} />}
       <Lights lighting={lighting} />
 
       {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
@@ -203,28 +176,6 @@ function Lights({ lighting }: { lighting: Lighting }) {
       <directionalLight ref={fill} position={[-18, 10, -12]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
     </>
   )
-}
-
-/**
- * Pausa o loop de renderização quando o palco sai da viewport ou a aba fica oculta:
- * duas cenas com sombras 2048² a 60 fps fora da tela drenam CPU e bateria no celular.
- */
-function useOnScreen(ref: RefObject<HTMLElement | null>) {
-  const [inView, setInView] = useState(true)
-  const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || !document.hidden)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: '200px' })
-    io.observe(el)
-    const onVis = () => setTabVisible(!document.hidden)
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
-    }
-  }, [ref])
-  return inView && tabVisible
 }
 
 const VIEW = new THREE.Vector3(0.75, 0.42, 1).normalize()

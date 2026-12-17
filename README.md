@@ -7,7 +7,7 @@ com configurador 3D em tempo real e captação qualificada de leads.
 
 | Recurso | Implementação |
 |---|---|
-| Hero 3D com coreografia de montagem dos módulos | React Three Fiber + drei, câmera isométrica ortográfica |
+| Hero 3D: o chalé da Linha Chalés se monta peça a peça, abre em vista explodida e alterna modelo e luz, com HUD de obra sincronizado | React Three Fiber + drei (mesmo motor do configurador), câmera cinematográfica sem OrbitControls |
 | Render de padrão engine (baseline Unity URP / Unreal) | Sobre o palco fotográfico: AO (N8AO), bloom HDR (LEDs e interiores acesos), ACES, vinheta e SMAA — `src/three/PostFX.tsx`, `Stage.tsx` |
 | Ambiência Dia · Entardecer · Noite | Controle no palco do configurador; presets em `src/three/atmosphere.ts` (Entardecer = luz calibrada original), transição interpolada; fora do orçamento, URL e lead |
 | Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |
@@ -114,7 +114,7 @@ Experiência de configuração em 7 etapas, no estilo "build your own" de montad
 | Casa 100% paramétrica em 3D | `src/three/ChaletModel.tsx` — A-frame (pórticos MLC, oitões, mezanino) e volumes ortogonais (balanço, pátio em L, escalonado) |
 | Coreografia de montagem + vista técnica explodida | camadas base → estrutura → envelope → cobertura, com etiquetas técnicas |
 | Câmera cinematográfica por etapa | `Director` em `src/three/ChaletScene.tsx` (voo com arco, cede controle ao usuário) |
-| Entardecer, anoitecer e noite | céu em shader, reflexos com `Lightformer` locais (sem HDR externo) |
+| Pôr do sol, anoitecer e noite | céu em shader, reflexos com `Lightformer` locais (sem HDR externo) |
 | Materiais procedurais com escala real | `src/three/chaletMaterials.ts` (UV em metros: ripado, standing seam, pedra) |
 | Branding do projeto | nome, cor de assinatura e monograma no totem 3D, na ficha e na UI |
 | Preço, prazo e variação ao vivo | `chaletEstimate` em `src/lib/chalet.ts` |

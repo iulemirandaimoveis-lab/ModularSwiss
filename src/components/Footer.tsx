@@ -13,7 +13,7 @@ export default function Footer() {
           <div className="md:col-span-5">
             <Logo dark tagline />
             <p className="mt-4 max-w-sm text-sm text-white/50">
-              Casas de alto desempenho nas Linhas Chalés e Quadrados, em Garanhuns (PE), e projetos para incorporadores.
+              Precisão suíça. Engenharia brasileira. Casas de aço e madeira, feitas na fábrica e montadas no seu terreno.
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-x-3 text-sm text-white/60 md:col-span-4" aria-label="Rodapé">
