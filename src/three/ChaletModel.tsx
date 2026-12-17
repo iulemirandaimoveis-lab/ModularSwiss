@@ -538,7 +538,7 @@ export function chaletLayout(e: Est, tech: Set<TechId>): ChaletLayout {
 }
 
 export default function ChaletModel({
-  e, tech, mood, brandName, brandColor, buildId, exploded, still, landscape, pace = 0.32,
+  e, tech, mood, brandName, brandColor, buildId, exploded, still, landscape, pace = 0.32, labels = true,
 }: {
   e: Est
   tech: Set<TechId>
@@ -550,6 +550,8 @@ export default function ChaletModel({
   still: boolean
   landscape: string
   pace?: number
+  /** etiquetas das camadas na vista explodida */
+  labels?: boolean
 }) {
   const mats = useMaterials(e, mood, brandColor)
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
@@ -576,7 +578,7 @@ export default function ChaletModel({
           <Label
             title={CHALET_LAYERS[i].name}
             sub={CHALET_LAYERS[i].detail}
-            visible={exploded}
+            visible={exploded && labels}
             align="right"
             height={1.1}
             position={[-lay.width / 2 - 4.6, layer === 'base' ? 0.4 : layer === 'estrutura' ? 2.5 : layer === 'envelope' ? 2 : lay.top, houseZ]}

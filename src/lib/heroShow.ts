@@ -13,8 +13,8 @@ export interface HeroAct {
 
 export const HERO_ACTS: HeroAct[] = [
   { model: 'ampliado', silhouette: 'alpino', cladding: 'freijo', mood: 'golden' },
-  { model: 'resort', silhouette: 'nordico', cladding: 'cumaru', mood: 'blue' },
-  { model: 'refugio', silhouette: 'assimetrico', cladding: 'carbonizada', mood: 'night' },
+  { model: 'resort', silhouette: 'nordico', cladding: 'cumaru', mood: 'golden' },
+  { model: 'refugio', silhouette: 'assimetrico', cladding: 'carbonizada', mood: 'golden' },
 ]
 
 /** segundos entre uma peça e a seguinte (o configurador usa 0,32 s; aqui a montagem é cinematográfica) */

@@ -93,11 +93,16 @@ html.lenis, html.lenis body { height: auto; }
   background-size: calc(100% / 12) 100%;
 }
 
+/* troca de texto na ficha do hero: CSS (compositor), não depende da thread principal */
+@keyframes hero-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hero-swap { animation: hero-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 40s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
+  .hero-swap { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
