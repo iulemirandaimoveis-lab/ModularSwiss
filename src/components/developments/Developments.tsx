@@ -49,7 +49,7 @@ export default function Developments() {
                   role="tab"
                   aria-selected={d.slug === dev.slug}
                   onClick={() => setSlug(d.slug)}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                  className={`min-h-11 rounded-full border px-4 py-2 text-sm transition-colors ${
                     d.slug === dev.slug ? 'border-paper bg-paper text-ink' : 'border-white/15 text-white/70 hover:border-white/40'
                   }`}
                 >
@@ -98,7 +98,7 @@ export default function Developments() {
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <span className="eyebrow absolute left-3 top-3 rounded-full bg-ink/75 px-3 py-1.5 !text-[9px] text-accent-light backdrop-blur">
+                      <span className="eyebrow absolute left-3 top-3 rounded-full bg-ink/75 px-3 py-1.5 !text-xs text-accent-light backdrop-blur">
                         {DEVELOPMENT_STATUS_LABEL[d.status]}
                       </span>
                     </div>

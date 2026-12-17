@@ -154,11 +154,11 @@ function ModelPlate({ m }: { m: ChaletModel }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-[28px] font-semibold leading-none tracking-[-0.035em] md:text-[32px]">{m.name}</h3>
-            <p className="mt-2 text-sm text-ink/65">{m.tagline.split(' · ')[0]}</p>
+            <p className="mt-2 text-sm text-ink/65">{m.tagline}</p>
           </div>
           <p className="shrink-0 text-right leading-none">
             <span className="text-[28px] font-semibold tracking-[-0.04em] md:text-[32px]">{m.built}</span>
-            <span className="ml-1 text-sm text-ink/60">m²</span>
+            <span className="ml-1 text-sm text-ink/75">m²</span>
           </p>
         </div>
 
@@ -187,10 +187,10 @@ function ModelPlate({ m }: { m: ChaletModel }) {
         <a
           href="#configurador"
           onClick={() => open(m)}
-          className="mt-6 flex min-h-12 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-ink md:mt-auto"
-          aria-label={`Personalizar ${m.name} no configurador`}
+          className="relative mt-6 flex min-h-12 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white transition-colors hover:bg-ink md:mt-auto"
         >
           Personalizar {noun}
+          <span className="sr-only">: {m.name}</span>
         </a>
       </div>
     </article>

@@ -40,7 +40,7 @@ export const DEVELOPMENTS: Development[] = [
     id: 'bougainville',
     name: 'Bougainville',
     kind: 'Loteamento aberto',
-    city: 'Garanhuns · PE',
+    city: 'Garanhuns, PE',
     lot: { w: 10, d: 20 },
     lots: [1, 2, 4],
     verified: true,
@@ -50,7 +50,7 @@ export const DEVELOPMENTS: Development[] = [
     id: 'alto-bellevue',
     name: 'Alto Bellevue',
     kind: 'Condomínio fechado',
-    city: 'Garanhuns · PE',
+    city: 'Garanhuns, PE',
     // lote mediano da planta de parcelamento (public/data/alto-bellevue-lotes.json · 383 lotes)
     lot: { w: 14, d: 25 },
     lots: [1, 2],
@@ -102,7 +102,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH1',
     name: 'Chalé Refúgio',
-    tagline: 'Residência individual · 1 lote',
+    tagline: 'Residência individual',
     lots: 1,
     lotSize: '10 × 20 m',
     lotArea: 200,
@@ -125,7 +125,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH2',
     name: 'Chalé Ampliado',
-    tagline: 'Residência ampliada · 2 lotes',
+    tagline: 'Residência ampliada',
     lots: 2,
     lotSize: '20 × 20 m',
     lotArea: 400,
@@ -148,7 +148,7 @@ export const CHALET_MODELS: ChaletModel[] = [
     line: 'chale',
     code: 'CH4',
     name: 'Chalé Resort',
-    tagline: 'Resort privativo · 4 lotes',
+    tagline: 'Resort privativo',
     lots: 4,
     lotSize: '40 × 20 m',
     lotArea: 800,
@@ -178,7 +178,7 @@ export const QUADRADO_MODELS: ChaletModel[] = [
     line: 'quadrado',
     code: 'QD1',
     name: 'Residência Padrão',
-    tagline: 'Dois pavimentos · 1 lote',
+    tagline: 'Dois pavimentos',
     lots: 1,
     lotSize: '10 × 20 m',
     lotArea: 200,
@@ -202,7 +202,7 @@ export const QUADRADO_MODELS: ChaletModel[] = [
     line: 'quadrado',
     code: 'QD2',
     name: 'Residência Dupla',
-    tagline: 'Volume superior em balanço · 2 lotes',
+    tagline: 'Volume superior em balanço',
     lots: 2,
     lotSize: '20 × 20 m',
     lotArea: 400,
@@ -225,7 +225,7 @@ export const QUADRADO_MODELS: ChaletModel[] = [
     line: 'quadrado',
     code: 'QD4',
     name: 'Residência Esquina',
-    tagline: 'Terreno de esquina · 4 lotes',
+    tagline: 'Terreno de esquina',
     lots: 4,
     lotSize: '40 × 20 m',
     lotArea: 800,
@@ -299,7 +299,7 @@ export const CLADDINGS: Swatched<CladdingId>[] = [
 ]
 
 export const ROOFS: Swatched<RoofId>[] = [
-  { id: 'grafite', name: 'Stand-seam grafite', detail: 'Aço pré-pintado, junta agrafada, sem furos.', color: '#2A2C2F', color2: '#1A1B1D', metalness: 0.55, roughness: 0.42 },
+  { id: 'grafite', name: 'Standing seam grafite', detail: 'Aço pré-pintado, junta agrafada, sem furos.', color: '#2A2C2F', color2: '#1A1B1D', metalness: 0.55, roughness: 0.42 },
   { id: 'zinco', name: 'Zinco titânio', detail: 'Pré-patinado, autoprotetor, vida útil > 80 anos.', color: '#7C8187', color2: '#5D6166', perM2: 210, metalness: 0.7, roughness: 0.35 },
   { id: 'cobre', name: 'Cobre pré-oxidado', detail: 'Patina marrom que evolui com o tempo.', color: '#7A4A30', color2: '#5A321E', perM2: 460, weeks: 1, metalness: 0.8, roughness: 0.3 },
 ]
@@ -367,8 +367,8 @@ export const BRAND_ACCENTS = [
 ]
 
 export const MOODS: { id: MoodId; name: string }[] = [
-  { id: 'golden', name: 'Golden hour' },
-  { id: 'blue', name: 'Blue hour' },
+  { id: 'golden', name: 'Entardecer' },
+  { id: 'blue', name: 'Anoitecer' },
   { id: 'night', name: 'Noite' },
 ]
 
@@ -391,7 +391,7 @@ export const CHALET_LAYERS = [
   { id: 'base', name: 'Base em aço galvanizado', detail: 'Precisão milimétrica, nivelada sobre sapatas' },
   { id: 'estrutura', name: 'Pórticos metálicos + MLC', detail: 'Aço e madeira laminada colada certificada' },
   { id: 'envelope', name: 'Painéis CLT', detail: 'Lã de rocha, barreira de vapor, OSB estrutural' },
-  { id: 'cobertura', name: 'Cobertura stand-seam', detail: 'Junta agrafada, ventilada' },
+  { id: 'cobertura', name: 'Cobertura standing seam', detail: 'Junta agrafada, ventilada' },
 ] as const
 
 export type LayerId = (typeof CHALET_LAYERS)[number]['id']

@@ -50,7 +50,7 @@ async function pickLot(page: Page, q: string) {
 
 test('P0 · lote vendido: planilha comercial + estudo recomenda e aplica o melhor projeto no 3D', async ({ page }) => {
   await pickLot(page, 'Quadra 27, lote 05')
-  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  const card = page.getByRole('group', { name: /Terreno na planta real/ })
   await expect(card.getByText('Vendido', { exact: true })).toBeVisible()
   await expect(card.getByText(/É o proprietário\?/)).toBeVisible()
 
@@ -72,7 +72,7 @@ test('P0 · lote vendido: planilha comercial + estudo recomenda e aplica o melho
 
 test('P1 · lote disponível exibe o preço de tabela à parte da faixa da casa', async ({ page }) => {
   await pickLot(page, 'Quadra 27, lote 04')
-  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  const card = page.getByRole('group', { name: /Terreno na planta real/ })
   await expect(card.getByText('Disponível', { exact: true })).toBeVisible()
   await expect(card.getByText(/Terreno R\$\s?171\.900/)).toBeVisible()
   await expect(page.locator('#palco-3d').getByText(/\+ terreno R\$ 172 mil \(tabela\)/)).toBeVisible()
@@ -111,7 +111,7 @@ test('P1 · configurador único: linhas por padrão e troca para o lote sem dupl
   await expect(page.getByRole('region', { name: 'Atelier de configuração' }).or(page.getByLabel('Atelier de configuração'))).toBeVisible()
   await page.getByRole('tab', { name: /Sob medida no seu lote/ }).click()
   await expect(page).toHaveURL(/modo=lote/)
-  await expect(page.getByText('Terreno · planta real do loteamento')).toBeVisible()
+  await expect(page.getByText('Terreno na planta real do loteamento')).toBeVisible()
 })
 
 test('P1 · lote inexistente gera mensagem clara (prevenção de erro)', async ({ page }) => {
@@ -152,7 +152,7 @@ test('P0 · segundo loteamento: Alto Bellevue com quadras por letra até o formu
 test('P0 · pré-reserva: valida, registra no CRM e marca o lote como reservado', async ({ page, reservas }) => {
   await openAltoBellevue(page)
   await searchLot(page, 'B 7')
-  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  const card = page.getByRole('group', { name: /Terreno na planta real/ })
   await expect(card.getByText('Quadra B · Lote 07')).toBeVisible()
   await card.getByRole('button', { name: 'Pré-reservar este terreno' }).click()
   const form = card.getByRole('form', { name: /Pré-reserva/ })
@@ -177,7 +177,7 @@ test('P0 · pré-reserva: valida, registra no CRM e marca o lote como reservado'
 test('P1 · pré-reserva concorrente: outra pessoa reservou antes', async ({ page }) => {
   await openAltoBellevue(page)
   await searchLot(page, 'A 5')
-  const card = page.getByRole('group', { name: /Terreno · planta real/ })
+  const card = page.getByRole('group', { name: /Terreno na planta real/ })
   await card.getByRole('button', { name: 'Pré-reservar este terreno' }).click()
   const form = card.getByRole('form', { name: /Pré-reserva/ })
   await form.getByLabel('Nome', { exact: true }).fill('João Lima')
@@ -226,11 +226,11 @@ test('P1 · estúdio por etapas: abas, fachada ao vivo no 3D e resumo com CTA', 
 
   await tabs.getByRole('tab', { name: 'Resumo' }).click()
   const panel = page.getByRole('tabpanel')
-  await expect(panel.getByText(/Zermatt · Madeira/)).toBeVisible()
+  await expect(panel.getByText(/Zermatt, madeira/)).toBeVisible()
   await panel.getByRole('button', { name: 'Alterar módulos' }).click()
   await expect(tabs.getByRole('tab', { name: 'Módulos' })).toHaveAttribute('aria-selected', 'true')
   await tabs.getByRole('tab', { name: 'Resumo' }).click()
-  await expect(page.getByRole('tabpanel').getByRole('link', { name: /Receber estudo técnico/ })).toBeVisible()
+  await expect(page.getByRole('tabpanel').getByRole('link', { name: /Solicitar estudo técnico/ })).toBeVisible()
 })
 
 test('P1 · visualizador 3D: zoom, vistas prontas e tela cheia acessível (Esc devolve o foco)', async ({ page }) => {

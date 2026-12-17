@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowUpRight, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { HOST } from '../data/content'
 import { EASE } from '../lib/motion'
 import { Reveal, SectionLabel, SplitTitle } from './Primitives'
@@ -34,7 +34,7 @@ export default function Hosting() {
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/portal/" className="btn-primary"><Lock size={15} />Abrir a demonstração</a>
-              <a href="#contato" className="btn-ghost">Quero o estudo da minha unidade <ArrowUpRight size={16} /></a>
+              <a href="#contato" className="btn-ghost">Solicitar estudo de rentabilidade</a>
             </div>
             <p className="mt-4 text-xs text-stone">A demonstração pede um código de acesso, enviado pelo nosso time.</p>
           </div>
@@ -101,14 +101,13 @@ export default function Hosting() {
         </div>
       </div>
 
-      <div className="mt-24 border-y border-ink/10 py-6" aria-label="Canais de distribuição conectados">
-        <div className="flex w-max marquee gap-12 whitespace-nowrap">
-          {[...HOST.channels, ...HOST.channels].map((c, i) => (
-            <span key={i} className="flex items-center gap-12 text-2xl font-semibold tracking-tight text-ink/70 md:text-3xl" aria-hidden={i >= HOST.channels.length}>
-              {c}<i className="h-1.5 w-1.5 bg-accent" />
-            </span>
+      <div className="mt-24 border-y border-ink/10 py-6">
+        <ul className="container-x flex flex-wrap items-baseline gap-x-8 gap-y-2">
+          <li className="w-full text-sm text-graphite md:w-auto md:pr-4">Canais conectados</li>
+          {HOST.channels.map((c) => (
+            <li key={c} className="text-xl font-semibold tracking-tight text-ink/75 md:text-2xl">{c}</li>
           ))}
-        </div>
+        </ul>
       </div>
 
       <div className="container-x mt-20 grid gap-12 lg:grid-cols-12">
@@ -142,7 +141,7 @@ function Phone() {
   const feed = [
     { t: 'PIX recebido', d: 'Reserva direta, Dupla 01', v: '+ R$ 4.380', c: SPLIT_COLOR.owner },
     { t: 'Repasse Booking.com', d: 'Esquina 01, 3 noites', v: '+ R$ 9.214', c: SPLIT_COLOR.channel },
-    { t: 'Condomínio pago', d: 'Comprovante anexado', v: '− R$ 1.150', c: '#8b9094' },
+    { t: 'Energia paga', d: 'Comprovante anexado', v: '− R$ 1.150', c: '#8b9094' },
     { t: 'NFS-e 000033 autorizada', d: 'Taxa da plataforma, nov/26', v: 'PDF', c: SPLIT_COLOR.platform },
   ]
   return (

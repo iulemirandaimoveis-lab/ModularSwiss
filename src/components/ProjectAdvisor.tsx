@@ -46,7 +46,7 @@ export default function ProjectAdvisor() {
           <Chip on={brief.solar} onClick={() => set({ solar: !brief.solar })}>Solar</Chip>
         </div>
         <label className="block">
-          <span className="eyebrow !text-[9px] text-white/55">Teto de investimento na casa</span>
+          <span className="eyebrow !text-xs text-white/55">Teto de investimento na casa</span>
           <select
             value={brief.budget ?? ''}
             onChange={(e) => set({ budget: e.target.value ? Number(e.target.value) : null })}
@@ -99,7 +99,7 @@ function OptionCard({ o, active }: { o: StudyOption; active: boolean }) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-base font-semibold tracking-tight">{o.title}</h3>
         {recommended && (
-          <span className="eyebrow flex items-center gap-1 rounded-full bg-accent-light/15 px-2 py-1 !text-[9px] text-accent-light">
+          <span className="eyebrow flex items-center gap-1 rounded-full bg-accent-light/15 px-2 py-1 !text-xs text-accent-light">
             <Sparkles size={10} aria-hidden /> Recomendado
           </span>
         )}
@@ -191,7 +191,7 @@ export function PlanLegend() {
 function Fact({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
   return (
     <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`}>
-      <dt className="eyebrow !text-[9px] text-white/55">{label}</dt>
+      <dt className="eyebrow !text-xs text-white/55">{label}</dt>
       <dd className="mt-0.5 font-medium text-white/90 [overflow-wrap:anywhere]">{value}</dd>
     </div>
   )

@@ -3,7 +3,7 @@ import { activeDevelopmentStore } from '../lib/activeDevelopment'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
-  AlertTriangle, ArrowUpRight, Check, ChevronLeft, ChevronRight, Info, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, Sun, Sunset,
+  AlertTriangle, Check, ChevronLeft, ChevronRight, Info, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, SunDim, Sunset,
 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { SwissCross } from './Primitives'
@@ -16,7 +16,7 @@ import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, techSpec, 
 import { EASE } from '../lib/motion'
 import { brl, compactBrl } from '../lib/site'
 
-const MOOD_ICON: Record<MoodId, ReactNode> = { golden: <Sun size={14} />, blue: <Sunset size={14} />, night: <Moon size={14} /> }
+const MOOD_ICON: Record<MoodId, ReactNode> = { golden: <Sunset size={14} />, blue: <SunDim size={14} />, night: <Moon size={14} /> }
 
 export default function ChaletAtelier() {
   const s = useChalet()
@@ -33,7 +33,15 @@ export default function ChaletAtelier() {
     return () => document.removeEventListener('fullscreenchange', on)
   }, [])
 
-  const go = (i: number) => chaletStore.ui({ step: CHALET_STEPS[(i + CHALET_STEPS.length) % CHALET_STEPS.length].id, exploded: false })
+  const rail = useRef<HTMLElement>(null)
+  const go = (i: number) => {
+    chaletStore.ui({ step: CHALET_STEPS[(i + CHALET_STEPS.length) % CHALET_STEPS.length].id, exploded: false })
+    // no celular o painel muda de altura: se o trilho ficou acima da tela, a pessoa volta ao início da nova etapa
+    const el = rail.current
+    if (el && window.innerWidth < 1024 && el.getBoundingClientRect().top < 0) {
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+    }
+  }
 
   const onKey = (ev: KeyboardEvent<HTMLDivElement>) => {
     const tag = (ev.target as HTMLElement).tagName
@@ -74,15 +82,15 @@ export default function ChaletAtelier() {
             <Sweep k={code} />
 
             {/* identificação da build */}
-            <div className="pointer-events-none absolute left-5 top-[68px] z-10 max-w-[85%] md:left-7 md:top-7 md:max-w-[60%]">
-              <div className="eyebrow flex items-center gap-2 !text-[10px] text-white/60">
+            <div className="pointer-events-none absolute left-5 top-[76px] z-10 max-w-[85%] md:left-7 md:top-7 md:max-w-[60%]">
+              <div className="eyebrow hidden items-center gap-2 text-white/70 md:flex">
                 <span className="h-2 w-2 rounded-full" style={{ background: s.brandColor }} />
-                {e.development.name} · {e.development.kind} · Linha {e.model.line === 'chale' ? 'Chalés' : 'Quadrados'}
+                Linha {e.model.line === 'chale' ? 'Chalés' : 'Quadrados'} no {e.development.name}
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={`${e.model.id}-${e.development.id}`} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: EASE }}>
-                  <div className="mt-1.5 text-2xl font-semibold tracking-[-0.045em] md:mt-2 md:text-6xl">{e.model.name}</div>
-                  <div className="mt-1 text-xs text-white/60 md:text-sm">{e.model.tagline} · {e.silhouette.name}</div>
+                  <div className="text-xl font-semibold tracking-[-0.045em] md:mt-2 md:text-6xl">{e.model.name}</div>
+                  <div className="mt-1 hidden text-sm text-white/70 md:block">{e.model.tagline}, silhueta {e.silhouette.name}</div>
                 </motion.div>
               </AnimatePresence>
               <div className="mt-3 hidden font-mono text-[11px] tracking-[0.2em] text-white/60 md:block">{code}</div>
@@ -92,7 +100,7 @@ export default function ChaletAtelier() {
             <div className="absolute left-5 right-5 top-4 z-10 flex flex-wrap items-center justify-start gap-2 md:left-auto md:right-7 md:top-7 md:justify-end lg:right-[436px]">
               <div className="flex rounded-full border border-white/15 bg-ink/60 p-1 backdrop-blur-md" role="radiogroup" aria-label="Luz da cena">
                 {MOODS.map((m) => (
-                  <button key={m.id} role="radio" aria-checked={s.mood === m.id} title={m.name} aria-label={m.name} onClick={() => chaletStore.ui({ mood: m.id })} className={`relative grid h-8 w-8 place-items-center rounded-full transition-colors ${s.mood === m.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
+                  <button key={m.id} role="radio" aria-checked={s.mood === m.id} title={m.name} aria-label={m.name} onClick={() => chaletStore.ui({ mood: m.id })} className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors ${s.mood === m.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
                     {s.mood === m.id && <motion.span layoutId="mood-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
                     <span className="relative">{MOOD_ICON[m.id]}</span>
                   </button>
@@ -112,22 +120,33 @@ export default function ChaletAtelier() {
                   <Delta value={e.total} />
                 </Metric>
                 <Metric label="Área construída">{e.model.built} m²</Metric>
-                <Metric label="Prazo">{e.weeks} semanas</Metric>
+                <span className="hidden sm:block"><Metric label="Prazo">{e.weeks} semanas</Metric></span>
               </div>
             </div>
 
             {!s.touched && (
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6, duration: 1 }} className="pointer-events-none absolute inset-x-0 bottom-[200px] z-10 hidden text-center lg:block lg:pr-[420px]">
-                <span className="eyebrow rounded-full border border-white/15 bg-ink/50 px-4 py-2 text-white/70 backdrop-blur">Arraste para girar · ← → para navegar</span>
+                <span className="eyebrow rounded-full border border-white/15 bg-ink/50 px-4 py-2 text-white/70 backdrop-blur">Arraste para girar a casa</span>
               </motion.p>
             )}
           </div>
 
           {/* trilho de etapas */}
-          <nav aria-label="Etapas da configuração" className="relative z-10 border-t border-white/10 bg-ink/80 backdrop-blur-xl lg:absolute lg:bottom-0 lg:left-0 lg:right-[420px] lg:border-t-0 lg:bg-transparent lg:backdrop-blur-0">
+          <nav ref={rail} aria-label="Etapas da configuração" className="relative z-10 scroll-mt-20 border-t border-white/10 bg-ink/80 backdrop-blur-xl lg:absolute lg:bottom-0 lg:left-0 lg:right-[420px] lg:border-t-0 lg:bg-transparent lg:backdrop-blur-0">
             <div className="flex items-center gap-2 px-3 py-3 lg:px-7 lg:py-6">
               <RailBtn label="Etapa anterior" onClick={() => go(stepIndex - 1)}><ChevronLeft size={16} /></RailBtn>
-              <ol className="flex flex-1 gap-1 overflow-x-auto rounded-full border border-white/10 bg-ink/60 p-1 backdrop-blur-md" data-lenis-prevent>
+              <div className="min-w-0 flex-1 px-1 lg:hidden" aria-live="polite">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="truncate font-medium">{CHALET_STEPS[stepIndex].label}</span>
+                  <span className="shrink-0 text-xs text-white/60">Etapa {stepIndex + 1} de {CHALET_STEPS.length}</span>
+                </div>
+                <div className="mt-2 grid gap-1" style={{ gridTemplateColumns: `repeat(${CHALET_STEPS.length}, 1fr)` }} aria-hidden>
+                  {CHALET_STEPS.map((st, i) => (
+                    <span key={st.id} className={`h-1 rounded-full transition-colors duration-500 ${i <= stepIndex ? '' : 'bg-white/15'}`} style={i <= stepIndex ? { background: 'var(--brand)' } : undefined} />
+                  ))}
+                </div>
+              </div>
+              <ol className="hidden flex-1 gap-1 overflow-x-auto rounded-full border border-white/10 bg-ink/60 p-1 backdrop-blur-md lg:flex" data-lenis-prevent>
                 {CHALET_STEPS.map((st, i) => {
                   const on = st.id === s.step
                   const done = i < stepIndex
@@ -135,7 +154,7 @@ export default function ChaletAtelier() {
                     <li key={st.id} className="flex-1">
                       <button onClick={() => go(i)} aria-current={on ? 'step' : undefined} className={`relative flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-xs transition-colors ${on ? 'text-ink' : done ? 'text-white/85' : 'text-white/60 hover:text-white'}`}>
                         {on && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.18, duration: 0.55 }} />}
-                        <span className="relative font-mono text-[10px] opacity-80">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="relative text-[11px] tabular-nums opacity-70">{i + 1}</span>
                         <span className="relative">{st.label}</span>
                       </button>
                     </li>
@@ -149,13 +168,7 @@ export default function ChaletAtelier() {
           {/* painel de opções */}
           <aside className="relative z-10 flex flex-col border-white/10 bg-ink lg:absolute lg:bottom-5 lg:right-5 lg:top-5 lg:w-[400px] lg:rounded-[22px] lg:border lg:bg-ink/75 lg:backdrop-blur-xl">
             <div className="flex items-baseline justify-between border-b border-white/10 px-6 py-5">
-              <div>
-                <span className="eyebrow text-white/60">{String(stepIndex + 1).padStart(2, '0')} / {String(CHALET_STEPS.length).padStart(2, '0')}</span>
-                <h3 className="mt-1 text-2xl font-semibold tracking-tight">{STEP_TITLES[s.step]}</h3>
-              </div>
-              <div className="h-1 w-20 overflow-hidden rounded-full bg-white/10">
-                <motion.div className="h-full" style={{ background: 'var(--brand)' }} animate={{ width: `${((stepIndex + 1) / CHALET_STEPS.length) * 100}%` }} transition={{ duration: 0.6, ease: EASE }} />
-              </div>
+              <h3 className="text-2xl font-semibold tracking-tight">{STEP_TITLES[s.step]}</h3>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-5 lg:min-h-0" data-lenis-prevent>
               <AnimatePresence mode="wait" initial={false}>
@@ -167,7 +180,7 @@ export default function ChaletAtelier() {
             {s.step !== 'ficha' && (
               <footer className="border-t border-white/10 px-6 py-4">
                 <button onClick={() => go(stepIndex + 1)} className="btn-primary w-full justify-between !py-3.5" style={{ background: 'var(--brand)' }}>
-                  Continuar: {CHALET_STEPS[stepIndex + 1]?.label} <ChevronRight size={16} />
+                  Próximo: {CHALET_STEPS[stepIndex + 1]?.label} <ChevronRight size={16} />
                 </button>
               </footer>
             )}
@@ -208,7 +221,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
               {DEVELOPMENTS.map((d) => (
                 <Card key={d.id} on={s.development === d.id} onClick={() => chaletStore.setDevelopment(d.id)} compact>
                   <span className="block text-sm font-semibold tracking-tight">{d.name}</span>
-                  <span className="eyebrow block !text-[9px] text-white/60">{d.kind}</span>
+                  <span className="eyebrow block !text-xs text-white/60">{d.kind}</span>
                 </Card>
               ))}
             </div>
@@ -238,7 +251,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
           </div>
 
           <div>
-            <span className="eyebrow text-white/60">Composição de lotes · mapa {dev.name}</span>
+            <span className="eyebrow text-white/60">Composição de lotes no {dev.name}</span>
             <div className="mt-3 space-y-2">
               {ALL_MODELS.filter((m) => m.line === s.line && dev.lots.includes(m.lots)).map((m) => {
                 const on = s.model === m.id
@@ -248,7 +261,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                   <Card key={m.id} on={on} onClick={() => chaletStore.setLots(m.lots)}>
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <span className="eyebrow !text-[9px] text-white/60">{m.code} · {m.lots} lote{m.lots > 1 ? 's' : ''} · {lot.size}</span>
+                        <span className="eyebrow !text-xs text-white/60">{m.lots} lote{m.lots > 1 ? 's' : ''} de {lot.size}</span>
                         <div className="mt-1 text-lg font-semibold tracking-tight">{m.name}</div>
                         <div className="text-xs text-white/55">{m.built} m², {roomsText(m)}, terreno de {lot.area} m²</div>
                       </div>
@@ -256,7 +269,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
                       <span className="text-white/60">nesta configuração</span>
-                      <span className="font-mono">a partir de {compactBrl(est.low)}</span>
+                      <span className="tabular-nums">a partir de {compactBrl(est.low)}</span>
                     </div>
                   </Card>
                 )
@@ -305,7 +318,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
         <div className="space-y-7">
           <SwatchGroup title="Fachada e forros" list={CLADDINGS} value={s.cladding} onPick={(id) => chaletStore.set({ cladding: id })} />
           <SwatchGroup title="Cobertura" list={ROOFS} value={s.roof} onPick={(id) => chaletStore.set({ roof: id })} metal />
-          <SwatchGroup title="Pedra natural · lareira e embasamento" list={STONES} value={s.stone} onPick={(id) => chaletStore.set({ stone: id })} />
+          <SwatchGroup title="Pedra natural da lareira e do embasamento" list={STONES} value={s.stone} onPick={(id) => chaletStore.set({ stone: id })} />
         </div>
       )
 
@@ -335,7 +348,7 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-sm font-medium">{t.name}</span>
-                      <span className="font-mono text-[11px] text-white/60">{included ? 'de série' : `+ ${compactBrl(t.price[idx])}`}</span>
+                      <span className="tabular-nums text-[11px] text-white/60">{included ? 'de série' : `+ ${compactBrl(t.price[idx])}`}</span>
                     </span>
                     <span className="block text-xs text-white/60">{t.detail} <span className="text-white/60">({techSpec(t, e.model)})</span></span>
                   </span>
@@ -365,9 +378,9 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             <span className="eyebrow text-white/60">Cor de assinatura</span>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {BRAND_ACCENTS.map((a) => (
-                <button key={a.color} onClick={() => chaletStore.set({ brandColor: a.color })} title={a.name} aria-label={a.name} aria-pressed={s.brandColor.toLowerCase() === a.color.toLowerCase()} className={`h-9 w-9 rounded-full border-2 transition-transform hover:scale-110 ${s.brandColor.toLowerCase() === a.color.toLowerCase() ? 'border-paper' : 'border-transparent'}`} style={{ background: a.color }} />
+                <button key={a.color} onClick={() => chaletStore.set({ brandColor: a.color })} title={a.name} aria-label={a.name} aria-pressed={s.brandColor.toLowerCase() === a.color.toLowerCase()} className={`h-11 w-11 rounded-full border-2 transition-transform hover:scale-110 ${s.brandColor.toLowerCase() === a.color.toLowerCase() ? 'border-paper' : 'border-transparent'}`} style={{ background: a.color }} />
               ))}
-              <label className="relative h-9 w-9 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/40" title="Cor personalizada">
+              <label className="relative h-11 w-11 cursor-pointer overflow-hidden rounded-full border-2 border-dashed border-white/40" title="Cor personalizada">
                 <span className="sr-only">Cor personalizada</span>
                 <input type="color" value={s.brandColor} onChange={(ev) => chaletStore.set({ brandColor: ev.target.value })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
                 <span className="absolute inset-1 rounded-full" style={{ background: 'conic-gradient(#e44,#ec4,#4c6,#4ae,#a4e,#e44)' }} />
@@ -417,9 +430,9 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             <div className="p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="eyebrow !text-[9px] text-white/60">{s.brandName || 'Modular Swiss'}</span>
+                  <span className="eyebrow !text-xs text-white/60">{s.brandName || 'Modular Swiss'}</span>
                   <div className="mt-1 text-xl font-semibold tracking-tight">{e.model.name}</div>
-                  <div className="text-xs text-white/60">{e.development.name} · {e.development.kind} · {e.silhouette.name}</div>
+                  <div className="text-xs text-white/60">{e.development.name}, {e.development.kind.toLowerCase()}, silhueta {e.silhouette.name}</div>
                 </div>
                 <SwissCross className="h-4 w-4" />
               </div>
@@ -427,25 +440,25 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
               <dl className="mt-5 space-y-2 text-xs">
                 {e.items.map((it, i) => (
                   <div key={i} className="flex items-baseline justify-between gap-3 border-b border-dashed border-white/10 pb-2">
-                    <dt className="min-w-0"><span className="text-white/60">{it.group} · </span><span className="text-white/80">{it.name}</span></dt>
-                    <dd className="shrink-0 font-mono text-white/70">{it.included ? 'série' : it.value ? brl(it.value) : 'incluso'}</dd>
+                    <dt className="min-w-0"><span className="text-white/60">{it.group}: </span><span className="text-white/80">{it.name}</span></dt>
+                    <dd className="shrink-0 tabular-nums text-white/70">{it.included ? 'série' : it.value ? brl(it.value) : 'incluso'}</dd>
                   </div>
                 ))}
                 <div className="flex justify-between gap-3 pb-1">
                   <dt className="text-white/60">Fundação, transporte e içamento</dt>
-                  <dd className="font-mono text-white/70">{brl(e.site)}</dd>
+                  <dd className="tabular-nums text-white/70">{brl(e.site)}</dd>
                 </div>
               </dl>
               <div className="mt-4 rounded-xl bg-white/[0.05] p-4">
-                <span className="eyebrow !text-[9px] text-white/60">Faixa de investimento</span>
+                <span className="eyebrow !text-xs text-white/60">Faixa de investimento</span>
                 <div className="mt-1 text-2xl font-semibold tracking-tight">{compactBrl(e.low)} – {compactBrl(e.high)}</div>
-                <div className="mt-1 text-xs text-white/60">≈ {brl(Math.round(e.total / e.model.built))}/m² construído · {e.weeks} semanas do contrato às chaves</div>
+                <div className="mt-1 text-xs text-white/60">≈ {brl(Math.round(e.total / e.model.built))}/m² construído, {e.weeks} semanas do contrato às chaves</div>
               </div>
               <AreaTable e={e} />
             </div>
           </div>
           <div className="mt-5 grid gap-2">
-            <a href="#contato" className="btn-primary justify-between !py-3.5" style={{ background: 'var(--brand)' }}>Solicitar estudo deste chalé <ArrowUpRight size={16} /></a>
+            <a href="#contato" className="btn-primary justify-between !py-3.5" style={{ background: 'var(--brand)' }}>Solicitar estudo técnico</a>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={onShare} className="btn-ghost justify-center !py-3 text-white/80">{copied ? <><Check size={14} /> Copiado</> : <><Link2 size={14} /> Copiar link</>}</button>
               <button onClick={() => chaletStore.reset()} className="btn-ghost justify-center !py-3 text-white/80"><RotateCcw size={14} /> Recomeçar</button>
@@ -476,7 +489,7 @@ function AreaTable({ e }: { e: ReturnType<typeof chaletEstimate> }) {
           {rows.map(([k, v, hl]) => (
             <tr key={k} className={`border-b border-white/10 ${hl ? 'text-white' : 'text-white/65'}`}>
               <td className="py-1.5">{hl ? <strong>{k}</strong> : k}</td>
-              <td className="py-1.5 text-right font-mono">{v}</td>
+              <td className="py-1.5 text-right tabular-nums">{v}</td>
             </tr>
           ))}
         </tbody>
@@ -571,7 +584,7 @@ function Card({ on, onClick, children, compact }: { on: boolean; onClick: () => 
 
 function Price({ perM2, fixed }: { perM2?: number; fixed?: number }) {
   const txt = perM2 ? `+ ${brl(perM2)}/m²` : fixed ? `+ ${compactBrl(fixed)}` : 'incluso'
-  return <span className="shrink-0 font-mono text-[11px] text-white/55">{txt}</span>
+  return <span className="shrink-0 tabular-nums text-[11px] text-white/55">{txt}</span>
 }
 
 function Note({ children }: { children: ReactNode }) {
@@ -580,7 +593,7 @@ function Note({ children }: { children: ReactNode }) {
 
 function Tool({ children, label, onClick, active, className = '' }: { children: ReactNode; label: string; onClick: () => void; active?: boolean; className?: string }) {
   return (
-    <button onClick={onClick} title={label} aria-label={label} aria-pressed={active} className={`grid h-10 w-10 place-items-center rounded-full border backdrop-blur-md transition-colors ${active ? 'border-paper bg-paper text-ink' : 'border-white/15 bg-ink/60 text-white/80 hover:border-white/40 hover:text-white'} ${className}`}>
+    <button onClick={onClick} title={label} aria-label={label} aria-pressed={active} className={`grid h-11 w-11 place-items-center rounded-full border backdrop-blur-md transition-colors ${active ? 'border-paper bg-paper text-ink' : 'border-white/15 bg-ink/60 text-white/80 hover:border-white/40 hover:text-white'} ${className}`}>
       {children}
     </button>
   )
@@ -588,7 +601,7 @@ function Tool({ children, label, onClick, active, className = '' }: { children: 
 
 function RailBtn({ children, label, onClick, primary }: { children: ReactNode; label: string; onClick: () => void; primary?: boolean }) {
   return (
-    <button onClick={onClick} aria-label={label} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${primary ? 'border-paper bg-paper text-ink hover:bg-white' : 'border-white/15 bg-ink/60 text-white/80 hover:border-white/40'}`}>
+    <button onClick={onClick} aria-label={label} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors ${primary ? 'border-paper bg-paper text-ink hover:bg-white' : 'border-white/15 bg-ink/60 text-white/80 hover:border-white/40'}`}>
       {children}
     </button>
   )
@@ -597,7 +610,7 @@ function RailBtn({ children, label, onClick, primary }: { children: ReactNode; l
 function Metric({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <span className="eyebrow block !text-[9px] text-white/60">{label}</span>
+      <span className="eyebrow block !text-xs text-white/60">{label}</span>
       <span className="relative mt-1 flex items-center gap-1 text-sm font-semibold tracking-tight md:text-xl">{children}</span>
     </div>
   )
@@ -626,7 +639,7 @@ function Delta({ value }: { value: number }) {
   return (
     <AnimatePresence>
       {diff && (
-        <motion.span key={diff.k} initial={{ opacity: 0, y: 8, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} className={`absolute -top-7 left-0 rounded-full px-2 py-0.5 font-mono text-[10px] ${diff.v > 0 ? 'bg-paper text-ink' : 'bg-accent-light text-ink'}`}>
+        <motion.span key={diff.k} initial={{ opacity: 0, y: 8, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} className={`absolute -top-7 left-0 rounded-full px-2 py-0.5 tabular-nums text-[10px] ${diff.v > 0 ? 'bg-paper text-ink' : 'bg-accent-light text-ink'}`}>
           {diff.v > 0 ? '+' : '−'} {compactBrl(Math.abs(diff.v))}
         </motion.span>
       )}

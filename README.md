@@ -114,12 +114,12 @@ Experiência de configuração em 7 etapas, no estilo "build your own" de montad
 | Casa 100% paramétrica em 3D | `src/three/ChaletModel.tsx` — A-frame (pórticos MLC, oitões, mezanino) e volumes ortogonais (balanço, pátio em L, escalonado) |
 | Coreografia de montagem + vista técnica explodida | camadas base → estrutura → envelope → cobertura, com etiquetas técnicas |
 | Câmera cinematográfica por etapa | `Director` em `src/three/ChaletScene.tsx` (voo com arco, cede controle ao usuário) |
-| Golden hour, blue hour e noite | céu em shader, reflexos com `Lightformer` locais (sem HDR externo) |
-| Materiais procedurais com escala real | `src/three/chaletMaterials.ts` (UV em metros: ripado, stand-seam, pedra) |
+| Entardecer, anoitecer e noite | céu em shader, reflexos com `Lightformer` locais (sem HDR externo) |
+| Materiais procedurais com escala real | `src/three/chaletMaterials.ts` (UV em metros: ripado, standing seam, pedra) |
 | Branding do projeto | nome, cor de assinatura e monograma no totem 3D, na ficha e na UI |
 | Preço, prazo e variação ao vivo | `chaletEstimate` em `src/lib/chalet.ts` |
 | Link compartilhável validado | `?chale=` (cada campo é validado contra as listas; nada da URL é confiado) |
-| Integração | a configuração segue anexada ao formulário de contato; a foto da home abre o Chalé Ampliado no Atelier; os CTAs dos empreendimentos e da Coleção abrem o modo por lote |
+| Integração | a configuração segue anexada ao formulário de contato; a foto da home e cada modelo da Coleção e dos empreendimentos abrem o projeto no Atelier; "Montar sob medida" abre o modo por lote |
 
 **Pendências do Atelier (validar antes do lançamento):**
 
@@ -149,7 +149,7 @@ npm run check      # lint + typecheck + unit + build (o mesmo que o CI roda)
 - **Auditoria:** `docs/auditoria-2026-12.md` registra baseline, achados, correções e riscos abertos.
 - **Leads:** o payload do formulário inclui empreendimento, lotes, tipologia e origem (UTM, gclid/fbclid, referrer,
   página de entrada).
-- **Links compartilháveis do mapa:** `/?empreendimento=bougainville&tipologia=dupla&lote=A-15#bougainville-lotes`.
+- **Links compartilháveis:** `/?empreendimento=alto-bellevue#empreendimentos` (abre o empreendimento), `/?modo=lote` (configurador por lote) e `/?chale=…` (projeto das Linhas, gerado pelo botão "Copiar link").
 
 ## Configuração
 

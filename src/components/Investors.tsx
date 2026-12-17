@@ -31,8 +31,8 @@ export default function Investors() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/20 to-ink" />
         <figcaption className="container-x absolute inset-x-0 bottom-6 flex flex-wrap items-end justify-between gap-4">
-          <span className="eyebrow rounded-full bg-ink/60 px-3 py-1.5 text-white/75 backdrop-blur">Canteiro · escala de loteamento</span>
-          <span className="eyebrow !text-[9px] text-white/55">Imagem ilustrativa</span>
+          <span className="eyebrow rounded-full bg-ink/60 px-3 py-1.5 text-white/75 backdrop-blur">Canteiro em escala de loteamento</span>
+          <span className="eyebrow !text-xs text-white/55">Imagem ilustrativa</span>
         </figcaption>
       </figure>
       <div className="container-x pt-20">

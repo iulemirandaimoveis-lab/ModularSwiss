@@ -209,16 +209,16 @@ export default function LotPicker() {
           </div>
         )}
 
-        <form onSubmit={search} className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/15 bg-ink/80 py-1.5 pl-3.5 pr-1.5 backdrop-blur">
+        <form onSubmit={search} className="absolute left-4 top-4 flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-ink/80 py-1 pl-3.5 pr-1 backdrop-blur">
           <Search size={14} className="text-white/50" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={map ? searchExample(map) : 'Quadra e lote'}
             aria-label="Buscar quadra e lote"
-            className="w-36 bg-transparent text-sm text-white placeholder:text-white/55 focus:outline-none sm:w-44"
+            className="min-h-9 w-32 bg-transparent text-base text-white sm:w-44 sm:text-sm placeholder:text-white/55 focus:outline-none"
           />
-          <button className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80 hover:bg-white/20">Ir</button>
+          <button className="min-h-9 min-w-11 rounded-full bg-white/10 px-3 text-sm text-white/85 hover:bg-white/20">Ir</button>
         </form>
 
         {map && (
@@ -230,14 +230,14 @@ export default function LotPicker() {
         )}
 
         <div className="absolute inset-x-4 bottom-4 flex flex-col gap-2">
-          <div role="group" aria-label="Camada do mapa" className="flex w-fit overflow-hidden rounded-full border border-white/15 bg-ink/85 p-0.5 text-[11px] backdrop-blur">
+          <div role="group" aria-label="Camada do mapa" className="flex w-fit overflow-hidden rounded-full border border-white/15 bg-ink/85 p-0.5 text-xs backdrop-blur">
             {(['situacao', 'potencial'] as const).map((l) => (
               <button
                 key={l}
                 type="button"
                 aria-pressed={layer === l}
                 onClick={() => setLayer(l)}
-                className={`min-h-8 rounded-full px-3 transition-colors ${layer === l ? 'bg-paper text-ink' : 'text-white/70 hover:text-white'}`}
+                className={`min-h-10 rounded-full px-3.5 transition-colors ${layer === l ? 'bg-paper text-ink' : 'text-white/70 hover:text-white'}`}
               >
                 {l === 'situacao' ? (dev.inventory || RESERVATIONS_ENABLED ? 'Situação comercial' : 'Planta') : 'Potencial construtivo'}
               </button>
@@ -580,7 +580,7 @@ function InventoryNote({ inventory }: { inventory: InventoryState }) {
 
 function MapBtn({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label: string }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="grid h-9 w-9 place-items-center text-white/75 hover:bg-white/10">
+    <button type="button" aria-label={label} onClick={onClick} className="grid h-11 w-11 place-items-center text-white/75 hover:bg-white/10">
       {children}
     </button>
   )
@@ -598,7 +598,7 @@ function Legend({ color, children }: { color: string; children: React.ReactNode 
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="eyebrow !text-[9px] text-white/55">{label}</dt>
+      <dt className="eyebrow !text-xs text-white/55">{label}</dt>
       <dd className="mt-1 font-semibold">{value}</dd>
     </div>
   )

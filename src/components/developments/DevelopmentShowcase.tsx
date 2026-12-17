@@ -41,13 +41,13 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-accent-light/40 px-3 py-1.5 text-accent-light">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-light" /> {DEVELOPMENT_STATUS_LABEL[dev.status]}{dev.phase && ` · ${dev.phase}`}
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-light" /> {DEVELOPMENT_STATUS_LABEL[dev.status]}{dev.phase && `, ${dev.phase.toLowerCase()}`}
             </span>
             <h2 className="display mt-6 text-[clamp(52px,8vw,132px)]">
               <SplitTitle key={dev.slug} lines={[dev.name]} />
             </h2>
             <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="eyebrow flex items-center gap-2 text-accent-light"><MapPin size={13} /> {dev.city} · {dev.state}</span>
+              <span className="eyebrow flex items-center gap-2 text-accent-light"><MapPin size={13} /> {dev.city}, {dev.state}</span>
               {dev.nickname && <span className="eyebrow flex items-center gap-2 text-white/50"><SwissCross className="h-2.5 w-2.5" /> {dev.nickname}</span>}
             </p>
           </div>
@@ -61,7 +61,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-white/10 bg-white/10 md:grid-cols-3 lg:grid-cols-6">
             {dev.facts.map((f) => (
               <div key={f.label} className="bg-ink p-5">
-                <dt className="eyebrow !text-[9px] text-white/55">{f.label}</dt>
+                <dt className="eyebrow !text-xs text-white/55">{f.label}</dt>
                 <dd className="mt-2 text-lg font-semibold tracking-tight">{f.value}</dd>
               </div>
             ))}
@@ -72,7 +72,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
               <Img shot={dev.media.hero} eager className="aspect-[16/9] h-full w-full object-cover" />
-              <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-[9px] text-white/70 backdrop-blur">
+              <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-xs text-white/70 backdrop-blur">
                 Perspectiva ilustrativa
               </figcaption>
             </figure>
@@ -145,7 +145,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
                 <Img shot={t.cover} eager={active === 0} className="aspect-[16/9] h-full w-full object-cover" />
-                <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-[9px] text-white/70 backdrop-blur">
+                <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-xs text-white/70 backdrop-blur">
                   Perspectiva ilustrativa
                 </figcaption>
               </figure>
@@ -283,7 +283,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
 function Spec({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {
   return (
     <div className="bg-ink p-4">
-      <dt className="eyebrow flex items-center gap-2 !text-[9px] text-white/55">{icon} {label}</dt>
+      <dt className="eyebrow flex items-center gap-2 !text-xs text-white/55">{icon} {label}</dt>
       <dd className="mt-2 font-semibold">{value}</dd>
       {sub && <dd className="text-xs text-white/55">{sub}</dd>}
     </div>

@@ -1,7 +1,7 @@
 import { configModeStore } from '../lib/configMode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, ArrowUpRight, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
+import { Minus, Plus, RotateCcw, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { ViewerControls } from './ViewerControls'
 import { useViewer } from '../lib/viewer'
@@ -55,13 +55,13 @@ export default function Configurator() {
   }
 
   const summary: { label: string; value: string; step?: number }[] = [
-    ...(config.lot ? [{ label: 'Terreno', value: `Quadra ${config.lot.q} · lote ${[...config.lot.ns].sort((a, b) => a - b).join(', ')}` }] : []),
-    { label: 'Módulos', value: `${e.modules} módulos · ${e.built} m²`, step: 1 },
-    { label: 'Fachada', value: `${e.finish.name} · ${e.finish.tier}`, step: 2 },
+    ...(config.lot ? [{ label: 'Terreno', value: `Quadra ${config.lot.q}, lote ${[...config.lot.ns].sort((a, b) => a - b).join(', ')}` }] : []),
+    { label: 'Módulos', value: `${e.modules} módulos, ${e.built} m²`, step: 1 },
+    { label: 'Fachada', value: `${e.finish.name}, ${e.finish.tier.toLowerCase()}`, step: 2 },
     { label: 'Pavimentos', value: config.floors === 1 ? 'Térreo' : 'Sobrado com balanço', step: 3 },
     {
       label: 'Implantação',
-      value: [`${config.garage} ${config.garage === 1 ? 'vaga' : 'vagas'}`, config.pool && 'piscina', config.solar && 'energia solar'].filter(Boolean).join(' · '),
+      value: [`${config.garage} ${config.garage === 1 ? 'vaga' : 'vagas'}`, config.pool && 'piscina', config.solar && 'energia solar'].filter(Boolean).join(', '),
       step: 4,
     },
     { label: 'Prazo estimado', value: `${e.weeks} semanas` },
@@ -70,11 +70,11 @@ export default function Configurator() {
   return (
     <div className="relative">
       <div className="container-x pt-8 md:pt-10">
-        <Panel step="01" title="Terreno · planta real do loteamento">
+        <Panel title="Terreno na planta real do loteamento">
           <LotPicker />
         </Panel>
         <div className="mt-6">
-          <Panel step="02" title="Estudo de viabilidade · melhor projeto para o lote" action={<span className="hidden md:block"><PlanLegend /></span>}>
+          <Panel title="Estudo de viabilidade do lote" action={<span className="hidden md:block"><PlanLegend /></span>}>
             <ProjectAdvisor />
           </Panel>
         </div>
@@ -88,7 +88,7 @@ export default function Configurator() {
           className={`flex min-w-0 flex-col overflow-hidden bg-gradient-to-b from-ink-3 to-ink ${
             expanded
               ? 'fixed inset-0 z-[80] h-[100dvh]'
-              : 'sticky top-2 z-30 scroll-mt-4 rounded-[24px] border border-white/10 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)] md:rounded-[28px] lg:top-24 lg:col-span-8 lg:scroll-mt-24'
+              : 'sticky top-[68px] z-30 scroll-mt-20 rounded-[24px] border border-white/10 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)] md:rounded-[28px] lg:top-24 lg:col-span-8 lg:scroll-mt-24'
           }`}
         >
           <div
@@ -103,15 +103,15 @@ export default function Configurator() {
               <Tag>{e.finish.name}</Tag>
               {config.lot && <Tag>Q{config.lot.q} · L{[...config.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}</Tag>}
               {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
-              {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-[10px] text-[#f0a49e] backdrop-blur">Excede o lote</span>}
+              {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-xs text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
             <AtmosphereSwitch shifted={expanded} />
             <span
-              className={`eyebrow pointer-events-none absolute items-center gap-1.5 !text-[9px] text-white/55 ${
+              className={`eyebrow pointer-events-none absolute items-center gap-1.5 !text-xs text-white/55 ${
                 expanded ? 'left-1/2 top-[calc(env(safe-area-inset-top)+1.4rem)] hidden -translate-x-1/2 md:flex' : 'bottom-8 right-24 hidden lg:flex'
               }`}
             >
-              <Move3d size={12} aria-hidden /> {expanded ? 'Arraste para girar · role ou pince para zoom · botão direito move' : 'Arraste para girar'}
+              <Move3d size={12} aria-hidden /> {expanded ? 'Arraste para girar, role ou pince para aproximar, botão direito move' : 'Arraste para girar'}
             </span>
             <ViewerControls />
           </div>
@@ -141,7 +141,7 @@ export default function Configurator() {
                 onClick={() => configStore.reset()}
                 className="eyebrow -my-2 -mr-2 flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-white/55 transition-colors hover:bg-white/5 hover:text-white"
               >
-                <RotateCcw size={12} aria-hidden /> Redefinir
+                <RotateCcw size={12} aria-hidden /> Recomeçar
               </button>
             </div>
             <div role="tablist" aria-label="Etapas do projeto" className="-mx-4 flex snap-x gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 lg:flex-wrap">
@@ -185,7 +185,7 @@ export default function Configurator() {
               className="flex min-w-0 flex-col gap-4"
             >
               {STEPS[step].id === 'tipologia' && (
-                <Panel compact step="03" title="Programa inicial">
+                <Panel compact title="Programa inicial">
                   <div className="grid grid-cols-1 gap-2">
                     {PRESETS.map((p) => {
                       const pe = estimate({ ...p.config, finish: config.finish, lot: config.lot })
@@ -213,7 +213,7 @@ export default function Configurator() {
               )}
 
               {STEPS[step].id === 'modulos' && (
-                <Panel compact step="04" title="Módulos">
+                <Panel compact title="Módulos">
                   <ul className="divide-y divide-white/10">
                     {MODULE_TYPES.map((t) => {
                       const c = config.counts[t.kind]
@@ -245,7 +245,7 @@ export default function Configurator() {
               )}
 
               {STEPS[step].id === 'fachada' && (
-                <Panel compact step="05" title="Fachada">
+                <Panel compact title="Fachada">
                   <div className="grid grid-cols-1 gap-2">
                     {FINISHES.map((f) => {
                       const active = config.finish === f.id
@@ -267,7 +267,7 @@ export default function Configurator() {
                               <span className="truncate font-medium">{f.name}</span>
                               <span className="shrink-0 font-mono text-[11px] text-white/55">{brl(f.pricePerM2)}/m²</span>
                             </span>
-                            <span className="eyebrow block truncate !text-[9px] !tracking-[0.12em] text-white/50">{f.tier}</span>
+                            <span className="eyebrow block truncate !text-xs text-white/50">{f.tier}</span>
                           </span>
                         </button>
                       )
@@ -278,7 +278,7 @@ export default function Configurator() {
               )}
 
               {STEPS[step].id === 'pavimentos' && (
-                <Panel compact step="06" title="Pavimentos">
+                <Panel compact title="Pavimentos">
                   <div className="relative grid grid-cols-2 rounded-full border border-white/15 p-1">
                     {([1, 2] as const).map((f) => (
                       <button
@@ -303,7 +303,7 @@ export default function Configurator() {
               )}
 
               {STEPS[step].id === 'implantacao' && (
-                <Panel compact step="07" title="Implantação">
+                <Panel compact title="Implantação">
                   <div className="flex items-center justify-between gap-4 pb-3.5">
                     <div>
                       <span className="font-medium">Garagem coberta</span>
@@ -349,19 +349,19 @@ export default function Configurator() {
 
               {STEPS[step].id === 'resumo' && (
                 <>
-                  <Panel compact step="08" title="Seu projeto">
+                  <Panel compact title="Seu projeto">
                     <ul className="divide-y divide-white/10 text-sm">
                       {summary.map((row) => (
                         <li key={row.label} className="flex items-center justify-between gap-3 py-2.5">
                           <span className="min-w-0">
-                            <span className="eyebrow block !text-[9px] text-white/50">{row.label}</span>
+                            <span className="eyebrow block !text-xs text-white/50">{row.label}</span>
                             <span className="block truncate">{row.value}</span>
                           </span>
                           {row.step !== undefined && (
                             <button
                               type="button"
                               onClick={() => go(row.step!)}
-                              className="eyebrow -mr-2 min-h-11 shrink-0 rounded-full px-3 !text-[10px] text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+                              className="eyebrow -mr-2 min-h-11 shrink-0 rounded-full px-3 !text-xs text-white/60 transition-colors hover:bg-white/5 hover:text-white"
                               aria-label={`Alterar ${row.label.toLowerCase()}`}
                             >
                               Alterar
@@ -373,10 +373,9 @@ export default function Configurator() {
                   </Panel>
                   <a ref={ctaRef} href="#contato" className="btn-primary min-h-14 justify-between">
                     <span className="min-w-0">
-                      Receber estudo técnico deste projeto
-                      <span className="block text-xs font-normal text-white/70">{e.built} m² · {range}</span>
+                      Solicitar estudo técnico
+                      <span className="block text-xs font-normal text-white/70">{e.built} m², {range}</span>
                     </span>
-                    <ArrowUpRight size={18} className="shrink-0" aria-hidden />
                   </a>
                   <BudgetDetails lines={lines} total={e.total} range={range} land={e.land} floors={config.floors} pool={config.pool} weeks={e.weeks} />
                 </>
@@ -431,7 +430,7 @@ export default function Configurator() {
                 <ChevronLeft size={18} aria-hidden />
               </button>
               <div className="min-w-0 flex-1">
-                <span className="eyebrow block truncate !text-[9px] text-white/50">Etapa {step + 1} de {STEPS.length}</span>
+                <span className="eyebrow block truncate !text-xs text-white/50">Etapa {step + 1} de {STEPS.length}</span>
                 <span className="block truncate text-base font-semibold tracking-tight">{STEPS[step].label}</span>
               </div>
               {step < STEPS.length - 1 ? (
@@ -440,7 +439,7 @@ export default function Configurator() {
                 </button>
               ) : (
                 <a href="#contato" className="btn-primary min-h-11 shrink-0 !px-4 !py-2.5">
-                  Estudo técnico <ArrowUpRight size={16} aria-hidden />
+                  Estudo técnico
                 </a>
               )}
             </div>
@@ -466,7 +465,7 @@ function useInView(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([en]) => setVis(en.isIntersecting), { threshold: 0, rootMargin: '0px 0px -30% 0px' })
+    const io = new IntersectionObserver(([en]) => setVis(en.isIntersecting), { threshold: 0, rootMargin: '-40% 0px -30% 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [ref])
@@ -567,7 +566,7 @@ function AtmosphereSwitch({ shifted = false }: { shifted?: boolean }) {
           >
             {active && <motion.span layoutId="atm-pill" className="absolute inset-0 -z-10 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.45 }} />}
             <Icon size={15} aria-hidden />
-            <span className="eyebrow hidden !text-[9px] md:inline">{a.label}</span>
+            <span className="eyebrow hidden !text-xs md:inline">{a.label}</span>
           </button>
         )
       })}
@@ -575,14 +574,12 @@ function AtmosphereSwitch({ shifted = false }: { shifted?: boolean }) {
   )
 }
 
-function Panel({ step, title, action, compact = false, children }: { step: string; title: string; action?: React.ReactNode; compact?: boolean; children: React.ReactNode }) {
+function Panel({ title, action, compact = false, children }: { title: string; action?: React.ReactNode; compact?: boolean; children: React.ReactNode }) {
   return (
     <div role="group" aria-label={title} className="min-w-0 rounded-[20px] border border-white/10 bg-white/[0.03] p-4 md:rounded-[24px] md:p-5">
       {/* no estúdio a aba ativa já nomeia a etapa: no mobile o cabeçalho sai para dar espaço às opções */}
       <div className={`mb-3 items-center justify-between gap-3 ${compact ? 'hidden md:flex' : 'flex'}`}>
-        <span className="eyebrow flex items-center gap-2 text-white/65">
-          <span className="text-accent-light" aria-hidden>{step}</span>{title}
-        </span>
+        <span className="text-sm font-medium text-white/80">{title}</span>
         {action}
       </div>
       {children}
@@ -607,7 +604,7 @@ function Step({ children, onClick, disabled, label }: { children: React.ReactNod
 function FitInfo({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
   return (
     <div>
-      <span className="eyebrow block !text-[9px] text-white/55">{label}</span>
+      <span className="eyebrow block !text-xs text-white/55">{label}</span>
       <span className={`mt-0.5 block font-mono text-sm ${warn ? 'text-[#f0a49e]' : 'text-white/85'}`}>{value}</span>
     </div>
   )
@@ -628,13 +625,13 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 }
 
 function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="eyebrow rounded-full border border-white/15 bg-ink/60 px-3 py-1.5 !text-[10px] text-white/75 backdrop-blur">{children}</span>
+  return <span className="eyebrow rounded-full border border-white/15 bg-ink/60 px-3 py-1.5 !text-xs text-white/75 backdrop-blur">{children}</span>
 }
 
 function Metric({ label, value, highlight = false, className = '', note }: { label: string; value: string; highlight?: boolean; className?: string; note?: string }) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <dt className="eyebrow !text-[9px] text-white/50">{label}</dt>
+      <dt className="eyebrow !text-xs text-white/50">{label}</dt>
       <dd className="mt-1">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span

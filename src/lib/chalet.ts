@@ -53,7 +53,9 @@ export const CHALET_DEFAULT: ChaletState = {
 
 type Store = ChaletState & ChaletUi
 
-let state: Store = { ...CHALET_DEFAULT, ...readUrl(), step: 'modelo', mood: 'golden', exploded: false, buildId: 0, touched: false }
+const fromUrl = readUrl()
+// um link compartilhado já é um projeto escolhido: conta como configurado para o formulário
+let state: Store = { ...CHALET_DEFAULT, ...fromUrl, step: 'modelo', mood: 'golden', exploded: false, buildId: 0, touched: Object.keys(fromUrl).length > 0 }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 

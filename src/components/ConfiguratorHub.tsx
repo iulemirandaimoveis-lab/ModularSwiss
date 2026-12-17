@@ -6,20 +6,23 @@ import Configurator from './Configurator'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { configModeStore, useConfigMode, type ConfigMode } from '../lib/configMode'
+import { RESERVATIONS_ENABLED } from '../lib/reservations'
 import { EASE } from '../lib/motion'
 
-const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; detail: string }[] = [
+const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; short: string; detail: string }[] = [
   {
     id: 'linhas',
     icon: Layers3,
     title: 'Linhas Quadrados e Chalés',
-    detail: 'Projetos assinados para 1, 2 ou 4 lotes. Silhueta, materiais, tecnologia e identidade em 3D.',
+    short: 'Projetos prontos para personalizar',
+    detail: 'Projetos prontos para personalizar em 3D: silhueta, materiais, tecnologia e identidade.',
   },
   {
     id: 'lote',
     icon: MapPinned,
     title: 'Sob medida no seu lote',
-    detail: `Escolha o lote real na planta (${PLANNED_DEVELOPMENTS.map((d) => d.name).join(', ')}) e componha módulo a módulo, com pré-reserva.`,
+    short: 'Escolha o lote na planta real',
+    detail: `Escolha o lote na planta real (${PLANNED_DEVELOPMENTS.map((d) => d.name).join(' ou ')}) e componha módulo a módulo${RESERVATIONS_ENABLED ? ', com pré-reserva' : ''}.`,
   },
 ]
 
@@ -30,9 +33,9 @@ const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; detail: stri
 export default function ConfiguratorHub() {
   const mode = useConfigMode()
 
-  // links antigos (#chales / #atelier) continuam abrindo as linhas
+  // links antigos (#chales) continuam abrindo as linhas
   useEffect(() => {
-    if (window.location.hash === '#chales' || window.location.hash === '#atelier') configModeStore.set('linhas')
+    if (window.location.hash === '#chales') configModeStore.set('linhas')
   }, [])
 
   return (
@@ -72,7 +75,10 @@ export default function ConfiguratorHub() {
                 </span>
                 <span className="relative">
                   <span className="block text-sm font-semibold leading-tight tracking-tight md:text-lg">{m.title}</span>
-                  <span className={`mt-1 hidden text-sm leading-snug sm:block ${on ? 'text-ink/70' : 'text-white/60'}`}>{m.detail}</span>
+                  <span className={`mt-1 block text-xs leading-snug sm:text-sm ${on ? 'text-ink/70' : 'text-white/60'}`}>
+                    <span className="sm:hidden">{m.short}</span>
+                    <span className="hidden sm:inline">{m.detail}</span>
+                  </span>
                 </span>
               </button>
             )

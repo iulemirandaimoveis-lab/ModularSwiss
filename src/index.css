@@ -45,7 +45,7 @@
 }
 
 @utility container-x { @apply mx-auto w-full max-w-[1440px] px-5 md:px-10; }
-@utility eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.18em]; }
+@utility eyebrow { @apply text-[13px] font-medium leading-snug tracking-[-0.005em]; }
 @utility display { @apply font-semibold tracking-[-0.045em] leading-[0.88]; }
 @utility btn {
   @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss;
@@ -78,11 +78,8 @@ html.lenis, html.lenis body { height: auto; }
   background-size: calc(100% / 12) 100%;
 }
 
-@keyframes marquee { to { transform: translateX(-50%); } }
-.marquee { animation: marquee 40s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 

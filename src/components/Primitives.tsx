@@ -1,4 +1,4 @@
-import { motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { EASE } from '../lib/motion'
 
@@ -21,15 +21,19 @@ export function Reveal({
 
 /** Título que sobe linha a linha, com máscara — tipografia cinética */
 export function SplitTitle({ lines, className, delay = 0 }: { lines: ReactNode[]; className?: string; delay?: number }) {
+  // observa o título inteiro, não cada linha: a linha deslocada fica recortada pelo overflow e o
+  // IntersectionObserver não a enxerga, o que deixava linhas invisíveis no celular
+  const ref = useRef<HTMLSpanElement>(null)
+  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
+  const reduce = useReducedMotion()
   return (
-    <span className={className}>
+    <span ref={ref} className={className}>
       {lines.map((line, i) => (
         <span key={i} className="block overflow-hidden pb-[0.06em]">
           <motion.span
             className="block"
-            initial={{ y: '105%' }}
-            whileInView={{ y: '0%' }}
-            viewport={{ once: true }}
+            initial={reduce ? false : { y: '105%' }}
+            animate={inView || reduce ? { y: '0%' } : undefined}
             transition={{ duration: 1.1, ease: EASE, delay: delay + i * 0.09 }}
           >
             {line}
