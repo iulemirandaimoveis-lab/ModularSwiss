@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLenis } from 'lenis/react'
-import { Mail } from 'lucide-react'
+import { Mail, UserRound } from 'lucide-react'
 import { Logo, SwissCross } from './Primitives'
 import { EASE } from '../lib/motion'
 import { SITE } from '../lib/site'
@@ -146,6 +146,14 @@ export default function Nav() {
           </nav>
           <div className="flex items-center gap-3">
             <a
+              href="/obra/"
+              className={`hidden items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] transition-colors duration-300 md:inline-flex ${
+                dark ? 'border-white/20 text-white/80 hover:border-white/60 hover:text-white' : 'border-ink/15 text-ink/75 hover:border-ink/50 hover:text-ink'
+              } ${open ? 'md:hidden' : ''}`}
+            >
+              <UserRound size={15} /> Minha obra
+            </a>
+            <a
               href="#contato"
               className={`btn-primary hidden !py-2.5 !px-5 sm:inline-flex ${dark ? 'hover:!bg-paper hover:!text-ink' : ''} ${open ? 'sm:hidden' : ''}`}
             >
@@ -239,6 +247,9 @@ export default function Nav() {
                 transition={{ delay: 0.5, duration: 0.7, ease: EASE }}
                 className="mt-auto pt-10"
               >
+                <a href="/obra/" className="mb-3 flex w-full items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm text-white/80 hover:border-white/60 hover:text-white">
+                  <UserRound size={16} /> Minha obra · área do cliente
+                </a>
                 <a
                   href="#contato"
                   onClick={(e) => go(e, '#contato')}

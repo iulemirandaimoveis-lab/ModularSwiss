@@ -31,6 +31,7 @@ function seo(siteUrl: string): Plugin {
         source: `User-agent: *
 Allow: /
 Disallow: /portal/
+Disallow: /obra/
 
 Sitemap: ${siteUrl}/sitemap.xml
 `,
@@ -51,10 +52,11 @@ export default defineConfig(({ mode }) => {
       // three.js/R3F ficam em chunks carregados sob demanda (SceneSlot)
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
-        // multipágina: site institucional + portal de gestão (/portal/), bundles independentes
+        // multipágina: site institucional + portal de gestão (/portal/) + acompanhamento de obra (/obra/), bundles independentes
         input: {
           site: resolve(import.meta.dirname, 'index.html'),
           portal: resolve(import.meta.dirname, 'portal/index.html'),
+          obra: resolve(import.meta.dirname, 'obra/index.html'),
         },
         output: {
           // runtime compartilhado site/portal com nome legível na análise de bundle (antes saía como "palette")

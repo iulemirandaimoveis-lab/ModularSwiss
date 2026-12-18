@@ -38,6 +38,15 @@
   --color-surface: #FCFCFB;
   --color-amber: #8A5A00;
 
+  /* Minha obra (área do cliente): sala de controle em grafite, sinal em sálvia */
+  --color-void: #0D1112;
+  --color-deck: #141A1B;
+  --color-deck-2: #1A2223;
+  --color-rule: #26302F;
+  --color-signal: #9FD3B4;
+  --color-ochre: #E0B66A;
+  --color-sky: #7DB7E8;
+
   --font-sans: "Inter Tight Variable", "Inter Tight Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
@@ -119,4 +128,32 @@ html.lenis, html.lenis body { height: auto; }
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-8px); }
   40%, 80% { transform: translateX(8px); }
+}
+
+/* ---------- Minha obra (área do cliente) ---------- */
+.portal-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.portal-scroll::-webkit-scrollbar-thumb { background: #26302F; border-radius: 8px; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+input[type='range'].scrub { -webkit-appearance: none; appearance: none; background: transparent; height: 28px; }
+input[type='range'].scrub::-webkit-slider-runnable-track { height: 2px; background: transparent; }
+input[type='range'].scrub::-moz-range-track { height: 2px; background: transparent; }
+input[type='range'].scrub::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 28px; margin-top: -13px; border-radius: 3px;
+  background: #F2F2F0; box-shadow: 0 0 0 4px rgb(159 211 180 / 0.25); cursor: ew-resize;
+}
+input[type='range'].scrub::-moz-range-thumb {
+  width: 14px; height: 28px; border-radius: 3px; border: 0; background: #F2F2F0;
+  box-shadow: 0 0 0 4px rgb(159 211 180 / 0.25); cursor: ew-resize;
+}
+
+@keyframes pulse-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
+.live-dot { position: relative; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: pulse-ring 1.8s ease-out infinite; }
+
+@keyframes scanline { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+.cam-scan { animation: scanline 4.5s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after, .cam-scan { animation: none; }
 }

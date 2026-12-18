@@ -25,6 +25,25 @@ com configurador 3D em tempo real e captação qualificada de leads.
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.
 
+## Minha obra · área do cliente (`/obra/`)
+
+Demonstração da área logada em que o comprador acompanha a própria obra. Acesso pelo botão **Minha obra** no menu.
+Página própria (`obra/index.html` → `src/obra/`), com bundle independente, como o Host OS em `/portal/`. Abas por hash (`/obra/#/monitor`). Fora do índice via `robots.txt`.
+
+| Área | O que mostra |
+|---|---|
+| Visão geral | **Gêmeo digital 3D**: cada módulo assume o estado do dia (em projeto, na fábrica, em transporte, montado); linha do tempo arrastável reconstrói a obra; % executado × previsto, próximo marco, feed ao vivo, cronograma |
+| Evolução da obra | Comparador projeto × canteiro, diário de obra, vistoria técnica com tolerâncias, agendamento de visita |
+| Monitoramento | Câmera com detecções de segurança (EPI, pessoas em altura), 6 sensores IoT com leitura contínua, clima com janela de içamento, rota fábrica → canteiro, rastreamento RFID por módulo |
+| Documentos | Contratos, projetos, licenças e laudos com selo SHA-256, filtro e busca, fluxo de assinatura |
+| Financeiro | Pagamentos liberados por marco físico vistoriado; pago × executado |
+| Copiloto | Assistente que responde sobre prazo, módulos, pagamentos e mudanças, citando as fontes |
+
+**Todos os dados são fictícios** (`src/obra/data.ts`) e o portal sinaliza isso na interface. Para produção, `data.ts`
+vira uma camada de API: ERP de obra (cronograma/medições), MES da fábrica e RFID (módulos), gateway IoT (sensores),
+VMS com visão computacional (câmeras), GED com assinatura ICP-Brasil/gov.br (documentos) e LLM com RAG somente-leitura (copiloto).
+O login é simulado: em produção, gov.br/OIDC com MFA e autorização por contrato.
+
 ## Marca e empreendimento
 
 - **Identidade:** paleta oficial (`#1A1D1F` grafite, `#4B4F52`, `#A6AAAD` prata, `#2E4B3F` verde-floresta, `#B71C1C` vermelho suíço)
