@@ -3,16 +3,18 @@ import { chaletDoc } from '../lib/studyShare'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
-  AlertTriangle, Check, ChevronLeft, ChevronRight, Info, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, SunDim, Sunset,
+  AlertTriangle, Check, ChevronLeft, ChevronRight, Info, LandPlot, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, SunDim, Sunset,
 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
+import { chaletLayout, clearances, type ChaletLayout } from '../lib/chaletLayout'
+import type { ImplantLevel } from '../lib/siteGeo'
 import { SwissCross } from './Primitives'
 import {
   ALL_MODELS, BRAND_ACCENTS, CHALET_STEPS, LINES, CLADDINGS, FRAMES, GLASSES, LANDSCAPES, LEDS, MOODS, ROOFS, SILHOUETTES, STONES, TECH,
   type ChaletStepId, type MoodId, type Swatched,
   roomsText, modelNeed, type ChaletModel,
 } from '../data/chalets'
-import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, techSpec, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState, type Fit, type LotInfo } from '../lib/chalet'
+import { activeTech, buildCode, chaletEstimate, chaletStore, techSpec, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState, type Fit, type LotInfo } from '../lib/chalet'
 import { EASE } from '../lib/motion'
 import { brl, compactBrl } from '../lib/site'
 
@@ -35,7 +37,7 @@ export default function ChaletAtelier() {
 
   const rail = useRef<HTMLElement>(null)
   const go = (i: number) => {
-    chaletStore.ui({ step: CHALET_STEPS[(i + CHALET_STEPS.length) % CHALET_STEPS.length].id, exploded: false })
+    chaletStore.ui({ step: CHALET_STEPS[(i + CHALET_STEPS.length) % CHALET_STEPS.length].id, exploded: false, plan: false })
     // no celular o painel muda de altura: se o trilho ficou acima da tela, a pessoa volta ao início da nova etapa
     const el = rail.current
     if (el && window.innerWidth < 1024 && el.getBoundingClientRect().top < 0) {
@@ -98,7 +100,15 @@ export default function ChaletAtelier() {
 
             {/* barra de ferramentas */}
             <div className="absolute left-5 right-5 top-4 z-10 flex flex-wrap items-center justify-start gap-2 md:left-auto md:right-7 md:top-7 md:justify-end lg:right-[436px]">
-              <div className="flex rounded-full border border-white/15 bg-ink/60 p-1 backdrop-blur-md" role="radiogroup" aria-label="Luz da cena">
+              {/* celular: um botão só alterna a luz (a barra cabe em uma linha, sem cobrir o título) */}
+              <Tool
+                label={`Luz da cena: ${MOODS.find((m) => m.id === s.mood)?.name}. Trocar`}
+                onClick={() => chaletStore.ui({ mood: MOODS[(MOODS.findIndex((m) => m.id === s.mood) + 1) % MOODS.length].id })}
+                className="sm:hidden"
+              >
+                {MOOD_ICON[s.mood]}
+              </Tool>
+              <div className="hidden rounded-full border border-white/15 bg-ink/60 p-1 backdrop-blur-md sm:flex" role="radiogroup" aria-label="Luz da cena">
                 {MOODS.map((m) => (
                   <button key={m.id} role="radio" aria-checked={s.mood === m.id} title={m.name} aria-label={m.name} onClick={() => chaletStore.ui({ mood: m.id })} className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors ${s.mood === m.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
                     {s.mood === m.id && <motion.span layoutId="mood-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
@@ -106,7 +116,8 @@ export default function ChaletAtelier() {
                   </button>
                 ))}
               </div>
-              <Tool label={s.exploded ? 'Fechar a casa' : 'Ver a casa por dentro'} active={s.exploded} onClick={() => chaletStore.ui({ exploded: !s.exploded })}><Layers size={15} /></Tool>
+              <Tool label={s.exploded ? 'Fechar a casa' : 'Ver a casa por dentro'} active={s.exploded} onClick={() => chaletStore.ui({ exploded: !s.exploded, plan: false })}><Layers size={15} /></Tool>
+              <Tool label={s.plan ? 'Voltar à vista da casa' : 'Ver a implantação no terreno'} active={s.plan} onClick={() => chaletStore.ui({ plan: !s.plan, exploded: false })}><LandPlot size={15} /></Tool>
               <Tool label="Remontar" onClick={() => chaletStore.rebuild()}><RotateCcw size={15} /></Tool>
               <Tool label={copied ? 'Link copiado' : 'Copiar link desta configuração'} active={copied} onClick={share}>{copied ? <Check size={15} /> : <Link2 size={15} />}</Tool>
               <Tool label={full ? 'Sair da tela cheia' : 'Tela cheia'} onClick={toggleFull} className="hidden md:grid">{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</Tool>
@@ -210,11 +221,12 @@ const STEP_TITLES: Record<ChaletStepId, string> = {
 /* ------------------------------------------------------------------ */
 
 function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string }) {
+  const lay = useMemo(() => chaletLayout(e, activeTech(s)), [e, s])
   switch (step) {
     case 'modelo':
       return (
         <div className="space-y-6">
-          <TerrainCard e={e} />
+          <TerrainCard e={e} lay={lay} />
           {LINES.map((l) => (
             <div key={l.id}>
               <div className="flex items-baseline justify-between gap-3">
@@ -511,8 +523,18 @@ function BoxGlyph({ id }: { id: string }) {
 }
 
 /** resumo do terreno no topo da etapa Projeto: de onde vêm as medidas e como trocar */
-function TerrainCard({ e }: { e: ReturnType<typeof chaletEstimate> }) {
+const IMPLANT_TONE: Record<ImplantLevel, string> = { recuos: '#8fd0a8', divisa: '#cfd89a', lote: '#f2c46d', excede: '#f0a49e' }
+const IMPLANT_SHORT: Record<ImplantLevel, string> = {
+  recuos: 'Implantada dentro dos recuos',
+  divisa: 'Laterais abaixo do recuo de estudo',
+  lote: 'Cabe só sem os recuos de estudo',
+  excede: 'Passa das divisas do terreno',
+}
+
+function TerrainCard({ e, lay }: { e: ReturnType<typeof chaletEstimate>; lay: ChaletLayout }) {
   const lot = e.lot
+  const imp = lay.implant.level
+  const c = clearances(lay)
   const own = e.terrain.id === 'proprio'
   const where = own ? (lot.real ? e.terrain.kind : 'Terreno próprio') : e.terrain.name
   const source = lot.real ? (own ? 'medidas informadas por você' : 'lote escolhido no mapa') : own ? 'informe as medidas para um estudo exato' : 'lote-padrão, escolha o seu no mapa'
@@ -534,7 +556,50 @@ function TerrainCard({ e }: { e: ReturnType<typeof chaletEstimate> }) {
           {lot.real ? 'Alterar' : own ? 'Informar' : 'Escolher lote'}
         </a>
       </div>
+      <button
+        type="button"
+        onClick={() => chaletStore.ui({ plan: true, exploded: false })}
+        className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 px-3 py-2.5 text-left transition-colors hover:border-white/30"
+      >
+        <ImplantGlyph lay={lay} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-medium" style={{ color: IMPLANT_TONE[imp] }}>{IMPLANT_SHORT[imp]}</span>
+          <span className="block text-[11px] leading-snug text-white/60">
+            {imp === 'excede' ? 'O estudo técnico ajusta o projeto ou soma lotes' : `Frente ${fm(c.frente)}, fundos ${fm(c.fundos)}, laterais ${fm(c.esquerda)} e ${fm(c.direita)}`}
+            {imp !== 'excede' && lay.yardNotes.length > 0 && <span className="block text-white/50">Lazer adaptado: {lay.yardNotes.join('; ')}</span>}
+          </span>
+        </span>
+        <LandPlot size={15} className="shrink-0 text-white/60" aria-hidden />
+        <span className="sr-only">Ver a implantação no terreno</span>
+      </button>
     </div>
+  )
+}
+
+const fm = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} m`
+
+/** planta mínima: o contorno real do terreno, a faixa dos recuos e a casa onde ela foi implantada */
+function ImplantGlyph({ lay }: { lay: ChaletLayout }) {
+  const { site, implant, body } = lay
+  const xs = site.hull.map((p) => p[0])
+  const zs = site.hull.map((p) => p[1])
+  const x0 = Math.min(...xs)
+  const z1 = Math.max(...zs)
+  const k = Math.min(40 / site.w, 40 / site.d)
+  // planta com a rua embaixo: x da cena → x do svg; z (rua em z máximo) → y crescente para baixo
+  const pt = (x: number, z: number) => `${(2 + (x - x0) * k + (40 - site.w * k) / 2).toFixed(1)},${(2 + (z1 - z) * k + (40 - site.d * k) / 2).toFixed(1)}`
+  const poly = (p: [number, number][]) => p.map(([x, z]) => pt(x, z)).join(' ')
+  const [ax, az] = implant.at
+  return (
+    <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0" aria-hidden>
+      <polygon points={poly(site.hull)} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.55)" strokeWidth={1} strokeLinejoin="round" />
+      {implant.guide && <polygon points={poly(implant.guide)} fill="none" stroke="#E8C07A" strokeWidth={0.8} strokeDasharray="1.6 1.2" />}
+      <polygon
+        points={poly([[body.x0 + ax, body.z0 + az], [body.x1 + ax, body.z0 + az], [body.x1 + ax, body.z1 + az], [body.x0 + ax, body.z1 + az]])}
+        fill="var(--brand)"
+        style={{ filter: 'brightness(1.5)' }}
+      />
+    </svg>
   )
 }
 
@@ -542,8 +607,8 @@ const FIT_TONE: Record<Fit['kind'], string> = { cabe: '#8fd0a8', ajuste: '#f2c46
 
 /** cartão de um projeto da coleção, com o encaixe no terreno atual */
 function ModelCard({ m, s, on }: { m: ChaletModel; s: ChaletState; on: boolean }) {
-  const lot = lotInfo({ ...s, model: m.id })
   const est = chaletEstimate({ ...s, model: m.id, line: m.line })
+  const lot = est.lot
   const need = modelNeed(m)
   return (
     <Card on={on} onClick={() => chaletStore.pickModel(m.id)}>

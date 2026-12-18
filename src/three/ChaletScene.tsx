@@ -3,7 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, OrbitControls, PerspectiveCamera, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitImpl } from 'three-stdlib'
-import ChaletModel, { chaletLayout } from './ChaletModel'
+import ChaletModel from './ChaletModel'
+import { chaletLayout } from '../lib/chaletLayout'
+import type { Box } from '../lib/siteGeo'
 import { Lot, Mountains, SkyDome } from './ChaletEnv'
 import { MOODS } from './chaletMoods'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
@@ -31,6 +33,12 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
   const tech = useMemo(() => activeTech(s), [s])
   const mood = MOODS[s.mood]
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
+  // vista de implantação: enquadra o terreno e a casa (que pode passar das divisas)
+  const planBox = useMemo(() => {
+    const b = lay.lotBox
+    const h = lay.body
+    return { x0: Math.min(b.x0, h.x0), x1: Math.max(b.x1, h.x1), z0: Math.min(b.z0, h.z0), z1: Math.max(b.z1, h.z1) + 5 }
+  }, [lay])
   const host = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(host)
   // WebGL na CPU (SwiftShader/llvmpipe: aceleração desligada, VM, CI) rodava esta cena a ~4 fps com quadros
@@ -57,7 +65,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       <CaptureBridge bg={mood.horizon} />
       <fog attach="fog" args={[mood.horizon, mood.fog[0], mood.fog[1]]} />
       <PerspectiveCamera makeDefault fov={34} near={0.5} far={600} position={[80, 60, 90]} />
-      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} fog={mood.fog} />
+      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} plan={s.plan ? planBox : null} still={still} model={s.model} fog={mood.fog} />
 
       <SkyDome top={mood.top} horizon={mood.horizon} />
       {mood.stars && <Stars radius={260} depth={40} count={software ? 600 : 2500} factor={5} fade speed={software ? 0 : 0.4} />}
@@ -91,8 +99,15 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         <circleGeometry args={[240, 64]} />
         <meshStandardMaterial color={mood.ground} roughness={1} />
       </mesh>
-      <Lot w={lay.lotW} d={lay.lotD} units={e.lot.units} realW={e.lot.w} realD={e.lot.d} color={mood.lot} showDims={s.step === 'modelo' && !s.exploded} gated={e.terrain.gated} />
-      <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
+      <Lot
+        lay={lay}
+        units={e.lot.units}
+        color={mood.lot}
+        dims={s.plan ? 'planta' : s.step === 'modelo' && !s.exploded ? 'resumo' : 'off'}
+        title={[e.lot.real ? e.lot.label : `${e.terrain.name}, ${e.lot.label}`, `${e.lot.size}, ${e.lot.area.toLocaleString('pt-BR')} m²`]}
+        gated={e.terrain.gated}
+      />
+      <ContactShadows position-y={0.012} opacity={0.55} scale={Math.min(90, lay.width + 26)} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
 
       {software && <Settle deps={[s, lay, still]} />}
       <ChaletModel
@@ -115,7 +130,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
  * Diretor de câmera: cada etapa tem um enquadramento cinematográfico.
  * A câmera voa até ele; se o usuário girar, a transição cede o controle.
  */
-function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; still: boolean; model: string; fog: [number, number] }) {
+function Director({ step, span, plan, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; plan: Box | null; still: boolean; model: string; fog: [number, number] }) {
   const controls = useRef<OrbitImpl>(null)
 
   // OrbitControls força touch-action: none no elemento de eventos; no celular a página precisa
@@ -139,6 +154,21 @@ function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exp
   const autoIdle = useRef(0)
 
   const goal = useMemo(() => {
+    if (plan) {
+      // implantação: de cima, levemente inclinada para a rua, enquadrando o terreno inteiro (até 140 m)
+      const cx = (plan.x0 + plan.x1) / 2
+      const cz = (plan.z0 + plan.z1) / 2
+      const aspect = Math.max(0.5, size.width / Math.max(1, size.height))
+      const w = Math.min(140, plan.x1 - plan.x0 + 10)
+      const dd = Math.min(140, plan.z1 - plan.z0 + 12)
+      // fov vertical 34°: distância para caber a profundidade (altura) e a largura (pela proporção da tela)
+      const t = Math.tan((34 * Math.PI) / 360)
+      // margem para os painéis sobre a cena (título no alto, métricas e etapas embaixo): o terreno sobe
+      // um pouco na tela e fica com folga em volta
+      const dist = Math.max(dd / (2 * t), w / (2 * t * aspect)) * 1.32
+      const tz = cz + dd * 0.1
+      return { pos: new THREE.Vector3(cx, dist * 0.96, tz + dist * 0.28), target: new THREE.Vector3(cx, 0, tz) }
+    }
     const sh = SHOTS[step]
     const aspect = Math.max(0.6, size.width / Math.max(1, size.height))
     // retrato: afasta só o necessário para a largura caber (antes afastava demais e a névoa apagava a casa)
@@ -146,7 +176,7 @@ function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exp
     const d = base * sh.d
     const pos = new THREE.Vector3(Math.sin(sh.az) * Math.cos(sh.el) * d, Math.sin(sh.el) * d + 1.2, Math.cos(sh.az) * Math.cos(sh.el) * d + sh.tz)
     return { pos, target: new THREE.Vector3(0, sh.ty, sh.tz - 1.5) }
-  }, [step, span, size.width, size.height])
+  }, [step, span, plan, size.width, size.height])
 
   useEffect(() => {
     flight.current.active = true
@@ -201,7 +231,7 @@ function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exp
     }
     // na ficha, giro lento contínuo (showroom)
     autoIdle.current += dt
-    c.autoRotate = step === 'ficha' && !f.active && autoIdle.current > 1.5
+    c.autoRotate = step === 'ficha' && !plan && !f.active && autoIdle.current > 1.5
     c.update()
   })
 
@@ -213,12 +243,12 @@ function Director({ step, span, still, model, fog }: { step: ChaletStepId | 'exp
       enableZoom={zoomable}
       zoomSpeed={0.8}
       minDistance={span * 0.45 + 8}
-      maxDistance={(span * 1.25 + 14) * 3.2}
+      maxDistance={Math.max((span * 1.25 + 14) * 3.2, plan ? goal.pos.distanceTo(goal.target) * 1.4 : 0)}
       enableDamping
       dampingFactor={0.08}
       rotateSpeed={0.55}
       autoRotateSpeed={0.5}
-      minPolarAngle={0.15}
+      minPolarAngle={plan ? 0 : 0.15}
       maxPolarAngle={1.48}
     />
   )

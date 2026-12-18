@@ -77,6 +77,19 @@ test('P0 · planta real: buscar lote → terreno aplicado → anexado ao formul�
   await expect(page.locator('#contato form').getByText(/Bougainvillea, Quadra 27, lote 05/)).toBeVisible()
 })
 
+test('P0 · lote real: implantação no contorno da planta, com afastamentos e vista de cima', async ({ page }) => {
+  await pickLot(page, 'quadra 27 lote 5')
+  const atelier = page.getByLabel('Atelier de configuração')
+  await atelier.scrollIntoViewIfNeeded()
+  await atelier.getByRole('button', { name: /^Chalé Refúgio/ }).click()
+  // o cartão do terreno traz o resultado da implantação real e os afastamentos medidos
+  const card = atelier.getByRole('button', { name: /Implantada dentro dos recuos.*Ver a implantação no terreno/ })
+  await expect(card).toBeVisible()
+  await expect(card).toContainText(/Frente \d+(,\d)? m, fundos \d+(,\d)? m, laterais/)
+  await card.click()
+  await expect(page.getByRole('button', { name: 'Voltar à vista da casa' })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('P0 · Alto Bellevue: lote real → coleção completa (Quadrados e Chalés) com o encaixe de cada projeto', async ({ page }) => {
   await openTerrain(page, 'alto-bellevue')
   await expect(page.getByRole('img', { name: /Planta do loteamento Alto Bellevue/ })).toBeVisible()

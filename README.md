@@ -110,6 +110,14 @@ Uma jornada só, do terreno ao estudo enviado (`src/components/ConfiguratorHub.t
    Chalés). Cada cartão mostra se o projeto cabe no terreno escolhido (`fitOf`, as duas orientações, tolerância de 0,3 m).
 
 Sem lote escolhido, o estudo usa a composição de lotes-padrão do empreendimento (`lotsFor`) e avisa isso no resumo e no PDF.
+
+**Implantação real do lote** (`src/lib/siteGeo.ts`, `src/lib/chaletLayout.ts`): o lote escolhido na planta (ou as medidas de
+cada lado em "Meu terreno") vira o contorno exato no 3D, orientado pela frente (calçada) e com divisas internas quando a
+composição soma lotes vizinhos. A casa é implantada por níveis — dentro dos recuos de estudo (frente 4 m, fundos 2 m,
+laterais 1,5 m) → afastamento lateral reduzido → dentro do lote → excede — e o deck e a piscina se adaptam (deck mais curto,
+piscina nos fundos ou na lateral) quando o lote não comporta o lazer do catálogo. O botão "Ver a implantação no terreno"
+mostra a vista de cima com cotas de cada lado e a faixa de recuo; o cartão do terreno, o resumo e o PDF trazem o nível de
+implantação e os afastamentos medidos. O contorno do lote segue no link `?chale=` (validado: 3 a 24 pontos, ±150 m).
 `?planta=bougainville|alto-bellevue|proprio` abre o terreno; `?chale=` reabre o projeto inteiro (com o lote); links antigos
 (`?estudo=`, `?modo=`, `#chales`, `#palco-3d`) continuam funcionando.
 

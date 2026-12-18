@@ -46,6 +46,11 @@ export interface SelectedLot {
   /** preço de tabela somado dos lotes (R$), quando informado na planilha */
   price?: number
   own?: OwnLot
+  /**
+   * contorno real de cada lote da composição no sistema local do terreno (metros; x para a direita
+   * de quem olha da rua, z em direção à rua), extraído da planta; ausente em links antigos
+   */
+  parts?: [number, number][][]
 }
 
 /** "Bougainvillea, Quadra 27, lote 05" ou "Terreno próprio em Garanhuns, PE" */
@@ -73,7 +78,23 @@ export function packLot(l: SelectedLot): unknown[] {
     const o = l.own
     return ['p', o.front, o.back, o.left, o.right, o.deedArea ?? 0, o.corner ? 1 : 0, o.slope, o.city, o.address ?? '', o.registry ?? '', o.office ?? '']
   }
-  return ['d', l.dev, l.q, l.ns, l.w, l.d, l.area, l.status ?? '', l.price ?? 0]
+  return ['d', l.dev, l.q, l.ns, l.w, l.d, l.area, l.status ?? '', l.price ?? 0, l.parts ?? 0]
+}
+
+/** contornos vindos de um link: no máximo 4 lotes de até 24 vértices, dentro de ±150 m */
+function readParts(v: unknown, n: number): [number, number][][] | null {
+  if (!Array.isArray(v) || v.length !== n) return null
+  const out: [number, number][][] = []
+  for (const poly of v) {
+    if (!Array.isArray(poly) || poly.length < 3 || poly.length > 24) return null
+    const pts: [number, number][] = []
+    for (const p of poly) {
+      if (!Array.isArray(p) || p.length !== 2 || !isNum(p[0], -150, 150) || !isNum(p[1], -150, 150)) return null
+      pts.push([p[0], p[1]])
+    }
+    out.push(pts)
+  }
+  return out
 }
 
 const isNum = (x: unknown, min: number, max: number): x is number => typeof x === 'number' && Number.isFinite(x) && x >= min && x <= max
@@ -98,7 +119,7 @@ export function unpackLot(v: unknown): SelectedLot | null {
     return toSelectedLot(own)
   }
   if (v[0] === 'd') {
-    const [, dev, q, ns, w, d, area, status, price] = v
+    const [, dev, q, ns, w, d, area, status, price, parts] = v
     if (typeof dev !== 'string' || dev === OWN_LOT || !getDevelopment(dev)?.plan) return null
     if (typeof q !== 'string' || !/^[0-9A-Za-z]{1,4}$/.test(q)) return null
     if (!Array.isArray(ns) || !ns.length || ns.length > 4 || !ns.every((n) => Number.isInteger(n) && n > 0 && n < 1000)) return null
@@ -107,6 +128,7 @@ export function unpackLot(v: unknown): SelectedLot | null {
       dev, q, ns: ns as number[], w, d, area,
       ...(STATUSES.includes(status as LotStatus) ? { status: status as LotStatus } : {}),
       ...(isNum(price, 1, 100_000_000) ? { price } : {}),
+      ...(readParts(parts, ns.length) ? { parts: readParts(parts, ns.length)! } : {}),
     }
   }
   return null

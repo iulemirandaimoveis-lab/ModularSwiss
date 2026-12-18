@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, PerspectiveCamera } from '@react-three/drei'
 import * as THREE from 'three'
-import ChaletModel, { chaletLayout } from './ChaletModel'
+import ChaletModel from './ChaletModel'
+import { chaletLayout } from '../lib/chaletLayout'
 import { activeTech, CHALET_DEFAULT, chaletEstimate, type ChaletState } from '../lib/chalet'
 import type { HeroAct } from '../lib/heroShow'
 import { HERO_PACE } from '../lib/heroShow'
@@ -102,11 +103,11 @@ export default function HeroStage({ act, buildId, exploded, still, paused, onRea
           <circleGeometry args={[200, 64]} />
           <meshStandardMaterial color={PAPER} roughness={1} />
         </mesh>
-        <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
-          <planeGeometry args={[lay.lotW, lay.lotD]} />
+        <mesh rotation-x={-Math.PI / 2} position={[(lay.lotBox.x0 + lay.lotBox.x1) / 2, 0, (lay.lotBox.z0 + lay.lotBox.z1) / 2]} receiveShadow>
+          <planeGeometry args={[lay.lotBox.x1 - lay.lotBox.x0, lay.lotBox.z1 - lay.lotBox.z0]} />
           <meshStandardMaterial color="#E2E3DF" roughness={1} />
         </mesh>
-        <ContactShadows position-y={0.01} opacity={0.4} scale={lay.lotW + 24} blur={2.8} far={10} resolution={high ? 512 : 256} frames={frozen ? 1 : Infinity} color="#3A3A36" />
+        <ContactShadows position-y={0.01} opacity={0.4} scale={Math.min(90, lay.width + 28)} blur={2.8} far={10} resolution={high ? 512 : 256} frames={frozen ? 1 : Infinity} color="#3A3A36" />
 
         {software && <Settle deps={[act.model, buildId, exploded]} />}
         <ChaletModel

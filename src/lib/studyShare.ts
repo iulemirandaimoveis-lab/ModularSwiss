@@ -5,6 +5,8 @@ import { SLOPE_LABEL } from './plot'
 import { SITE, brl, compactBrl } from './site'
 import { activeTech, buildCode, chaletEstimate, shareUrl, type ChaletState } from './chalet'
 import { TECH } from '../data/chalets'
+import { chaletLayout, clearanceText, clearances } from './chaletLayout'
+import { IMPLANT_TEXT } from './siteGeo'
 
 /**
  * Conteúdo do estudo para quem recebe (comercial) e para quem envia (cliente): a mensagem pronta
@@ -82,6 +84,11 @@ export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
     )
   }
   terrain.rows.push(['Encaixe do projeto', `${e.lot.fit.label}. ${e.lot.fit.detail}`])
+  // implantação no contorno real (planta ou divisas informadas), com os recuos de estudo
+  const lay = chaletLayout(e, activeTech(s))
+  const level = lay.implant.level
+  terrain.rows.push(['Implantação', level === 'excede' ? IMPLANT_TEXT.excede : `${IMPLANT_TEXT[level]}. Afastamentos da casa: ${clearanceText(clearances(lay))}`])
+  if (lay.yardNotes.length) terrain.rows.push(['Lazer no terreno', `${lay.yardNotes.join('; ')}.`.replace(/^./, (c) => c.toUpperCase())])
   if (e.occupancy !== null) terrain.rows.push(['Taxa de ocupação', `${e.occupancy}% (máx. ${Math.round(LOT_RULES.maxOccupancy * 100)}%)`])
   const project: StudySection = {
     title: 'Projeto',
@@ -99,6 +106,7 @@ export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
   if (!e.lot.real && !e.lot.verified && s.terrain !== OWN_LOT) warnings.push('Lote ainda não escolhido: o estudo usa o lote mediano do empreendimento.')
   if (s.terrain === OWN_LOT && !lot) warnings.push('Medidas do terreno não informadas: o estudo usa o terreno de referência do projeto.')
   if (e.lot.fit.kind !== 'cabe') warnings.push(`${e.lot.fit.label}: ${e.lot.fit.detail}`)
+  else if (level === 'lote' || level === 'excede') warnings.push(IMPLANT_TEXT[level])
   if (lot?.own && lot.own.slope !== 'plano') warnings.push(`Terreno em ${SLOPE_LABEL[lot.own.slope].toLowerCase()}: fundação e contenção avaliadas na visita técnica.`)
   return {
     code: buildCode(s),

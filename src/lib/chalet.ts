@@ -8,6 +8,8 @@ import {
 import { RANGE } from '../data/pricing'
 import { OWN_LOT } from './ownLot'
 import { LOT_STATUS } from './inventoryCore'
+import { siteShape, type ImplantLevel, type SiteShape } from './siteGeo'
+import { chaletLayout } from './chaletLayout'
 import { lotLabel, packLot, unpackLot, type SelectedLot } from './plot'
 import { readParam, writeParams } from './urlState'
 
@@ -35,6 +37,8 @@ export interface ChaletUi {
   step: ChaletStepId
   mood: MoodId
   exploded: boolean
+  /** vista de implantação: o terreno real visto de cima, com recuos e cotas */
+  plan: boolean
   /** incrementa quando a volumetria muda: dispara a coreografia de montagem */
   buildId: number
   /** usuário interagiu (habilita anexar ao formulário) */
@@ -77,7 +81,7 @@ const fromUrl = readUrl()
 const initial: ChaletState = { ...CHALET_DEFAULT, ...fromUrl }
 if (!fromUrl.brandName) initial.brandName = terrainBrand(initial.terrain)
 // um link compartilhado já é um projeto escolhido: conta como configurado para o formulário
-let state: Store = { ...initial, step: 'modelo', mood: 'golden', exploded: false, buildId: 0, touched: !!fromUrl.model }
+let state: Store = { ...initial, step: 'modelo', mood: 'golden', exploded: false, plan: false, buildId: 0, touched: !!fromUrl.model }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -133,7 +137,7 @@ export const chaletStore = {
   openModel(id: ChaletModelId, terrain?: DevelopmentId) {
     if (terrain) chaletStore.setTerrain(terrain)
     chaletStore.pickModel(id)
-    chaletStore.ui({ step: 'modelo', exploded: false })
+    chaletStore.ui({ step: 'modelo', exploded: false, plan: false })
   },
   rebuild() {
     state = { ...state, buildId: state.buildId + 1 }
@@ -142,7 +146,7 @@ export const chaletStore = {
   /** recomeça o projeto; o terreno informado pelo cliente é mantido */
   reset() {
     const { terrain, site } = state
-    state = { ...state, ...CHALET_DEFAULT, terrain, site, brandName: terrainBrand(terrain), buildId: state.buildId + 1, step: 'modelo', exploded: false }
+    state = { ...state, ...CHALET_DEFAULT, terrain, site, brandName: terrainBrand(terrain), buildId: state.buildId + 1, step: 'modelo', exploded: false, plan: false }
     emit()
   },
 }
@@ -203,6 +207,8 @@ export interface LotInfo {
   /** medidas conferidas (mapa oficial, planta ou matrícula) */
   verified: boolean
   fit: Fit
+  /** contorno real do terreno (planta, divisas informadas ou lote-padrão) para a implantação */
+  shape: SiteShape
 }
 
 const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
@@ -220,6 +226,7 @@ export function lotInfo(s: Pick<ChaletState, 'terrain' | 'site' | 'model'>): Lot
       w: site.w, d: site.d, area: site.area, size: `${fmt(site.w)} × ${fmt(site.d)} m`, units,
       label: site.own ? lotLabel(site) : lotLabel(site).split(', ').slice(1).join(', '),
       real: true, verified: true, fit: fitOf(m, site),
+      shape: siteShape(site, { w: site.w, d: site.d, units }),
     }
   }
   if (s.terrain === OWN_LOT) {
@@ -227,15 +234,18 @@ export function lotInfo(s: Pick<ChaletState, 'terrain' | 'site' | 'model'>): Lot
     return {
       w: need.w, d: need.d, area: need.area, size: `${need.w} × ${need.d} m`, units: [{ label: 'Terreno de referência', w: need.w }],
       label: 'Terreno de referência (informe as medidas)', real: false, verified: false, fit: fitOf(m, need),
+      shape: siteShape(null, { w: need.w, d: need.d, units: [{ w: need.w }] }),
     }
   }
   const dev = DEVELOPMENTS.find((x) => x.id === s.terrain)!
   const n = lotsFor(m, dev.lot)
   const w = dev.lot.w * n
   const area = w * dev.lot.d
+  const units = Array.from({ length: n }, (_, i) => ({ label: `Lote ${i + 1}`, w: dev.lot.w }))
   return {
     w, d: dev.lot.d, area, size: `${w} × ${dev.lot.d} m`,
-    units: Array.from({ length: n }, (_, i) => ({ label: `Lote ${i + 1}`, w: dev.lot.w })),
+    units,
+    shape: siteShape(null, { w, d: dev.lot.d, units }),
     label: `${n} ${n > 1 ? 'lotes' : 'lote'} de ${dev.lot.w} × ${dev.lot.d} m`,
     real: false, verified: dev.verified, fit: fitOf(m, { w, d: dev.lot.d, area }),
   }
@@ -310,8 +320,13 @@ export function chaletEstimate(s: ChaletState) {
     [r.silhouette, r.cladding, r.roof, r.glass].reduce((a, o) => a + (o.weeks ?? 0), 0) +
     TECH.filter((t) => tech.has(t.id) && !m.included.includes(t.id)).reduce((a, t) => a + (t.weeks ?? 0), 0)
 
+  // terreno com contorno real: o encaixe vem da implantação no polígono (recuos e divisas reais),
+  // a mesma que a cena 3D desenha e o PDF descreve; o lote-padrão segue a regra do catálogo
+  const lot = r.lot.shape.exact ? { ...r.lot, fit: implantFit(chaletLayout(r, tech).implant.level, r.lot.fit) } : r.lot
+
   return {
     ...r,
+    lot,
     perM2,
     items,
     site,
@@ -321,6 +336,13 @@ export function chaletEstimate(s: ChaletState) {
     weeks,
     occupancy: m.ground ? Math.round((m.ground / r.lot.area) * 100) : null,
   }
+}
+
+function implantFit(level: ImplantLevel, catalog: Fit): Fit {
+  if (level === 'recuos') return { kind: 'cabe', label: 'Cabe no terreno', detail: `Implantada no contorno real, dentro dos recuos de estudo. ${catalog.kind === 'cabe' ? catalog.detail : ''}`.trim() }
+  if (level === 'divisa') return { kind: 'cabe', label: 'Cabe no terreno', detail: 'Implantada no contorno real com afastamentos laterais menores que o recuo de estudo: confirmar no regulamento.' }
+  if (level === 'lote') return { kind: 'ajuste', label: 'Cabe com ajuste', detail: 'Só cabe sem os recuos de estudo: a implantação depende de aprovação no regulamento.' }
+  return { kind: 'pequeno', label: 'Terreno pequeno', detail: 'A composição passa das divisas reais: o estudo técnico ajusta o projeto ou soma lotes.' }
 }
 
 /** código de build legível, estilo ficha de fábrica */

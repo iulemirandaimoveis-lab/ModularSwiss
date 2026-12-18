@@ -1,4 +1,5 @@
 import { lotId, normQuadra } from './ids'
+import { toLocal } from './siteGeo'
 
 /**
  * Plantas reais dos loteamentos (Bougainvillea, Alto Bellevue…), extraídas dos PDFs em AutoCAD
@@ -168,6 +169,27 @@ export function combine(lots: Lot[]) {
     d: Math.round(d * 10) / 10,
     area: Math.round(lots.reduce((a, l) => a + l.area, 0)),
   }
+}
+
+/**
+ * Contorno real da composição no sistema local do terreno (ver `siteGeo.toLocal`): a frente é a ponta
+ * do eixo de profundidade voltada para fora da quadra (os lotes de uma quadra dão as costas uns aos
+ * outros e a frente para a rua que a contorna).
+ */
+export function localParts(map: LotMap, lots: Lot[]): [number, number][][] {
+  const { v } = axes(lots[0])
+  const sameQ = map.lots.filter((l) => l.q === lots[0].q)
+  const qc: Pt = [sameQ.reduce((a, l) => a + l.cx, 0) / sameQ.length, sameQ.reduce((a, l) => a + l.cy, 0) / sameQ.length]
+  const cx = lots.reduce((a, l) => a + l.cx, 0) / lots.length
+  const cy = lots.reduce((a, l) => a + l.cy, 0) / lots.length
+  let dot = (cx - qc[0]) * v[0] + (cy - qc[1]) * v[1]
+  // quadra de uma fileira só (centro da quadra sobre o lote): usa a posição do rótulo da quadra na planta
+  if (Math.abs(dot) < 1) {
+    const lbl = map.quadras.find((q) => q.q === lots[0].q)
+    if (lbl) dot = (cx - lbl.x) * v[0] + (cy - lbl.y) * v[1]
+  }
+  const front: Pt = dot >= 0 ? v : [-v[0], -v[1]]
+  return toLocal(lots.map((l) => l.pts), front)
 }
 
 export function lotsLabel(q: string, ns: number[]) {

@@ -3,7 +3,7 @@ import { Maximize2, Minus, Plus, Search, X } from 'lucide-react'
 import { chaletStore, fitOf, useChalet } from '../lib/chalet'
 import { ALL_MODELS } from '../data/chalets'
 import { getDevelopment, FOCUS_DEVELOPMENT } from '../data/developments'
-import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, parseLotQuery, type Lot, type LotMap } from '../lib/lots'
+import { adjacent, combine, connected, loadLotMap, localParts, lotId, lotsLabel, parseLotQuery, type Lot, type LotMap } from '../lib/lots'
 import { LOT_STATUS, lotsStatus, useInventory, type Inventory, type InventoryState, type LotStatus } from '../lib/inventory'
 import { RESERVATIONS_ENABLED, useReservations, withReservations } from '../lib/reservations'
 import ReservePanel from './ReservePanel'
@@ -103,8 +103,9 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
     const c = combine(lots)
     const ns = lots.map((l) => l.n)
     const st = lotsStatus(inv, lots[0].q, ns)
-    chaletStore.setSite({ dev: dev.slug, q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) })
-  }, [inv, dev.slug])
+    const parts = map ? localParts(map, lots) : undefined
+    chaletStore.setSite({ dev: dev.slug, q: lots[0].q, ns, ...c, ...(parts ? { parts } : {}), ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) })
+  }, [inv, dev.slug, map])
 
   // planilha/pré-reservas chegaram depois da escolha: atualiza a situação comercial do lote já selecionado
   useEffect(() => {
@@ -112,6 +113,11 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
     const st = lotsStatus(inv, selected[0].q, selected.map((l) => l.n))
     if (st?.status && st.status !== chaletStore.get().site?.status) apply(selected)
   }, [inv, selected, apply])
+
+  // lote vindo de um link antigo (sem contorno): completa com o desenho real assim que a planta carrega
+  useEffect(() => {
+    if (map && selected.length && !chaletStore.get().site?.parts) apply(selected)
+  }, [map, selected, apply])
 
   const fills = useMemo(() => {
     if (layer === 'potencial') {
