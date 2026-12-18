@@ -258,6 +258,8 @@ async function fillOwnLot(page: Page, sides: [string, string, string, string], c
 }
 
 test('P0 · terreno próprio: validação, medidas e matrícula → resumo → WhatsApp com mensagem pronta e PDF', async ({ page, context }) => {
+  // percorre as 7 etapas (cada uma remonta a casa) e gera o PDF com a captura 3D: no WebGL por software da CI passa de 30 s
+  test.slow()
   await context.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok', contentType: 'text/plain' }))
   const where = await openTerrain(page)
   await where.getByRole('radio', { name: /Meu terreno/ }).click()
@@ -316,6 +318,8 @@ test('P1 · link antigo (?estudo=) do configurador por módulos reabre o terreno
 })
 
 test('P1 · Atelier: o resumo final envia pelo WhatsApp com o mesmo padrão', async ({ page, context }) => {
+  // percorre as 7 etapas (cada uma remonta a casa) e gera o PDF com a captura 3D: no WebGL por software da CI passa de 30 s
+  test.slow()
   await context.route('https://wa.me/**', (r) => r.fulfill({ body: 'ok', contentType: 'text/plain' }))
   await openTerrain(page, 'alto-bellevue')
   const atelier = await toSummary(page)
