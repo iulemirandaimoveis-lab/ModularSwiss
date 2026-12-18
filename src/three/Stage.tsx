@@ -8,6 +8,7 @@ import StudioControls, { type StudioFocus } from './StudioControls'
 import { useOnScreen } from './useOnScreen'
 import { SOFTWARE_DPR, initialQuality, type Quality } from './quality'
 import { Settle } from './Settle'
+import { CaptureBridge } from './CaptureBridge'
 
 /**
  * Pós-processamento em chunk próprio: a cena aparece antes e o acabamento cinematográfico
@@ -20,7 +21,7 @@ const BASE_EMISSIVE = { interior: INTERIOR_WALL.emissiveIntensity, led: LED.emis
 
 /**
  * Palco fotográfico: câmera em perspectiva com enquadramento automático,
- * sol de fim de tarde (como nas perspectivas do Bougainville), reflexos procedurais
+ * sol de fim de tarde (como nas perspectivas do Bougainvillea), reflexos procedurais
  * para o vidro e névoa atmosférica. Sem HDRs externos.
  * Por cima: ambiências (dia · entardecer · noite), AO, bloom HDR, ACES, vinheta e SMAA,
  * com qualidade adaptativa à GPU.
@@ -76,6 +77,7 @@ export default function Stage({
 
       {!software && <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />}
       {software && <Settle deps={[children, radius, height, atmosphere, focus?.garden]} />}
+      <CaptureBridge bg={bg} />
       <Lights lighting={lighting} />
 
       {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
@@ -246,3 +248,8 @@ function Rig({
 
   return <group ref={group}>{children}</group>
 }
+
+/**
+ * Foto do palco para o PDF do estudo: renderiza um quadro sob demanda e compõe sobre o fundo do
+ * palco (o canvas é transparente). Funciona mesmo com o palco fora da tela.
+ */

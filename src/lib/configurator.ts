@@ -7,10 +7,34 @@ import {
 import { POOL_BY_LOTS, RANGE, SOLAR_BY_LOTS, sizeIndex } from '../data/pricing'
 import { FOCUS_DEVELOPMENT, getDevelopment } from '../data/developments'
 import { LOT_STATUS, type LotStatus } from './inventory'
+import { readStudy } from './studyLink'
 
-/** Lote(s) reais do empreendimento em foco escolhidos na planta */
+export type Slope = 'plano' | 'aclive' | 'declive'
+export const SLOPE_LABEL: Record<Slope, string> = { plano: 'Plano', aclive: 'Aclive', declive: 'Declive' }
+
+/**
+ * Terreno informado pelo cliente (fora dos loteamentos): as quatro divisas como estão na matrícula
+ * ou no levantamento, localização e, opcionalmente, o registro no cartório.
+ */
+export interface OwnLot {
+  /** divisas em metros: frente (rua), fundos, lateral esquerda e direita (vistas da rua) */
+  front: number
+  back: number
+  left: number
+  right: number
+  /** área registrada na matrícula (m²); sem ela, a área é estimada pelas medidas */
+  deedArea?: number
+  corner: boolean
+  slope: Slope
+  city: string
+  address?: string
+  registry?: string
+  office?: string
+}
+
+/** Lote(s) reais escolhidos na planta de um empreendimento, ou o terreno próprio do cliente */
 export interface SelectedLot {
-  /** empreendimento (slug do registro) */
+  /** empreendimento (slug do registro) ou OWN_LOT ('proprio', ver ownLot.ts) */
   dev: string
   /** quadra como na planta: "7" ou "A" */
   q: string
@@ -23,7 +47,21 @@ export interface SelectedLot {
   status?: LotStatus
   /** preço de tabela somado dos lotes (R$), quando informado na planilha */
   price?: number
+  /** terreno próprio (dev = OWN_LOT): sem quadra/lote; w × d é o retângulo útil das divisas */
+  own?: OwnLot
 }
+
+/** Nome legível do terreno: "Bougainvillea, Quadra 27, lote 05" ou "Terreno próprio em Garanhuns, PE" */
+export function lotLabel(lot: SelectedLot) {
+  if (lot.own) return `Terreno próprio em ${lot.own.city}`
+  const name = (getDevelopment(lot.dev) ?? FOCUS_DEVELOPMENT).name
+  const ns = [...lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join(', ')
+  return `${name}, Quadra ${lot.q}, ${lot.ns.length > 1 ? 'lotes' : 'lote'} ${ns}`
+}
+
+/** Porte do terreno em lotes-padrão (10 × 20 m): define a escala de piscina e usina solar */
+export const lotScale = (lot: SelectedLot | null) =>
+  !lot ? 1 : lot.own ? Math.min(4, Math.max(1, Math.round(lot.area / 200))) : lot.ns.length
 
 export interface ConfigState {
   counts: Record<ModuleKind, number>
@@ -70,7 +108,8 @@ export const PRESETS: { id: string; name: string; config: ConfigState }[] = [
   },
 ]
 
-let state: ConfigState = DEFAULT_CONFIG
+// um link de estudo (?estudo=) reabre exatamente o projeto enviado
+let state: ConfigState = readStudy() ?? DEFAULT_CONFIG
 const listeners = new Set<() => void>()
 
 export const configStore = {
@@ -227,7 +266,7 @@ const modulesOf = (s: ConfigState) => {
 }
 
 /**
- * Implantação frontal, calibrada pelas perspectivas do Bougainville:
+ * Implantação frontal, calibrada pelas perspectivas do Bougainvillea:
  *  - térreo social (living + core) em barras; decks prolongam a barra frontal (ou a dos fundos, no lote real);
  *  - carport à esquerda da barra frontal;
  *  - no sobrado, o bloco íntimo sobe, cobre o carport e avança em balanço sobre a fachada,
@@ -476,7 +515,7 @@ export function budget(s: ConfigState) {
   }
   if (s.garage) lines.push({ id: 'garagem', label: 'Garagem coberta', detail: `${s.garage} vaga(s) × ${brlInt(GARAGE_PRICE_PER_SPACE)}`, value: s.garage * GARAGE_PRICE_PER_SPACE })
   // mesmo porte e preço do modo Linhas: a referência é a quantidade de lotes escolhida na planta
-  const size = sizeIndex(s.lot?.ns.length ?? 1)
+  const size = sizeIndex(lotScale(s.lot))
   const sizeNote = `porte de ${['1 lote', '2 lotes', '4 lotes'][size]}`
   if (s.pool) lines.push({ id: 'piscina', label: 'Piscina aquecida', detail: sizeNote, value: POOL_BY_LOTS[size] })
   if (s.solar) lines.push({ id: 'solar', label: 'Usina fotovoltaica', detail: sizeNote, value: SOLAR_BY_LOTS[size] })
@@ -520,7 +559,7 @@ export function summary(s: ConfigState) {
     s.solar ? 'energia solar' : '',
   ].filter(Boolean)
   const lot = s.lot
-    ? ` · ${(getDevelopment(s.lot.dev) ?? FOCUS_DEVELOPMENT).name}, Quadra ${s.lot.q}, ${s.lot.ns.length > 1 ? 'lotes' : 'lote'} ${[...s.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join(', ')} (${s.lot.area} m², ${s.lot.w} × ${s.lot.d} m${s.lot.status ? `, ${LOT_STATUS[s.lot.status].label.toLowerCase()}` : ''}${e.land ? `, terreno ${brlInt(e.land)} na tabela` : ''})`
+    ? ` · ${lotLabel(s.lot)} (${s.lot.area} m², ${s.lot.w} × ${s.lot.d} m${s.lot.status ? `, ${LOT_STATUS[s.lot.status].label.toLowerCase()}` : ''}${e.land ? `, terreno ${brlInt(e.land)} na tabela` : ''})`
     : ''
   return `${parts.join(', ')} · acabamento ${e.finish.name} · ${s.floors} pavimento(s) · ${e.built} m² construídos${e.deck ? ` + ${e.deck} m² de deck` : ''}${extras.length ? ` · ${extras.join(', ')}` : ''}${lot}`
 }

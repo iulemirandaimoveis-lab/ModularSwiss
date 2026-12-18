@@ -95,7 +95,7 @@ export default function PinGate({ children }: { children: ReactNode }) {
             Reservas, pagamentos, contas e notas fiscais da sua casa em um só sistema.
           </p>
           <p className="mt-6 text-sm leading-relaxed text-white/70">
-            Esta é a demonstração do aplicativo do proprietário e da operação, com dados fictícios de seis casas do Bougainville, em Garanhuns.
+            Esta é a demonstração do aplicativo do proprietário e da operação, com dados fictícios de seis casas do Bougainvillea, em Garanhuns.
           </p>
         </div>
         <GateArt />

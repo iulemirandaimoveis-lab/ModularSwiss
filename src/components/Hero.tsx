@@ -15,7 +15,7 @@ const HeroStage = lazy(() => import('../three/HeroStage'))
 const modelOf = (act: HeroAct) => ALL_MODELS.find((m) => m.id === act.model)!
 const short = (name: string) => name.replace('Chalé ', '')
 
-/** abre no Configurador exatamente o chalé em cena (Linha Chalés, Bougainville) */
+/** abre no Configurador exatamente o chalé em cena (Linha Chalés, Bougainvillea) */
 function openInConfigurator(act: HeroAct) {
   configModeStore.set('linhas')
   chaletStore.setDevelopment('bougainville')

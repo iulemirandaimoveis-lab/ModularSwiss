@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ */
-/* Bougainville — Garanhuns · PE                                       */
+/* Bougainvillea — Garanhuns · PE                                       */
 /* Primeiro loteamento da operação Modular Swiss.                      */
 /* Fonte: pranchas comerciais. Áreas aproximadas, sujeitas ao projeto  */
 /* aprovado. Imagens são perspectivas ilustrativas.                    */
@@ -11,9 +11,10 @@ const IMG = '/images/empreendimentos/bougainville'
 
 export const bougainville: Development = {
   slug: 'bougainville',
-  name: 'Bougainville',
+  name: 'Bougainvillea',
   city: 'Garanhuns',
   state: 'PE',
+  kind: 'Loteamento aberto',
   nickname: 'A Suíça Pernambucana',
   claim: 'Mais que terrenos. Um legado para o futuro.',
   summary:

@@ -7,7 +7,7 @@ import { compactBrl } from '../lib/site'
 import { EASE } from '../lib/motion'
 import { SectionLabel, SplitTitle } from './Primitives'
 
-/** Fotografia de cada modelo: renders da Linha Chalés e fachadas do Bougainville (Linha Quadrados). */
+/** Fotografia de cada modelo: renders da Linha Chalés e fachadas do Bougainvillea (Linha Quadrados). */
 const PHOTO: Record<ChaletModel['id'], { src: string; small: string; alt: string }> = {
   refugio: { src: '/images/chales/chale-refugio.webp', small: '/images/chales/chale-refugio-640.webp', alt: 'Chalé Refúgio ao entardecer: fachada em A de vidro e madeira, chaminé de pedra e piscina elevada' },
   ampliado: { src: '/images/chales/chale-ampliado.webp', small: '/images/chales/chale-ampliado-640.webp', alt: 'Chalé Ampliado: volume central em A com pé-direito duplo, alas laterais e piscina' },
@@ -198,7 +198,7 @@ function ModelPlate({ m }: { m: ChaletModel }) {
 }
 
 /**
- * Implantação esquemática na MESMA escala para todos os modelos (lote de 10 × 20 m do Bougainville):
+ * Implantação esquemática na MESMA escala para todos os modelos (lote de 10 × 20 m do Bougainvillea):
  * o cliente compara o tamanho real de 1, 2 e 4 lotes sem ler um número.
  */
 function LotPlan({ m }: { m: ChaletModel }) {
@@ -233,7 +233,7 @@ function LotPlan({ m }: { m: ChaletModel }) {
         <rect x={((W - pool.w) / 2) * S} y={poolY * S} width={pool.w * S} height={pool.d * S} fill="#7FB4C7" />
       </svg>
       <figcaption className="mt-2 text-xs text-stone">
-        {m.lots} {m.lots > 1 ? 'lotes' : 'lote'} no Bougainville, {m.lotSize}
+        {m.lots} {m.lots > 1 ? 'lotes' : 'lote'} no Bougainvillea, {m.lotSize}
       </figcaption>
     </figure>
   )

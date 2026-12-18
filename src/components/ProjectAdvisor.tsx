@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Check, Minus, Plus, Sparkles } from 'lucide-react'
 import { MODULE_TYPES, type ModuleKind } from '../data/content'
-import { configStore, halfX, halfZ, useConfig, type ConfigState, type Massing } from '../lib/configurator'
+import { PRESETS, configStore, estimate, halfX, halfZ, useConfig, type ConfigState, type Massing } from '../lib/configurator'
 import { DEFAULT_BRIEF, study, type Brief, type StudyOption } from '../lib/planner'
 import { brl, compactBrl } from '../lib/site'
 
@@ -26,10 +26,32 @@ export default function ProjectAdvisor() {
 
   if (!lot || !result) {
     return (
-      <p className="text-sm text-white/60">
-        Escolha um lote na planta acima. O motor testa as combinações de módulos nesse terreno, com recuos, taxa de ocupação e área
-        permeável, e recomenda os melhores projetos com orçamento e prazo.
-      </p>
+      <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
+        <p className="text-sm text-white/65 lg:col-span-5">
+          Escolha o terreno na etapa 1. O motor testa as combinações de módulos nele, com recuos, taxa de ocupação e área permeável, e
+          recomenda os melhores projetos com orçamento e prazo. Sem terreno ainda? Comece por um programa base.
+        </p>
+        <ul className="grid gap-2 sm:grid-cols-3 lg:col-span-7">
+          {PRESETS.map((p) => {
+            const pe = estimate({ ...p.config, finish: config.finish, lot: null })
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    configStore.set({ ...p.config, finish: config.finish, lot: null })
+                    scrollToStage()
+                  }}
+                  className="flex min-h-16 w-full flex-col justify-center rounded-2xl border border-white/15 px-4 py-3 text-left transition-colors hover:border-white/40"
+                >
+                  <span className="font-medium">{p.name}</span>
+                  <span className="text-xs text-white/60">{pe.built} m², a partir de {compactBrl(pe.low)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     )
   }
 
@@ -91,8 +113,7 @@ function OptionCard({ o, active }: { o: StudyOption; active: boolean }) {
   const land = est.land
   const apply = () => {
     configStore.set({ ...o.config, lot: configStore.get().lot })
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById('palco-3d')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    scrollToStage()
   }
   return (
     <li className={`flex min-w-0 flex-col rounded-[20px] border p-4 ${recommended ? 'border-accent-light/60 bg-white/[0.05]' : 'border-white/10 bg-white/[0.02]'}`}>
@@ -225,4 +246,10 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       {children}
     </button>
   )
+}
+
+/** leva ao palco 3D (o resultado da escolha fica visível logo em seguida) */
+function scrollToStage() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('palco-3d')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }

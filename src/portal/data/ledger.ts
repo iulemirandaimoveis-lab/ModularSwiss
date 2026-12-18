@@ -136,7 +136,7 @@ function buildBills(): Bill[] {
   for (let m = FIRST_MONTH; m <= '2027-02'; m = addMonths(m, 1)) {
     for (const u of UNITS) {
       const t = u.typology
-      push({ id: `B-condominio-${u.id}-${m}`, supplier: 'Condomínio Bougainville', category: 'condominio', unitId: u.id, competence: m, due: `${m}-10`, amount: R(BY_TYPOLOGY.condominio[t]), payer: 'owner' })
+      push({ id: `B-condominio-${u.id}-${m}`, supplier: 'Condomínio Bougainvillea', category: 'condominio', unitId: u.id, competence: m, due: `${m}-10`, amount: R(BY_TYPOLOGY.condominio[t]), payer: 'owner' })
       // energia: fatura do mês anterior, proporcional ao uso (ocupação)
       const prev = addMonths(m, -1)
       const occ = kpis(RESERVATIONS, [u], monthStart(prev), monthStart(m)).occupancy

@@ -14,6 +14,7 @@ export const altoBellevue: Development = {
   name: 'Alto Bellevue',
   city: 'Garanhuns',
   state: 'PE',
+  kind: 'Condomínio fechado',
   nickname: 'Condomínio de lotes',
   claim: 'Um condomínio fechado na serra, com 383 lotes e lazer completo.',
   summary:

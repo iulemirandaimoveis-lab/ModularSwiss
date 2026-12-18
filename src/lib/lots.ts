@@ -1,7 +1,7 @@
 import { lotId, normQuadra } from './ids'
 
 /**
- * Plantas reais dos loteamentos (Bougainville, Alto Bellevue…), extraídas dos PDFs em AutoCAD
+ * Plantas reais dos loteamentos (Bougainvillea, Alto Bellevue…), extraídas dos PDFs em AutoCAD
  * (scripts/plantas). Coordenadas em metros, origem no canto superior esquerdo da planta.
  * Áreas e testadas são aproximadas (±3%): validar com a planta registrada antes de vender.
  * O caminho de cada planta vem do registro de empreendimentos (`Development.plan.src`).

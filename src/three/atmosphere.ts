@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
  * luz-chave quente a 35–50°, ambiente em gradiente (céu frio · chão quente) para manter
  * vivos os lados em sombra, bloom só acima de 1.0 (HDR) e vinheta discreta.
  *
- * "Entardecer" é exatamente a luz calibrada do palco escuro (perspectivas do Bougainville);
+ * "Entardecer" é exatamente a luz calibrada do palco escuro (perspectivas do Bougainvillea);
  * Dia e Noite são variações dela. A ambiência é só de visualização: não entra no
  * orçamento, na URL nem no lead.
  */

@@ -63,13 +63,26 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
-      development: data.development || (attach ? (ce ? chalet.development : config.lot?.dev) : undefined),
+      development: data.development || (attach ? (ce ? chalet.development : config.lot?.own ? undefined : config.lot?.dev) : undefined),
       interest: interest?.label,
       lots: interest?.lots,
       configuration: attach ? configText : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
       // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
-      lot: attach && !ce && config.lot
+      lot: attach && !ce && config.lot?.own
+        ? {
+            origem: 'terreno-proprio',
+            cidade: config.lot.own.city,
+            endereco: config.lot.own.address || undefined,
+            matricula: config.lot.own.registry || undefined,
+            cartorio: config.lot.own.office || undefined,
+            divisas: { frente: config.lot.own.front, fundos: config.lot.own.back, esquerda: config.lot.own.left, direita: config.lot.own.right },
+            area: config.lot.area,
+            esquina: config.lot.own.corner,
+            topografia: config.lot.own.slope,
+            funil: 'proprietario-construcao',
+          }
+        : attach && !ce && config.lot
         ? {
             empreendimento: config.lot.dev,
             quadra: config.lot.q,

@@ -12,7 +12,7 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Ambiência Dia · Entardecer · Noite | Controle no palco do configurador; presets em `src/three/atmosphere.ts` (Entardecer = luz calibrada original), transição interpolada; fora do orçamento, URL e lead |
 | Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |
 | Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
-| Motor de implantação fiel às perspectivas do Bougainville | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
+| Motor de implantação fiel às perspectivas do Bougainvillea | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
 | Planta real do loteamento: escolha de 1 a 4 lotes confrontantes | `public/data/bougainville-lotes.json` (3.609 lotes, 126 quadras, gerado da planta topográfica em AutoCAD, 1:2000) + `src/components/LotPicker.tsx` (SVG com zoom/pinça, busca por quadra/lote) |
 | Implantação no lote real | Testada/profundidade do terreno limitam as barras; recuos de estudo (`LOT_SETBACKS`), taxa de ocupação, coeficiente de aproveitamento e alerta quando o programa não cabe |
 | Render realista sem assets externos | Câmera em perspectiva com enquadramento automático, sol de fim de tarde, reflexos procedurais (`Lightformer`), texturas de pedra/ripado/deck geradas em canvas (`src/three/textures.ts`) |
@@ -31,14 +31,14 @@ com configurador 3D em tempo real e captação qualificada de leads.
   em `src/index.css`. O verde é o destaque; o vermelho fica restrito à cruz suíça, ao foco e aos erros.
   O logotipo em `src/components/Primitives.tsx` (`LogoMark`) é uma **vetorização de referência**: substituir pelo SVG oficial.
 - **Empreendimentos (loteamentos):** a operação é orientada a dados em `src/data/developments/`.
-  O **Bougainville · Garanhuns-PE** (`bougainville.ts`) é o empreendimento em foco (`focus: true`).
+  O **Bougainvillea · Garanhuns-PE** (`bougainville.ts`) é o empreendimento em foco (`focus: true`).
   Imagens em `public/images/empreendimentos/<slug>/`. São **perspectivas ilustrativas** e o site as identifica como tal.
 - **Planta do loteamento:** polígonos reconstruídos automaticamente do PDF da planta topográfica (divisas traçadas em ~72% dos lotes,
   estimadas pela numeração nos demais). Áreas ±3%. Antes de uso comercial: validar com a planta registrada, confirmar recuos
   reais (Código de Obras de Garanhuns / regulamento do loteamento) e integrar a disponibilidade de cada lote.
 - **Pendências de conteúdo:** renders originais em alta resolução (os ambientes internos têm ~150 px de altura),
   validação das áreas/quantitativos de cada tipologia, SVG oficial do logotipo e conferência da planta reconstruída
-  contra a **planta registrada** do Bougainville.
+  contra a **planta registrada** do Bougainvillea.
 
 ## Como adicionar um loteamento
 
@@ -110,7 +110,7 @@ Experiência de configuração em 7 etapas, no estilo "build your own" de montad
 | Recurso | Implementação |
 |---|---|
 | Empreendimento define lotes e metragem | `DEVELOPMENTS` em `src/data/chalets.ts` (mapa de cada empreendimento) |
-| Duas linhas com as mesmas funções | `QUADRADO_MODELS` (tipologias Bougainville) e `CHALET_MODELS` (pranchas Linha Chalés) |
+| Duas linhas com as mesmas funções | `QUADRADO_MODELS` (tipologias Bougainvillea) e `CHALET_MODELS` (pranchas Linha Chalés) |
 | Casa 100% paramétrica em 3D | `src/three/ChaletModel.tsx` — A-frame (pórticos MLC, oitões, mezanino) e volumes ortogonais (balanço, pátio em L, escalonado) |
 | Coreografia de montagem + vista técnica explodida | camadas base → estrutura → envelope → cobertura, com etiquetas técnicas |
 | Câmera cinematográfica por etapa | `Director` em `src/three/ChaletScene.tsx` (voo com arco, cede controle ao usuário) |
@@ -156,7 +156,7 @@ npm run check      # lint + typecheck + unit + build (o mesmo que o CI roda)
 Copie `.env.example` para `.env` e preencha:
 
 - `VITE_FORM_ENDPOINT` — recebe `POST` JSON do formulário (Formspree, Make, n8n, CRM).
-- `VITE_WHATSAPP` — número comercial (só dígitos, com DDI). Usado se não houver endpoint.
+- `VITE_WHATSAPP` — número comercial (só dígitos, com DDI; padrão `5581986141487`). Recebe o estudo do configurador (mensagem pronta + PDF) e o fallback do formulário quando não há endpoint.
 - `VITE_CONTACT_EMAIL` — fallback final via `mailto:`.
 
 ## Conteúdo e números

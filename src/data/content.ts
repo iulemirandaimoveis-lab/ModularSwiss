@@ -207,7 +207,7 @@ export const SEGMENTS = [
 
 export const FAQ = [
   {
-    q: 'Onde fica o Bougainville?',
+    q: 'Onde fica o Bougainvillea?',
     a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana, na quadra da Rua Projetada 03. Lá cabem as casas das Linhas Chalés e Quadrados, em 1, 2 ou 4 lotes de 10 × 20 m. O Alto Bellevue, condomínio fechado na mesma cidade, recebe casas de 1 e 2 lotes.',
   },
   {
@@ -224,7 +224,7 @@ export const FAQ = [
   },
   {
     q: 'Preciso ter o terreno?',
-    a: 'Não. Você pode escolher o lote no mapa do Bougainville ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite, antes de fechar o contrato.',
+    a: 'Não. Você pode escolher o lote no mapa do Bougainvillea ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite, antes de fechar o contrato.',
   },
   {
     q: 'O projeto pode ser personalizado?',
@@ -236,7 +236,7 @@ export const FAQ = [
   },
   {
     q: 'A locação por temporada é permitida no empreendimento?',
-    a: 'A lei permite aluguel por temporada de até 90 dias. No Alto Bellevue, as regras do condomínio podem limitar hospedagens curtas; no Bougainville valem as regras do loteamento. Por isso conferimos essas regras antes de colocar a casa para alugar.',
+    a: 'A lei permite aluguel por temporada de até 90 dias. No Alto Bellevue, as regras do condomínio podem limitar hospedagens curtas; no Bougainvillea valem as regras do loteamento. Por isso conferimos essas regras antes de colocar a casa para alugar.',
   },
   {
     q: 'Os valores do configurador são uma proposta?',
