@@ -1,7 +1,5 @@
 import SendStudy from './SendStudy'
 import { chaletDoc } from '../lib/studyShare'
-import { configModeStore } from '../lib/configMode'
-import { activeDevelopmentStore } from '../lib/activeDevelopment'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
@@ -10,11 +8,11 @@ import {
 import SceneSlot from './SceneSlot'
 import { SwissCross } from './Primitives'
 import {
-  ALL_MODELS, BRAND_ACCENTS, CHALET_STEPS, DEVELOPMENTS, LINES, CLADDINGS, FRAMES, GLASSES, LANDSCAPES, LEDS, MOODS, ROOFS, SILHOUETTES, STONES, TECH,
+  ALL_MODELS, BRAND_ACCENTS, CHALET_STEPS, LINES, CLADDINGS, FRAMES, GLASSES, LANDSCAPES, LEDS, MOODS, ROOFS, SILHOUETTES, STONES, TECH,
   type ChaletStepId, type MoodId, type Swatched,
-  roomsText,
+  roomsText, modelNeed, type ChaletModel,
 } from '../data/chalets'
-import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, techSpec, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState } from '../lib/chalet'
+import { activeTech, buildCode, chaletEstimate, chaletStore, lotInfo, techSpec, monogram, sanitizeBrand, shareUrl, useChalet, type ChaletState, type Fit, type LotInfo } from '../lib/chalet'
 import { EASE } from '../lib/motion'
 import { brl, compactBrl } from '../lib/site'
 
@@ -80,17 +78,17 @@ export default function ChaletAtelier() {
         >
           {/* palco 3D */}
           <div className="relative h-[56svh] min-h-[380px] max-h-[560px] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none">
-            <SceneSlot scene="chalet" className="absolute inset-0" />
+            <SceneSlot className="absolute inset-0" />
             <Sweep k={code} />
 
             {/* identificação da build */}
             <div className="pointer-events-none absolute left-5 top-[76px] z-10 max-w-[85%] md:left-7 md:top-7 md:max-w-[60%]">
               <div className="eyebrow hidden items-center gap-2 text-white/70 md:flex">
                 <span className="h-2 w-2 rounded-full" style={{ background: s.brandColor }} />
-                Linha {e.model.line === 'chale' ? 'Chalés' : 'Quadrados'} no {e.development.name}
+                Linha {e.model.line === 'chale' ? 'Chalés' : 'Quadrados'}, {e.terrain.id === 'proprio' ? 'terreno próprio' : e.terrain.name}
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div key={`${e.model.id}-${e.development.id}`} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: EASE }}>
+                <motion.div key={`${e.model.id}-${e.terrain.id}`} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: EASE }}>
                   <div className="text-xl font-semibold tracking-[-0.045em] md:mt-2 md:text-6xl">{e.model.name}</div>
                   <div className="mt-1 hidden text-sm text-white/70 md:block">{e.model.tagline}, silhueta {e.silhouette.name}</div>
                 </motion.div>
@@ -191,8 +189,8 @@ export default function ChaletAtelier() {
 
         <p className="mt-5 flex gap-2 text-[11px] leading-relaxed text-white/60">
           <Info size={14} className="mt-0.5 shrink-0" />
-          Visualização paramétrica e valores ilustrativos, sem terreno, para orientar a conversa inicial. Áreas conforme pranchas
-          comerciais, sujeitas ao projeto aprovado. Não constitui proposta comercial.
+          Visualização paramétrica e valores ilustrativos da casa, sem o terreno, para orientar a conversa inicial. Áreas conforme
+          pranchas comerciais, sujeitas ao projeto aprovado. Não constitui proposta comercial.
         </p>
       </div>
     </div>
@@ -200,7 +198,7 @@ export default function ChaletAtelier() {
 }
 
 const STEP_TITLES: Record<ChaletStepId, string> = {
-  modelo: 'Onde e qual casa',
+  modelo: 'Escolha o projeto',
   silhueta: 'Escolha o formato do telhado',
   envelope: 'Escolha os materiais',
   esquadrias: 'Janelas e vidros',
@@ -213,74 +211,25 @@ const STEP_TITLES: Record<ChaletStepId, string> = {
 
 function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string }) {
   switch (step) {
-    case 'modelo': {
-      const dev = e.development
+    case 'modelo':
       return (
         <div className="space-y-6">
-          <div>
-            <span className="eyebrow text-white/60">Empreendimento</span>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {DEVELOPMENTS.map((d) => (
-                <Card key={d.id} on={s.development === d.id} onClick={() => chaletStore.setDevelopment(d.id)} compact>
-                  <span className="block text-sm font-semibold tracking-tight">{d.name}</span>
-                  <span className="eyebrow block !text-xs text-white/60">{d.kind}</span>
-                </Card>
-              ))}
+          <TerrainCard e={e} />
+          {LINES.map((l) => (
+            <div key={l.id}>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-semibold tracking-tight">Linha {l.name}</span>
+                <span className="text-[11px] text-white/55">{l.id === 'chale' ? 'pé-direito duplo, vidro até a cumeeira' : 'volumes retos e balanço estrutural'}</span>
+              </div>
+              <div className="mt-3 space-y-2">
+                {ALL_MODELS.filter((m) => m.line === l.id).map((m) => (
+                  <ModelCard key={m.id} m={m} s={s} on={s.model === m.id} />
+                ))}
+              </div>
             </div>
-            <p className={`mt-2 flex gap-2 text-[11px] leading-relaxed ${dev.verified ? 'text-white/60' : 'text-amber-200/80'}`}>
-              {dev.verified ? <Check size={13} className="mt-0.5 shrink-0" /> : <AlertTriangle size={13} className="mt-0.5 shrink-0" />} {dev.note}
-            </p>
-            <button
-              type="button"
-              onClick={() => { activeDevelopmentStore.set(dev.id); configModeStore.set('lote') }}
-              className="mt-1 min-h-11 text-left text-sm text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
-            >
-              Ver os lotes reais no mapa do {dev.name}
-            </button>
-          </div>
-
+          ))}
           <div>
-            <span className="eyebrow text-white/60">Linha</span>
-            <div className="relative mt-3 grid grid-cols-2 rounded-full border border-white/15 p-1" role="radiogroup" aria-label="Linha">
-              {LINES.map((l) => (
-                <button key={l.id} role="radio" aria-checked={s.line === l.id} onClick={() => chaletStore.setLine(l.id)} className={`relative rounded-full py-2.5 text-sm transition-colors ${s.line === l.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
-                  {s.line === l.id && <motion.span layoutId="line-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
-                  <span className="relative">{l.name}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-white/60">{LINES.find((l) => l.id === s.line)!.detail}</p>
-          </div>
-
-          <div>
-            <span className="eyebrow text-white/60">Composição de lotes no {dev.name}</span>
-            <div className="mt-3 space-y-2">
-              {ALL_MODELS.filter((m) => m.line === s.line && dev.lots.includes(m.lots)).map((m) => {
-                const on = s.model === m.id
-                const est = chaletEstimate({ ...s, model: m.id })
-                const lot = lotInfo({ ...s, model: m.id })
-                return (
-                  <Card key={m.id} on={on} onClick={() => chaletStore.setLots(m.lots)}>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <span className="eyebrow !text-xs text-white/60">{m.lots} lote{m.lots > 1 ? 's' : ''} de {lot.size}</span>
-                        <div className="mt-1 text-lg font-semibold tracking-tight">{m.name}</div>
-                        <div className="text-xs text-white/55">{m.built} m², {roomsText(m)}, terreno de {lot.area} m²</div>
-                      </div>
-                      <LotGlyph lots={m.lots} on={on} />
-                    </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                      <span className="text-white/60">nesta configuração</span>
-                      <span className="tabular-nums">a partir de {compactBrl(est.low)}</span>
-                    </div>
-                  </Card>
-                )
-              })}
-            </div>
-          </div>
-
-          <div>
-            <span className="eyebrow text-white/60">Programa</span>
+            <span className="eyebrow text-white/60">Programa do {e.model.name}</span>
             <ul className="mt-3 space-y-2 text-sm text-white/75">
               {e.model.program.map((p) => (
                 <li key={p} className="flex gap-2"><Check size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--brand)', filter: 'brightness(1.6)' }} /> {p}</li>
@@ -290,7 +239,6 @@ function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e:
           </div>
         </div>
       )
-    }
 
     case 'silhueta':
       return (
@@ -434,7 +382,7 @@ function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e:
                 <div>
                   <span className="eyebrow !text-xs text-white/60">{s.brandName || 'Modular Swiss'}</span>
                   <div className="mt-1 text-xl font-semibold tracking-tight">{e.model.name}</div>
-                  <div className="text-xs text-white/60">{e.development.name}, {e.development.kind.toLowerCase()}, silhueta {e.silhouette.name}</div>
+                  <div className="text-xs text-white/60">{s.site?.own ? e.lot.label : s.site ? `${e.terrain.name}, ${e.lot.label}` : e.terrain.name}, {e.lot.size}, formato {e.silhouette.name}</div>
                 </div>
                 <SwissCross className="h-4 w-4" />
               </div>
@@ -472,7 +420,7 @@ function AreaTable({ e }: { e: ReturnType<typeof chaletEstimate> }) {
   const m = e.model
   const fmt = (v: number | null) => (v ? `≈ ${v} m²` : 'a validar')
   const rows: [string, string, boolean?][] = [
-    [`Terreno (${m.lots} lote${m.lots > 1 ? 's' : ''} · ${e.lot.size})`, `${e.lot.area} m²${e.lot.verified ? '' : ' *'}`],
+    [`Terreno (${e.lot.size})`, `${e.lot.area.toLocaleString('pt-BR')} m²${e.lot.verified ? '' : ' *'}`],
     ['Pavimento térreo', fmt(m.ground)],
     [m.upperLabel, fmt(m.upper)],
     ['Área construída', `≈ ${m.built} m²`, true],
@@ -562,20 +510,99 @@ function BoxGlyph({ id }: { id: string }) {
   )
 }
 
-function LotGlyph({ lots, on }: { lots: number; on: boolean }) {
+/** resumo do terreno no topo da etapa Projeto: de onde vêm as medidas e como trocar */
+function TerrainCard({ e }: { e: ReturnType<typeof chaletEstimate> }) {
+  const lot = e.lot
+  const own = e.terrain.id === 'proprio'
+  const where = own ? (lot.real ? e.terrain.kind : 'Terreno próprio') : e.terrain.name
+  const source = lot.real ? (own ? 'medidas informadas por você' : 'lote escolhido no mapa') : own ? 'informe as medidas para um estudo exato' : 'lote-padrão, escolha o seu no mapa'
   return (
-    <div className="flex gap-0.5" aria-hidden>
-      {Array.from({ length: 4 }, (_, i) => (
-        <span key={i} className={`h-7 w-3.5 rounded-[3px] border transition-colors ${i < lots ? (on ? 'border-transparent' : 'border-white/40 bg-white/20') : 'border-white/10'}`} style={i < lots && on ? { background: 'var(--brand)', filter: 'brightness(1.4)' } : undefined} />
-      ))}
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <span className="eyebrow !text-xs text-white/60">Terreno</span>
+          <div className="mt-1 truncate font-semibold tracking-tight">{where}</div>
+          <div className="text-xs text-white/65">
+            {lot.real && !own ? `${lot.label}, ` : ''}
+            {lot.size}, {lot.area.toLocaleString('pt-BR')} m²
+          </div>
+          <div className={`mt-1 flex items-center gap-1.5 text-[11px] ${lot.real || lot.verified ? 'text-white/55' : 'text-amber-200/85'}`}>
+            {lot.real || lot.verified ? <Check size={12} aria-hidden /> : <AlertTriangle size={12} aria-hidden />} {source}
+          </div>
+        </div>
+        <a href="#etapa-terreno" className="min-h-11 shrink-0 rounded-full border border-white/15 px-3.5 py-2.5 text-xs text-white/85 transition-colors hover:border-white/40">
+          {lot.real ? 'Alterar' : own ? 'Informar' : 'Escolher lote'}
+        </a>
+      </div>
     </div>
+  )
+}
+
+const FIT_TONE: Record<Fit['kind'], string> = { cabe: '#8fd0a8', ajuste: '#f2c46d', pequeno: '#f0a49e' }
+
+/** cartão de um projeto da coleção, com o encaixe no terreno atual */
+function ModelCard({ m, s, on }: { m: ChaletModel; s: ChaletState; on: boolean }) {
+  const lot = lotInfo({ ...s, model: m.id })
+  const est = chaletEstimate({ ...s, model: m.id, line: m.line })
+  const need = modelNeed(m)
+  return (
+    <Card on={on} onClick={() => chaletStore.pickModel(m.id)}>
+      <div className="flex items-start gap-3">
+        <FitGlyph lot={lot} need={need} on={on} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold tracking-tight">{m.name}</span>
+            <span className="shrink-0 tabular-nums text-xs text-white/70">a partir de {compactBrl(est.low)}</span>
+          </div>
+          <div className="text-xs text-white/60">{m.built} m², {roomsText(m)}, pede {need.w} × {need.d} m</div>
+          <div className="mt-1.5 flex items-center gap-1.5 text-[11px]" style={{ color: FIT_TONE[lot.fit.kind] }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: FIT_TONE[lot.fit.kind] }} aria-hidden />
+            {lot.real || s.terrain === 'proprio' ? lot.fit.label : `Ocupa ${lot.label.replace(/ de .*/, '')}`}
+          </div>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/**
+ * Medidor de encaixe: o retângulo do terreno em escala com a pegada mínima do projeto encostada aos fundos.
+ * O que passa das divisas aparece em vermelho — leitura imediata, sem depender só de cor (há o rótulo ao lado).
+ */
+function FitGlyph({ lot, need, on }: { lot: LotInfo; need: { w: number; d: number }; on: boolean }) {
+  const W = 46
+  const H = 40
+  const k = Math.min((W - 4) / Math.max(lot.w, need.w), (H - 4) / Math.max(lot.d, need.d))
+  const lw = lot.w * k
+  const ld = lot.d * k
+  const nw = Math.min(need.w, lot.w) * k
+  const nd = Math.min(need.d, lot.d) * k
+  const over = need.w > lot.w + 0.3 || need.d > lot.d + 0.3
+  const x0 = (W - lw) / 2
+  const y0 = (H - ld) / 2
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-10 w-12 shrink-0" aria-hidden>
+      <rect x={x0} y={y0} width={lw} height={ld} rx={1.5} fill="none" stroke={on ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.35)'} strokeDasharray="2 1.5" />
+      <rect x={x0 + (lw - nw) / 2} y={y0} width={nw} height={nd} rx={1} fill="var(--brand)" style={{ filter: 'brightness(1.5)' }} opacity={on ? 1 : 0.7} />
+      {over && (
+        <rect
+          x={(W - need.w * k) / 2}
+          y={y0}
+          width={need.w * k}
+          height={need.d * k}
+          rx={1}
+          fill="none"
+          stroke="#f0a49e"
+          strokeWidth={1.2}
+        />
+      )}
+    </svg>
   )
 }
 
 function Card({ on, onClick, children, compact }: { on: boolean; onClick: () => void; children: ReactNode; compact?: boolean }) {
   return (
     <button onClick={onClick} aria-pressed={on} className={`relative w-full overflow-hidden rounded-2xl border text-left transition-all duration-300 ${compact ? 'p-3' : 'p-4'} ${on ? 'border-paper/70 bg-white/[0.07]' : 'border-white/10 hover:border-white/30 hover:bg-white/[0.03]'}`}>
-      {on && <span className="absolute left-0 top-0 h-full w-1" style={{ background: 'var(--brand)', filter: 'brightness(1.5)' }} />}
       {children}
     </button>
   )

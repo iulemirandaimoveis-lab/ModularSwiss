@@ -91,7 +91,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         <circleGeometry args={[240, 64]} />
         <meshStandardMaterial color={mood.ground} roughness={1} />
       </mesh>
-      <Lot w={lay.lotW} d={lay.lotD} unitW={e.lot.unit.w} color={mood.lot} lots={e.model.lots} showDims={s.step === 'modelo' && !s.exploded} gated={e.development.id === 'alto-bellevue'} />
+      <Lot w={lay.lotW} d={lay.lotD} units={e.lot.units} realW={e.lot.w} realD={e.lot.d} color={mood.lot} showDims={s.step === 'modelo' && !s.exploded} gated={e.terrain.gated} />
       <ContactShadows position-y={0.01} opacity={0.55} scale={lay.lotW + 20} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
 
       {software && <Settle deps={[s, lay, still]} />}

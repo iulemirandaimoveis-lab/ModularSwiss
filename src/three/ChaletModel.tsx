@@ -486,8 +486,10 @@ export function chaletLayout(e: Est, tech: Set<TechId>): ChaletLayout {
   const m = e.model
   const W = m.geo.frameW
   const L = m.geo.frameL
-  const lotW = e.lot.w
-  const lotD = e.lot.d
+  // terrenos muito grandes (terreno próprio) são enquadrados: a cena mostra a casa e o entorno imediato;
+  // as medidas reais seguem nas etiquetas e na ficha
+  const lotW = Math.min(e.lot.w, 60)
+  const lotD = Math.min(e.lot.d, 36)
   const houseZ = -lotD / 2 + 3 + L / 2
   let frame: FrameGeo | null = null
   let volumes: Vol[]

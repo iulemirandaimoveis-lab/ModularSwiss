@@ -6,7 +6,6 @@ import { SwissCross } from './Primitives'
 import { FOCUS_DEVELOPMENT } from '../data/developments'
 import { ALL_MODELS } from '../data/chalets'
 import { chaletStore } from '../lib/chalet'
-import { configModeStore } from '../lib/configMode'
 import { HERO_ACTS, HERO_CYCLE, HERO_EXPLODE_AT, HERO_PHASES, heroExploded, heroPhaseIndex, type HeroAct } from '../lib/heroShow'
 import { isSoftwareGL } from '../three/quality'
 
@@ -15,12 +14,9 @@ const HeroStage = lazy(() => import('../three/HeroStage'))
 const modelOf = (act: HeroAct) => ALL_MODELS.find((m) => m.id === act.model)!
 const short = (name: string) => name.replace('Chalé ', '')
 
-/** abre no Configurador exatamente o chalé em cena (Linha Chalés, Bougainvillea) */
+/** abre no Configurador exatamente o chalé em cena, no terreno que o visitante já escolheu (ou no padrão) */
 function openInConfigurator(act: HeroAct) {
-  configModeStore.set('linhas')
-  chaletStore.setDevelopment('bougainville')
-  chaletStore.setLine('chale')
-  chaletStore.setLots(modelOf(act).lots)
+  chaletStore.openModel(act.model)
   chaletStore.set({ silhouette: act.silhouette, cladding: act.cladding })
   chaletStore.ui({ step: 'modelo', mood: act.mood })
 }

@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { CHALET_MODELS, DEVELOPMENTS, LINES, QUADRADO_MODELS, roomsLabel, SILHOUETTES, type ChaletModel, type LineId } from '../data/chalets'
+import { CHALET_MODELS, DEVELOPMENTS, LINES, QUADRADO_MODELS, modelNeed, roomsLabel, SILHOUETTES, type ChaletModel, type LineId } from '../data/chalets'
 import { CHALET_DEFAULT, chaletEstimate, chaletStore } from '../lib/chalet'
-import { configModeStore } from '../lib/configMode'
 import { compactBrl } from '../lib/site'
 import { EASE } from '../lib/motion'
 import { SectionLabel, SplitTitle } from './Primitives'
@@ -26,13 +25,14 @@ function fromPrice(m: ChaletModel) {
   return chaletEstimate({ ...CHALET_DEFAULT, line: m.line, model: m.id, silhouette })
 }
 
+/** onde o projeto pode ser construído: todos os empreendimentos e o terreno do cliente, a partir da pegada mínima */
+const PLACES = `${DEVELOPMENTS.map((d) => d.name).join(', ')} ou seu terreno`
 const availability = (m: ChaletModel) => {
-  const names = DEVELOPMENTS.filter((d) => d.lots.includes(m.lots)).map((d) => d.name)
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : `Somente no ${names[0]}`
+  const need = modelNeed(m)
+  return `Terreno a partir de ${need.w} × ${need.d} m (${need.area} m²): ${PLACES}.`
 }
 
 function open(m: ChaletModel) {
-  configModeStore.set('linhas')
   chaletStore.openModel(m.id)
 }
 
@@ -65,7 +65,8 @@ export default function Collection() {
           </h2>
           <div className="lg:col-span-5">
             <p className="max-w-md text-ink/70">
-              Cada modelo nasce de 1, 2 ou 4 lotes do mapa real. Escolha a linha, compare as casas na mesma escala e abra a que quiser no configurador.
+              Seis projetos em duas linhas, disponíveis no Bougainvillea, no Alto Bellevue ou no seu terreno. Compare as casas na mesma
+              escala e abra a que quiser no configurador, já nas medidas do seu lote.
             </p>
             <div role="tablist" aria-label="Linha de produto" onKeyDown={onKey} className="mt-6 inline-grid grid-cols-2 rounded-2xl bg-paper-2 p-1">
               {LINE_ORDER.map((l) => {
@@ -118,14 +119,14 @@ export default function Collection() {
 
         <div className="mt-14 flex flex-col gap-5 rounded-[24px] bg-ink px-6 py-7 text-paper md:flex-row md:items-center md:justify-between md:px-10">
           <p className="max-w-xl text-lg leading-snug tracking-tight">
-            Precisa de outro programa? Escolha o lote no mapa e monte a casa por módulos, com viabilidade conferida na hora.
+            Já tem um lote em vista ou um terreno seu? Informe onde vai construir e veja quais projetos cabem nas medidas reais.
           </p>
-          <a href="#configurador" onClick={() => configModeStore.set('lote')} className="btn shrink-0 justify-center bg-paper text-ink hover:bg-white">
-            Montar sob medida
+          <a href="#etapa-terreno" className="btn shrink-0 justify-center bg-paper text-ink hover:bg-white">
+            Ver o que cabe no meu terreno
           </a>
         </div>
         <p className="mt-5 max-w-3xl text-xs leading-relaxed text-stone">
-          * Estimativa ilustrativa na configuração de referência de cada linha, sem terreno e sem projetos complementares. O valor final depende dos acabamentos escolhidos no configurador e da validação técnica.
+          * Estimativa ilustrativa da casa na configuração de referência de cada linha, sem o terreno e sem projetos complementares. O valor final depende dos acabamentos escolhidos no configurador e da validação técnica.
         </p>
       </div>
     </section>
@@ -233,7 +234,7 @@ function LotPlan({ m }: { m: ChaletModel }) {
         <rect x={((W - pool.w) / 2) * S} y={poolY * S} width={pool.w * S} height={pool.d * S} fill="#7FB4C7" />
       </svg>
       <figcaption className="mt-2 text-xs text-stone">
-        {m.lots} {m.lots > 1 ? 'lotes' : 'lote'} no Bougainvillea, {m.lotSize}
+        Pegada mínima de {m.lotSize}, {m.lots} {m.lots > 1 ? 'lotes' : 'lote'} no Bougainvillea
       </figcaption>
     </figure>
   )

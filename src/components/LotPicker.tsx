@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus, Search, X } from 'lucide-react'
-import { configStore, useConfig } from '../lib/configurator'
+import { chaletStore, fitOf, useChalet } from '../lib/chalet'
+import { ALL_MODELS } from '../data/chalets'
+import { getDevelopment, FOCUS_DEVELOPMENT } from '../data/developments'
 import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, parseLotQuery, type Lot, type LotMap } from '../lib/lots'
 import { LOT_STATUS, lotsStatus, useInventory, type Inventory, type InventoryState, type LotStatus } from '../lib/inventory'
-import { capacity, type Capacity } from '../lib/planner'
-import { useActiveDevelopment } from '../lib/activeDevelopment'
 import { RESERVATIONS_ENABLED, useReservations, withReservations } from '../lib/reservations'
 import ReservePanel from './ReservePanel'
 import { brl } from '../lib/site'
@@ -18,14 +18,19 @@ const STATUS_FILL: Record<LotStatus, string> = {
   vendido: 'url(#lot-vendido)',
   bloqueado: 'url(#lot-bloqueado)',
 }
-/* potencial construtivo: escala sequencial por suítes que cabem */
-const CAP_CLASSES = [
-  { min: 5, fill: '#8fd0e0', label: '5–6 suítes' },
-  { min: 4, fill: '#3f8ea6', label: '4 suítes' },
-  { min: 3, fill: '#2a5b6c', label: '3 suítes' },
-  { min: 0, fill: '#3a3f44', label: 'até 2 suítes' },
+/* projetos da coleção que cabem no lote: escala sequencial pelo maior porte que cabe sem ajuste */
+type Porte = 0 | 1 | 2 | 4
+const CAP_CLASSES: { porte: Porte; fill: string; label: string }[] = [
+  { porte: 4, fill: '#8fd0e0', label: 'Toda a coleção' },
+  { porte: 2, fill: '#3f8ea6', label: 'Até Ampliado e Dupla' },
+  { porte: 1, fill: '#2a5b6c', label: 'Refúgio e Padrão' },
+  { porte: 0, fill: '#3a3f44', label: 'Some lotes vizinhos' },
 ]
-const capFill = (c: Capacity) => CAP_CLASSES.find((k) => c.suites >= k.min)!.fill
+const PORTES: Porte[] = [4, 2, 1]
+/** maior porte de projeto (1, 2 ou 4 lotes-padrão) que cabe no terreno sem adaptar a implantação */
+const porteOf = (lot: { w: number; d: number; area: number }): Porte =>
+  PORTES.find((p) => fitOf({ lots: p as 1 | 2 | 4 }, lot).kind === 'cabe') ?? 0
+const capFill = (p: Porte) => CAP_CLASSES.find((k) => k.porte === p)!.fill
 
 type View = { x: number; y: number; w: number; h: number }
 
@@ -36,8 +41,9 @@ const MAX_LOTS = 4
  * escolha 1 a 4 lotes confrontantes da mesma quadra e o motor 3D passa a implantar o projeto nesse terreno.
  */
 export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
-  const config = useConfig()
-  const dev = useActiveDevelopment()
+  const chalet = useChalet()
+  const dev = getDevelopment(chalet.terrain) ?? FOCUS_DEVELOPMENT
+  const site = chalet.site
   const planSrc = dev.plan!.src
   const host = useRef<HTMLDivElement>(null)
   const [loaded, setLoaded] = useState<{ src: string; map: LotMap } | null>(null)
@@ -55,7 +61,7 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
     () => withReservations(inventory.state === 'ready' ? inventory.data : null, reservations.data),
     [inventory, reservations.data],
   )
-  const caps = useCapacities(map, layer === 'potencial')
+  const caps = useMemo(() => (map && layer === 'potencial' ? new Map(map.lots.map((l) => [l.id, porteOf(l)])) : null), [map, layer])
 
   // carrega a planta só quando a seção se aproxima da viewport
   useEffect(() => {
@@ -83,30 +89,28 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
 
   const selected = useMemo(
     () =>
-      map && config.lot?.dev === dev.slug
-        ? (config.lot.ns.map((n) => map.byId.get(lotId(config.lot!.q, n))).filter(Boolean) as Lot[])
+      map && site && !site.own && site.dev === dev.slug
+        ? (site.ns.map((n) => map.byId.get(lotId(site.q, n))).filter(Boolean) as Lot[])
         : [],
-    [map, config.lot, dev.slug],
+    [map, site, dev.slug],
   )
 
   const apply = useCallback((lots: Lot[]) => {
     if (!lots.length) {
-      configStore.set({ lot: null })
+      chaletStore.setSite(null)
       return
     }
     const c = combine(lots)
     const ns = lots.map((l) => l.n)
     const st = lotsStatus(inv, lots[0].q, ns)
-    configStore.set({
-      lot: { dev: dev.slug, q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) },
-    })
+    chaletStore.setSite({ dev: dev.slug, q: lots[0].q, ns, ...c, ...(st?.status ? { status: st.status } : {}), ...(st?.price ? { price: st.price } : {}) })
   }, [inv, dev.slug])
 
   // planilha/pré-reservas chegaram depois da escolha: atualiza a situação comercial do lote já selecionado
   useEffect(() => {
     if (!inv || !selected.length) return
     const st = lotsStatus(inv, selected[0].q, selected.map((l) => l.n))
-    if (st?.status && st.status !== configStore.get().lot?.status) apply(selected)
+    if (st?.status && st.status !== chaletStore.get().site?.status) apply(selected)
   }, [inv, selected, apply])
 
   const fills = useMemo(() => {
@@ -171,14 +175,15 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
     zoomTo(inQ, 30)
   }
 
-  const cap = config.lot ? capacity(config.lot) : null
-  const status = config.lot?.status
+  const lot = site && !site.own && site.dev === dev.slug ? site : null
+  const fits = lot ? ALL_MODELS.map((m) => ({ m, fit: fitOf(m, lot) })) : []
+  const status = lot?.status
 
   return (
     <div ref={host} className="grid gap-6 lg:grid-cols-12">
       <div className="relative h-[440px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8 lg:h-[520px]">
         {map && view ? (
-          <MapCanvas key={dev.slug} name={dev.name} map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} caps={layer === 'potencial' ? caps : null} inv={layer === 'situacao' ? inv : null} />
+          <MapCanvas key={dev.slug} name={dev.name} map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} inv={layer === 'situacao' ? inv : null} />
         ) : (
           <div className="absolute inset-0 grid place-items-center text-sm text-white/55">
             {error ? `Não foi possível carregar a planta: ${error}` : 'Carregando planta do loteamento…'}
@@ -215,7 +220,7 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
                 onClick={() => setLayer(l)}
                 className={`min-h-10 rounded-full px-3.5 transition-colors ${layer === l ? 'bg-paper text-ink' : 'text-white/70 hover:text-white'}`}
               >
-                {l === 'situacao' ? (dev.inventory || RESERVATIONS_ENABLED ? 'Situação comercial' : 'Planta') : 'Potencial construtivo'}
+                {l === 'situacao' ? (dev.inventory || RESERVATIONS_ENABLED ? 'Situação comercial' : 'Planta') : 'Projetos que cabem'}
               </button>
             ))}
           </div>
@@ -223,9 +228,7 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
             {layer === 'potencial' ? (
               caps ? (
                 CAP_CLASSES.map((c) => <Legend key={c.label} color={c.fill}>{c.label}</Legend>)
-              ) : (
-                <span>Calculando o que cabe em cada lote…</span>
-              )
+              ) : null
             ) : inv ? (
               // sem planilha, só as pré-reservas do site são conhecidas: não exibe contagens que não existem
               ((dev.inventory ? Object.keys(LOT_STATUS) : ['reservado']) as LotStatus[]).map((k) => (
@@ -243,27 +246,28 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
       <div className="flex flex-col gap-4 lg:col-span-4">
         <div role="group" aria-labelledby="terreno-escolhido" className="rounded-[24px] border border-white/10 bg-white/[0.03] p-5">
           <span id="terreno-escolhido" className="eyebrow text-white/60">Terreno escolhido</span>
-          {config.lot ? (
+          {lot ? (
             <>
-              <p className="mt-3 text-xl font-semibold tracking-tight">{lotsLabel(config.lot.q, config.lot.ns)}</p>
-              <StatusLine inventory={inventory} status={status} price={config.lot.price} />
+              <p className="mt-3 text-xl font-semibold tracking-tight">{lotsLabel(lot.q, lot.ns)}</p>
+              <StatusLine inventory={inventory} status={status} price={lot.price} />
               {RESERVATIONS_ENABLED && (
-                <ReservePanel key={`${config.lot.dev}:${config.lot.q}:${config.lot.ns.join(',')}`} lot={config.lot} devName={dev.name} onReserved={reservations.refresh} />
+                <ReservePanel key={`${lot.dev}:${lot.q}:${lot.ns.join(',')}`} lot={lot} devName={dev.name} onReserved={reservations.refresh} />
               )}
               <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-sm">
-                <Info label="Área" value={`${config.lot.area} m²`} />
-                <Info label="Testada" value={`${config.lot.w.toLocaleString('pt-BR')} m`} />
-                <Info label="Profund." value={`${config.lot.d.toLocaleString('pt-BR')} m`} />
+                <Info label="Área" value={`${lot.area.toLocaleString('pt-BR')} m²`} />
+                <Info label="Testada" value={`${lot.w.toLocaleString('pt-BR')} m`} />
+                <Info label="Profund." value={`${lot.d.toLocaleString('pt-BR')} m`} />
               </dl>
               {selected.some((l) => !l.traced) && (
                 <p className="mt-3 text-[11px] leading-relaxed text-white/55">
                   Parte das divisas foi estimada a partir da numeração (linhas interrompidas no CAD).
                 </p>
               )}
+              <FitList fits={fits} />
               <div className="mt-4 flex flex-wrap gap-2">
                 {onChosen && (
                   <button type="button" onClick={onChosen} className="btn-primary min-h-11 !px-4 !py-2.5">
-                    Ver o que cabe neste terreno
+                    Escolher o projeto
                   </button>
                 )}
                 <button
@@ -271,7 +275,7 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
                   onClick={() => zoomTo(selected, 50)}
                   className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white/80 hover:border-white/40"
                 >
-                  Centralizar no mapa
+                  Centralizar
                 </button>
                 <button
                   type="button"
@@ -281,19 +285,11 @@ export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
                   <X size={14} aria-hidden /> Remover
                 </button>
               </div>
-              {cap && (
-                <p className="mt-4 border-t border-white/10 pt-4 text-xs text-white/65">
-                  Potencial Modular Swiss:{' '}
-                  <span className="font-medium text-white">
-                    {cap.suites ? `até ${cap.suites} ${cap.suites > 1 ? 'suítes' : 'suíte'}${cap.garage ? ` com ${cap.garage} ${cap.garage > 1 ? 'vagas cobertas' : 'vaga coberta'}` : ', sem garagem coberta'}` : 'lote pequeno para o programa mínimo'}
-                  </span>
-                  .
-                </p>
-              )}
             </>
           ) : (
-            <p className="mt-3 text-sm text-white/55">
-              Nenhum lote selecionado. O configurador usa um terreno genérico até você escolher um lote real na planta.
+            <p className="mt-3 text-sm text-white/60">
+              Toque em um lote da planta, ou some até {MAX_LOTS} vizinhos da mesma quadra. Sem lote escolhido, o estudo usa o
+              lote-padrão do {dev.name}.
             </p>
           )}
           {hint && <p className="mt-3 text-xs text-[#e8a39d]">{hint}</p>}
@@ -328,7 +324,7 @@ function clampView(map: LotMap, v: View): View {
 }
 
 function MapCanvas({
-  name, map, view, setView, selected, onPick, fills, caps, inv,
+  name, map, view, setView, selected, onPick, fills, inv,
 }: {
   name: string
   map: LotMap
@@ -337,7 +333,6 @@ function MapCanvas({
   selected: Lot[]
   onPick: (l: Lot) => void
   fills: Map<string, string> | null
-  caps: Map<string, Capacity> | null
   inv: Inventory | null
 }) {
   const svg = useRef<SVGSVGElement>(null)
@@ -480,7 +475,6 @@ function MapCanvas({
         map.lots.filter((l) => inView(l.cx, l.cy)).map((l) => (
           <text key={l.id} x={l.cx} y={l.cy} fontSize={fs(9)} fill="#ffffffa0" textAnchor="middle" dominantBaseline="central" pointerEvents="none" fontFamily="JetBrains Mono Variable, monospace">
             {String(l.n).padStart(2, '0')}
-            {scale > 6 && caps?.get(l.id) ? ` · ${caps.get(l.id)!.suites}S` : ''}
             {scale > 6 && inv?.entries.get(l.id) ? ` · ${STATUS_ABBR[inv.entries.get(l.id)!.status]}` : ''}
           </text>
         ))}
@@ -507,31 +501,20 @@ const BaseLayer = memo(function BaseLayer({ lots, fills }: { lots: Lot[]; fills:
   )
 })
 
-/**
- * Potencial construtivo de todos os lotes, calculado em fatias para não travar a interface
- * (≈ 3.600 lotes; memoizado por dimensões em `capacity`).
- */
-function useCapacities(map: LotMap | null, on: boolean) {
-  const [done, setDone] = useState<{ map: LotMap; caps: Map<string, Capacity> } | null>(null)
-  const caps = map && done?.map === map ? done.caps : null
-  useEffect(() => {
-    if (!map || !on || caps) return
-    let alive = true
-    let i = 0
-    const out = new Map<string, Capacity>()
-    const step = () => {
-      if (!alive) return
-      const end = Math.min(map.lots.length, i + 300)
-      for (; i < end; i++) out.set(map.lots[i].id, capacity(map.lots[i]))
-      if (i < map.lots.length) setTimeout(step, 0)
-      else setDone({ map, caps: out })
-    }
-    step()
-    return () => {
-      alive = false
-    }
-  }, [map, on, caps])
-  return caps
+/** os seis projetos da coleção diante do terreno escolhido: cabe, cabe com ajuste ou pede terreno maior */
+function FitList({ fits }: { fits: { m: (typeof ALL_MODELS)[number]; fit: ReturnType<typeof fitOf> }[] }) {
+  const ok = fits.filter((f) => f.fit.kind === 'cabe')
+  const adj = fits.filter((f) => f.fit.kind === 'ajuste')
+  const name = (x: { m: { name: string } }) => x.m.name.replace('Chalé ', '').replace('Residência ', '')
+  return (
+    <div className="mt-4 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/65">
+      <span className="font-medium text-white">
+        {ok.length === fits.length ? 'Toda a coleção cabe neste terreno.' : ok.length ? `Cabem ${ok.length} de ${fits.length} projetos: ${ok.map(name).join(', ')}.` : 'Nenhum projeto cabe sem ajuste.'}
+      </span>
+      {adj.length > 0 && <> Com ajuste de implantação: {adj.map(name).join(', ')}.</>}
+      {ok.length < fits.length && <> Some lotes vizinhos para os maiores.</>}
+    </div>
+  )
 }
 
 function StatusLine({ inventory, status, price }: { inventory: InventoryState; status?: LotStatus; price?: number }) {

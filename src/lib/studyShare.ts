@@ -1,8 +1,8 @@
-import { FINISHES, LOT_RULES, LOT_SETBACKS, MODULE_TYPES } from '../data/content'
-import { SLOPE_LABEL, budget, estimate, layoutMassing, lotLabel, type ConfigState } from './configurator'
+import { LOT_RULES } from '../data/content'
 import { LOT_STATUS } from './inventory'
+import { OWN_LOT } from './ownLot'
+import { SLOPE_LABEL } from './plot'
 import { SITE, brl, compactBrl } from './site'
-import { encodeStudy, studyUrl } from './studyLink'
 import { activeTech, buildCode, chaletEstimate, shareUrl, type ChaletState } from './chalet'
 import { TECH } from '../data/chalets'
 
@@ -31,83 +31,6 @@ export interface StudyDoc {
 const dec = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 const m = (n: number) => `${dec(n)} m`
 
-/** código curto e estável do estudo (mesma configuração → mesmo código) */
-export function studyCode(s: ConfigState) {
-  let h = 2166136261
-  for (const ch of encodeStudy(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
-  return `MS-${(h >>> 0).toString(36).toUpperCase().slice(0, 6)}`
-}
-
-export function studyDoc(s: ConfigState, now = new Date()): StudyDoc {
-  const e = estimate(s)
-  const massing = layoutMassing(s)
-  const fit = massing.fit
-  const range = `${compactBrl(e.low)} a ${compactBrl(e.high)}`
-  const program = MODULE_TYPES.filter((t) => s.counts[t.kind] > 0).map((t) => `${s.counts[t.kind]}× ${t.name}`).join(', ')
-  const lot = s.lot
-  const terrain: StudySection = { title: 'Terreno', rows: [] }
-  if (lot?.own) {
-    const o = lot.own
-    terrain.rows.push(
-      ['Origem', 'Terreno próprio, fora dos empreendimentos'],
-      ['Localização', [o.address, o.city].filter(Boolean).join(', ')],
-      ['Divisas', `frente ${m(o.front)}, fundos ${m(o.back)}, laterais ${m(o.left)} (esq.) e ${m(o.right)} (dir.)`],
-      ['Área', `${lot.area.toLocaleString('pt-BR')} m² ${o.deedArea ? '(matrícula)' : '(estimada pelas medidas)'}`],
-      ['Características', `${o.corner ? 'Esquina' : 'Meio de quadra'}, ${SLOPE_LABEL[o.slope].toLowerCase()}`],
-    )
-    if (o.registry || o.office) terrain.rows.push(['Matrícula', [o.registry && `nº ${o.registry}`, o.office].filter(Boolean).join(', ')])
-  } else if (lot) {
-    terrain.rows.push(
-      ['Empreendimento', lotLabel(lot)],
-      ['Dimensões', `${m(lot.w)} × ${m(lot.d)}, ${lot.area.toLocaleString('pt-BR')} m²`],
-    )
-    if (lot.status) terrain.rows.push(['Situação', LOT_STATUS[lot.status].label])
-    if (e.land) terrain.rows.push(['Terreno (tabela)', brl(e.land)])
-  } else {
-    terrain.rows.push(['Origem', 'Terreno genérico (ainda não informado)'])
-  }
-
-  const project: StudySection = {
-    title: 'Projeto',
-    rows: [
-      ['Programa', program],
-      ['Área construída', `${e.built} m²${e.deck ? ` + ${e.deck} m² de deck` : ''}`],
-      ['Pavimentos', s.floors === 1 ? 'Térreo' : 'Sobrado com balanço'],
-      ['Fachada', `${e.finish.name}, ${FINISHES.find((f) => f.id === s.finish)!.tier.toLowerCase()}`],
-      ['Implantação', [`${s.garage} ${s.garage === 1 ? 'vaga coberta' : 'vagas cobertas'}`, s.pool && 'piscina', s.solar && 'energia solar'].filter(Boolean).join(', ')],
-    ],
-  }
-
-  const sections = [terrain, project]
-  const warnings: string[] = []
-  if (fit.real) {
-    sections.push({
-      title: 'Viabilidade',
-      rows: [
-        ['Faixa edificável', `${dec(fit.buildW)} × ${m(fit.buildD)}`],
-        ['Taxa de ocupação', `${Math.round((fit.occupancy ?? 0) * 100)}% (máx. ${Math.round(LOT_RULES.maxOccupancy * 100)}%)`],
-        ['Área permeável', `${Math.round((fit.permeable ?? 0) * 100)}% (mín. ${Math.round(LOT_RULES.minPermeable * 100)}%)`],
-        ['Recuos de estudo', `frente ${m(LOT_SETBACKS.front)}, laterais ${m(LOT_SETBACKS.side)}, fundos ${m(LOT_SETBACKS.back)}`],
-      ],
-    })
-    if (!fit.fits) warnings.push('O programa excede a faixa edificável do terreno: ajustar módulos, vagas ou pavimentos.')
-    if (s.pool && !fit.poolFits) warnings.push('Sem espaço livre para a piscina neste terreno.')
-    if (lot?.own && lot.own.slope !== 'plano') warnings.push(`Terreno em ${SLOPE_LABEL[lot.own.slope].toLowerCase()}: fundação e contenção avaliadas na visita técnica.`)
-  }
-
-  return {
-    code: studyCode(s),
-    url: studyUrl(s),
-    date: now.toLocaleDateString('pt-BR'),
-    headline: `${e.built} m², ${s.floors === 1 ? 'térrea' : 'sobrado'}, ${e.modules} módulos`,
-    range,
-    weeks: e.weeks,
-    sections,
-    budget: budget(s).lines.map((l) => ({ label: l.label, detail: l.detail, value: brl(l.value) })),
-    warnings,
-  }
-}
-
 /** mensagem pronta para o WhatsApp comercial */
 export function studyMessage(doc: StudyDoc) {
   const lines = [
@@ -126,24 +49,45 @@ export function studyMessage(doc: StudyDoc) {
 
 export const whatsappUrl = (text: string) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`
 
-/** o mesmo documento para o modo Chalés/Quadrados (Atelier): mesma mensagem, mesmo PDF */
+/** Estudo do configurador: o terreno (lote real, terreno próprio ou lote-padrão) e o projeto escolhido */
 export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
   const e = chaletEstimate(s)
   const tech = TECH.filter((t) => activeTech(s).has(t.id)).map((t) => t.name)
-  const lots = `${e.model.lots} lote${e.model.lots > 1 ? 's' : ''}`
-  const terrain: StudySection = {
-    title: 'Terreno',
-    rows: [
-      ['Empreendimento', `${e.development.name}, ${e.development.kind.toLowerCase()}`],
-      ['Composição', `${lots}, ${e.lot.size} (${e.lot.area.toLocaleString('pt-BR')} m²)`],
-    ],
+  const lot = s.site
+  const terrain: StudySection = { title: 'Terreno', rows: [] }
+  if (lot?.own) {
+    const o = lot.own
+    terrain.rows.push(
+      ['Origem', 'Terreno próprio, fora dos empreendimentos'],
+      ['Localização', [o.address, o.city].filter(Boolean).join(', ')],
+      ['Divisas', `frente ${m(o.front)}, fundos ${m(o.back)}, laterais ${m(o.left)} (esq.) e ${m(o.right)} (dir.)`],
+      ['Área', `${lot.area.toLocaleString('pt-BR')} m² ${o.deedArea ? '(matrícula)' : '(estimada pelas medidas)'}`],
+      ['Características', `${o.corner ? 'Esquina' : 'Meio de quadra'}, ${SLOPE_LABEL[o.slope].toLowerCase()}`],
+    )
+    if (o.registry || o.office) terrain.rows.push(['Matrícula', [o.registry && `nº ${o.registry}`, o.office].filter(Boolean).join(', ')])
+  } else if (lot) {
+    terrain.rows.push(
+      ['Empreendimento', `${e.terrain.name}, ${e.terrain.kind.toLowerCase()}`],
+      ['Lote', e.lot.label],
+      ['Dimensões', `${m(lot.w)} × ${m(lot.d)}, ${lot.area.toLocaleString('pt-BR')} m²`],
+    )
+    if (lot.status) terrain.rows.push(['Situação', LOT_STATUS[lot.status].label])
+    if (lot.price) terrain.rows.push(['Terreno (tabela)', brl(lot.price)])
+  } else if (s.terrain === OWN_LOT) {
+    terrain.rows.push(['Origem', 'Terreno próprio, medidas ainda não informadas'])
+  } else {
+    terrain.rows.push(
+      ['Empreendimento', `${e.terrain.name}, ${e.terrain.kind.toLowerCase()}`],
+      ['Composição', `${e.lot.label} (${e.lot.size}, ${e.lot.area.toLocaleString('pt-BR')} m²), lote ainda não escolhido no mapa`],
+    )
   }
+  terrain.rows.push(['Encaixe do projeto', `${e.lot.fit.label}. ${e.lot.fit.detail}`])
   if (e.occupancy !== null) terrain.rows.push(['Taxa de ocupação', `${e.occupancy}% (máx. ${Math.round(LOT_RULES.maxOccupancy * 100)}%)`])
   const project: StudySection = {
     title: 'Projeto',
     rows: [
-      ['Modelo', `${e.model.name}, ${e.model.built} m² construídos + ${e.model.deck} m² de deck`],
-      ['Silhueta', e.silhouette.name],
+      ['Modelo', `${e.model.name} (${e.model.line === 'chale' ? 'Linha Chalés' : 'Linha Quadrados'}), ${e.model.built} m² construídos + ${e.model.deck} m² de deck`],
+      ['Formato', e.silhouette.name],
       ['Fachada e cobertura', `${e.cladding.name}, ${e.roof.name}, pedra ${e.stone.name}`],
       ['Esquadrias', `${e.frame.name}, vidro ${e.glass.name}`],
       ['Tecnologia', tech.length ? tech.join(', ') : 'sem opcionais'],
@@ -151,6 +95,11 @@ export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
     ],
   }
   if (s.brandName) project.rows.push(['Identidade', s.brandName])
+  const warnings: string[] = []
+  if (!e.lot.real && !e.lot.verified && s.terrain !== OWN_LOT) warnings.push('Lote ainda não escolhido: o estudo usa o lote mediano do empreendimento.')
+  if (s.terrain === OWN_LOT && !lot) warnings.push('Medidas do terreno não informadas: o estudo usa o terreno de referência do projeto.')
+  if (e.lot.fit.kind !== 'cabe') warnings.push(`${e.lot.fit.label}: ${e.lot.fit.detail}`)
+  if (lot?.own && lot.own.slope !== 'plano') warnings.push(`Terreno em ${SLOPE_LABEL[lot.own.slope].toLowerCase()}: fundação e contenção avaliadas na visita técnica.`)
   return {
     code: buildCode(s),
     url: shareUrl(s),
@@ -163,6 +112,6 @@ export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
       ...e.items.filter((i) => i.value > 0).map((i) => ({ label: i.group, detail: i.name, value: brl(i.value) })),
       { label: 'Obras complementares', detail: 'fundação, transporte e içamento', value: brl(e.site) },
     ],
-    warnings: e.development.verified === false ? ['Metragem do lote a confirmar com a planta oficial do empreendimento.'] : [],
+    warnings,
   }
 }

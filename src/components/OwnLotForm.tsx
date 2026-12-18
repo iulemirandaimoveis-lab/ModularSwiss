@@ -1,7 +1,8 @@
 import { useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { LOT_SETBACKS } from '../data/content'
-import { SLOPE_LABEL, configStore, useConfig, type Slope } from '../lib/configurator'
+import { chaletStore, useChalet } from '../lib/chalet'
+import { SLOPE_LABEL, type Slope } from '../lib/plot'
 import { EMPTY_DRAFT, SIDE_LIMITS, draftOf, num, parseDraft, shapeOf, toSelectedLot, usableRect, type DraftErrors, type OwnLotDraft } from '../lib/ownLot'
 
 /** rascunho mantido entre trocas de origem do terreno (loteamento ↔ terreno próprio) */
@@ -21,8 +22,8 @@ const SIDES: { k: Side; label: string; hint: string }[] = [
  * implantação passa a usar o terreno quando a pessoa confirma.
  */
 export default function OwnLotForm({ onApplied }: { onApplied?: () => void }) {
-  const config = useConfig()
-  const applied = config.lot?.own ?? null
+  const s = useChalet()
+  const applied = s.site?.own ?? null
   const [draft, setDraft] = useState<OwnLotDraft>(() => kept ?? (applied ? draftOf(applied) : EMPTY_DRAFT))
   const [errors, setErrors] = useState<DraftErrors>({})
   const form = useRef<HTMLFormElement>(null)
@@ -52,7 +53,7 @@ export default function OwnLotForm({ onApplied }: { onApplied?: () => void }) {
       return
     }
     setErrors({})
-    configStore.set({ lot: toSelectedLot(r.lot) })
+    chaletStore.setSite(toSelectedLot(r.lot))
     onApplied?.()
   }
 
@@ -174,7 +175,7 @@ export default function OwnLotForm({ onApplied }: { onApplied?: () => void }) {
               onClick={() => {
                 kept = EMPTY_DRAFT
                 setDraft(EMPTY_DRAFT)
-                configStore.set({ lot: null })
+                chaletStore.setSite(null)
               }}
               className="min-h-11 rounded-full px-3 text-sm text-white/60 underline decoration-white/25 underline-offset-4 hover:text-white"
             >

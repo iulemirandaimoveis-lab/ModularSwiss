@@ -1,5 +1,5 @@
 import { LOT_SETBACKS } from '../data/content'
-import type { OwnLot, SelectedLot, Slope } from './configurator'
+import type { OwnLot, SelectedLot, Slope } from './plot'
 
 /**
  * Terreno próprio do cliente: das quatro divisas informadas ao terreno que o motor de implantação usa.

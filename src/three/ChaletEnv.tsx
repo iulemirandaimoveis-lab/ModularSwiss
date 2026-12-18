@@ -51,9 +51,13 @@ export function Mountains({ color }: { color: string }) {
   )
 }
 
-export function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; d: number; unitW: number; color: string; lots: number; showDims: boolean; gated: boolean }) {
+export function Lot({ w, d, units, realW, realD, color, showDims, gated }: { w: number; d: number; units: { label: string; w: number }[]; realW: number; realD: number; color: string; showDims: boolean; gated: boolean }) {
   const line = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35 }), [])
   useEffect(() => () => line.dispose(), [line])
+  // divisas na escala da cena (o terreno pode estar enquadrado)
+  const k = w / realW
+  const xs = units.reduce<number[]>((acc, u) => [...acc, acc[acc.length - 1] + u.w * k], [-w / 2])
+  const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
@@ -66,8 +70,8 @@ export function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; 
         <meshStandardMaterial color={gated ? '#6F6A62' : '#8E8A82'} roughness={0.95} />
       </mesh>
       {/* divisas dos lotes */}
-      {Array.from({ length: lots + 1 }, (_, i) => (
-        <mesh key={i} material={line} position={[-w / 2 + i * unitW, 0.02, 0]}>
+      {xs.map((x, i) => (
+        <mesh key={i} material={line} position={[x, 0.02, 0]}>
           <boxGeometry args={[0.05, 0.01, d]} />
         </mesh>
       ))}
@@ -76,8 +80,8 @@ export function Lot({ w, d, unitW, color, lots, showDims, gated }: { w: number; 
           <boxGeometry args={[w, 0.01, 0.05]} />
         </mesh>
       ))}
-      {Array.from({ length: lots }, (_, i) => (
-        <Label key={i} title={`Lote ${i + 1} · ${unitW} × ${d} m`} visible={showDims} height={0.75} position={[-w / 2 + unitW / 2 + i * unitW, 0.6, d / 2 + 0.4]} />
+      {units.map((u, i) => (
+        <Label key={i} title={`${u.label} · ${fmt(u.w)} × ${fmt(realD)} m`} visible={showDims} height={0.75} position={[(xs[i] + xs[i + 1]) / 2, 0.6, d / 2 + 0.4]} />
       ))}
     </group>
   )

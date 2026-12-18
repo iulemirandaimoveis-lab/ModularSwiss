@@ -8,19 +8,13 @@ com configurador 3D em tempo real e captação qualificada de leads.
 | Recurso | Implementação |
 |---|---|
 | Hero 3D: o chalé da Linha Chalés se monta peça a peça, abre em vista explodida e alterna modelo e luz, com HUD de obra sincronizado | React Three Fiber + drei (mesmo motor do configurador), câmera cinematográfica sem OrbitControls |
-| Render de padrão engine (baseline Unity URP / Unreal) | Sobre o palco fotográfico: AO (N8AO), bloom HDR (LEDs e interiores acesos), ACES, vinheta e SMAA — `src/three/PostFX.tsx`, `Stage.tsx` |
-| Ambiência Dia · Entardecer · Noite | Controle no palco do configurador; presets em `src/three/atmosphere.ts` (Entardecer = luz calibrada original), transição interpolada; fora do orçamento, URL e lead |
 | Qualidade adaptativa | `PerformanceMonitor` rebaixa DPR/AO em GPU fraca; móvel começa no perfil econômico |
-| Configurador: módulos, fachada, pavimentos (com balanço estrutural) | Store sem dependências (`useSyncExternalStore`) compartilhada entre 3D, UI e formulário |
-| Motor de implantação fiel às perspectivas do Bougainvillea | `layoutMassing()` em `src/lib/configurator.ts`: barras equilibradas (≤13,5 m), bloco íntimo em balanço sobre o carport, varandas com guarda-corpo de vidro, piscina, lote e paisagismo |
+| Configurador único: terreno → projeto → resumo, com a coleção completa em qualquer terreno | Store sem dependências (`useSyncExternalStore`, `src/lib/chalet.ts`) compartilhada entre 3D, UI, PDF, link e formulário |
 | Planta real do loteamento: escolha de 1 a 4 lotes confrontantes | `public/data/bougainville-lotes.json` (3.609 lotes, 126 quadras, gerado da planta topográfica em AutoCAD, 1:2000) + `src/components/LotPicker.tsx` (SVG com zoom/pinça, busca por quadra/lote) |
-| Implantação no lote real | Testada/profundidade do terreno limitam as barras; recuos de estudo (`LOT_SETBACKS`), taxa de ocupação, coeficiente de aproveitamento e alerta quando o programa não cabe |
-| Render realista sem assets externos | Câmera em perspectiva com enquadramento automático, sol de fim de tarde, reflexos procedurais (`Lightformer`), texturas de pedra/ripado/deck geradas em canvas (`src/three/textures.ts`) |
-| Área, faixa de investimento e prazo recalculados ao vivo | `src/lib/configurator.ts` |
 | Tipografia cinética, scroll horizontal fixado, contadores, transições | Motion (`motion/react`) + Lenis (smooth scroll) |
 | Gráfico de caixa para incorporadores | SVG animado, sem biblioteca de chart |
 | Formulário com validação, LGPD e anexo da configuração | POST para endpoint, WhatsApp ou e-mail (fallback em cascata) |
-| Performance | 3D em chunk sob demanda, montado só perto da viewport; pós-processamento (≈75 kB gz) carregado após o 1º frame e AO (≈106 kB gz) só no configurador em perfil alto; fontes self-hosted |
+| Performance | 3D em chunk sob demanda, montado só perto da viewport; qualidade adaptativa por aparelho; fontes self-hosted |
 | Acessibilidade | `prefers-reduced-motion`, fallback sem WebGL, foco visível, skip link, `aria-*` |
 
 **Stack:** Vite 8 · React 19 · TypeScript · Tailwind CSS 4 · three.js / R3F 9 / drei 10 · Motion 12 · Lenis.
@@ -78,18 +72,12 @@ O seletor de lotes do configurador lê a planta do empreendimento em foco (`FOCU
 Dois lotes só são considerados vizinhos quando compartilham divisa (mais de 2 m de contato); lotes que se tocam
 apenas por um vértice (diagonal) não podem ser unificados.
 
-**Estudo de viabilidade (`src/lib/planner.ts`):** para o lote escolhido e o programa da família (suítes, vagas,
-home office, piscina, solar, teto), testa as combinações de módulos no mesmo motor do 3D, descarta o que viola a
-faixa edificável, a taxa de ocupação, a área permeável (`LOT_RULES`) ou o teto, e recomenda até três projetos
-(Equilibrado, Essencial, Ampliado) com planta de implantação, orçamento item a item, prazo e as razões da escolha.
-Pesos do critério em `WEIGHTS`. Lotes estreitos (faixa edificável < 2 módulos, ex.: 10 m) usam **implantação
-linear**: módulos girados em fita na profundidade.
+**Encaixe na coleção:** para o lote escolhido (ou o terreno próprio), cada uma das 6 tipologias recebe
+"Cabe no terreno", "Cabe com ajuste" ou "Terreno pequeno" (`fitOf` em `src/lib/chalet.ts`). A camada
+**Projetos que cabem** do mapa classifica os ~3.600 lotes pela maior tipologia que comportam.
 
-**Potencial construtivo:** camada do mapa que classifica os ~3.600 lotes pelo número de suítes que comportam
-(`capacity`), calculada em fatias para não travar a interface.
-
-**Orçamento (`budget` em `src/lib/configurator.ts`):** paramétrico, item a item; a soma das linhas é exatamente o
-total sobre o qual a faixa é aplicada. O terreno (preço de tabela) aparece à parte.
+**Investimento:** faixa paramétrica da casa (`chaletEstimate`), sempre sem o terreno; o preço de tabela do lote
+aparece à parte, no cartão do terreno.
 
 **Disponibilidade de lotes:** lida da planilha do comercial publicada como CSV (`VITE_INVENTORY_<SLUG>`).
 Formato, publicação e riscos (LGPD) em [`docs/planilha-comercial.md`](docs/planilha-comercial.md).
@@ -114,21 +102,25 @@ Plataforma para unidades com foco em rentabilidade: channel manager, precificaç
 
 ## Configurador único (`#configurador`)
 
-Uma seção, duas portas de entrada para o mesmo estudo técnico (`src/components/ConfiguratorHub.tsx`):
+Uma jornada só, do terreno ao estudo enviado (`src/components/ConfiguratorHub.tsx`):
 
-- **Linhas Quadrados e Chalés** (padrão, `?modo=linhas`): o Atelier 3D descrito abaixo.
-- **Sob medida no seu lote** (`?modo=lote`): planta real, viabilidade, módulos e pré-reserva.
+1. **Onde você vai construir** (`#etapa-terreno`): Bougainvillea ou Alto Bellevue (planta real, situação comercial e
+   pré-reserva) ou **Meu terreno** (medidas de cada lado, cidade, topografia e matrícula opcional).
+2. **Escolha e personalize o projeto** (`#etapa-projeto`): o Atelier, sempre com as 6 tipologias (Linhas Quadrados e
+   Chalés). Cada cartão mostra se o projeto cabe no terreno escolhido (`fitOf`, as duas orientações, tolerância de 0,3 m).
 
-O modo vem da URL (`?modo=`, `?chale=` → linhas, `?planta=` ou `#palco-3d` → lote) e o formulário de contato anexa o projeto do modo em uso. Links antigos para `#chales` continuam funcionando.
+Sem lote escolhido, o estudo usa a composição de lotes-padrão do empreendimento (`lotsFor`) e avisa isso no resumo e no PDF.
+`?planta=bougainville|alto-bellevue|proprio` abre o terreno; `?chale=` reabre o projeto inteiro (com o lote); links antigos
+(`?estudo=`, `?modo=`, `#chales`, `#palco-3d`) continuam funcionando.
 
 ### Atelier — Quadrados e Chalés
 
 Experiência de configuração em 7 etapas, no estilo "build your own" de montadoras premium:
-**Projeto → Silhueta → Envelope → Esquadrias → Tecnologia → Identidade → Ficha**.
+**Projeto → Formato → Materiais → Janelas → Conforto → Nome e cor → Resumo**.
 
 | Recurso | Implementação |
 |---|---|
-| Empreendimento define lotes e metragem | `DEVELOPMENTS` em `src/data/chalets.ts` (mapa de cada empreendimento) |
+| Terreno define a composição de lotes e o encaixe | `DEVELOPMENTS` + `modelNeed`/`lotsFor`/`lotInfo` (`src/data/chalets.ts`, `src/lib/chalet.ts`) |
 | Duas linhas com as mesmas funções | `QUADRADO_MODELS` (tipologias Bougainvillea) e `CHALET_MODELS` (pranchas Linha Chalés) |
 | Casa 100% paramétrica em 3D | `src/three/ChaletModel.tsx` — A-frame (pórticos MLC, oitões, mezanino) e volumes ortogonais (balanço, pátio em L, escalonado) |
 | Coreografia de montagem + vista técnica explodida | camadas base → estrutura → envelope → cobertura, com etiquetas técnicas |
@@ -137,12 +129,12 @@ Experiência de configuração em 7 etapas, no estilo "build your own" de montad
 | Materiais procedurais com escala real | `src/three/chaletMaterials.ts` (UV em metros: ripado, standing seam, pedra) |
 | Branding do projeto | nome, cor de assinatura e monograma no totem 3D, na ficha e na UI |
 | Preço, prazo e variação ao vivo | `chaletEstimate` em `src/lib/chalet.ts` |
-| Link compartilhável validado | `?chale=` (cada campo é validado contra as listas; nada da URL é confiado) |
-| Integração | a configuração segue anexada ao formulário de contato; a foto da home e cada modelo da Coleção e dos empreendimentos abrem o projeto no Atelier; "Montar sob medida" abre o modo por lote |
+| Link compartilhável validado | `?chale=` com terreno e lote (cada campo é validado contra as listas; nada da URL é confiado) |
+| Integração | a configuração segue anexada ao formulário de contato; a foto da home e cada modelo da Coleção e dos empreendimentos abrem o projeto no Atelier; "Ver o que cabe no meu terreno" abre a etapa do terreno |
 
 **Pendências do Atelier (validar antes do lançamento):**
 
-- **Alto Bellevue**: lote de referência = lote mediano da planta de parcelamento (14 × 25 m, 360 m²), composições de 1 e 2 lotes. O lote exato (290 a 900 m²) é escolhido no Configurador.
+- **Alto Bellevue**: lote de referência = lote mediano da planta de parcelamento (14 × 25 m, 360 m²), composições de 1, 2 e 3 lotes (Chalé Resort e Residência Esquina somam lotes vizinhos). O lote exato (290 a 900 m²) é escolhido no Configurador.
 - **Linha Quadrados**: divisão térreo/superior e altura não constam nas pranchas (exibidas como "a validar").
 - **Pranchas dos chalés**: há inconsistências de unidade ("pé-direito duplo ≈ 6,00 m²/5,80 m²" deveria ser m) e altura
   total do modelo 2 lotes aparece como 6,50 m e 7,50 m em pranchas diferentes (adotado 7,50 m).
@@ -168,7 +160,7 @@ npm run check      # lint + typecheck + unit + build (o mesmo que o CI roda)
 - **Auditoria:** `docs/auditoria-2026-12.md` registra baseline, achados, correções e riscos abertos.
 - **Leads:** o payload do formulário inclui empreendimento, lotes, tipologia e origem (UTM, gclid/fbclid, referrer,
   página de entrada).
-- **Links compartilháveis:** `/?empreendimento=alto-bellevue#empreendimentos` (abre o empreendimento), `/?modo=lote` (configurador por lote) e `/?chale=…` (projeto das Linhas, gerado pelo botão "Copiar link").
+- **Links compartilháveis:** `/?empreendimento=alto-bellevue#empreendimentos` (abre o empreendimento), `/?planta=alto-bellevue#configurador` (terreno) e `/?chale=…` (projeto com o terreno, gerado pelo botão "Copiar link").
 
 ## Configuração
 

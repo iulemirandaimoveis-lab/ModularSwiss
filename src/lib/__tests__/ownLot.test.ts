@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG } from '../configurator'
 import { EMPTY_DRAFT, num, parseDraft, shapeOf, toSelectedLot } from '../ownLot'
-import { decodeStudy, encodeStudy } from '../studyLink'
+import { packLot, unpackLot } from '../plot'
 
 describe('num (medidas em pt-BR)', () => {
   it('aceita vírgula decimal, ponto decimal, milhar e unidade', () => {
@@ -46,18 +45,22 @@ describe('parseDraft', () => {
   })
 })
 
-describe('link do estudo', () => {
-  it('ida e volta preserva terreno próprio e configuração', () => {
+describe('terreno no link do estudo', () => {
+  it('ida e volta preserva o terreno próprio', () => {
     const r = parseDraft({ ...EMPTY_DRAFT, front: '15', back: '15', left: '32', right: '32', city: 'Recife, PE', registry: '9.876', corner: true, slope: 'aclive' })
     if (!('lot' in r)) throw new Error('esperado lote')
-    const s = { ...DEFAULT_CONFIG, finish: DEFAULT_CONFIG.finish, lot: toSelectedLot(r.lot) }
-    const back = decodeStudy(encodeStudy(s))
-    expect(back?.lot?.own).toMatchObject({ front: 15, city: 'Recife, PE', registry: '9.876', corner: true, slope: 'aclive' })
-    expect(back?.counts).toEqual(s.counts)
-    expect(back?.lot?.area).toBe(480)
+    const back = unpackLot(JSON.parse(JSON.stringify(packLot(toSelectedLot(r.lot)))))
+    expect(back?.own).toMatchObject({ front: 15, city: 'Recife, PE', registry: '9.876', corner: true, slope: 'aclive' })
+    expect(back?.area).toBe(480)
+  })
+  it('ida e volta preserva o lote real da planta', () => {
+    const lot = { dev: 'alto-bellevue', q: 'A', ns: [3, 4], w: 28.4, d: 25, area: 705, status: 'disponivel' as const }
+    expect(unpackLot(packLot(lot))).toEqual(lot)
   })
   it('rejeita conteúdo adulterado', () => {
-    expect(decodeStudy('nao-e-base64!')).toBeNull()
-    expect(decodeStudy(btoa(JSON.stringify([1, [99, 0, 0, 0, 0], 'x', 1, 0, 0, 0, null])))).toBeNull()
+    expect(unpackLot(null)).toBeNull()
+    expect(unpackLot(['d', 'outro-lugar', 'A', [1], 10, 20, 200])).toBeNull()
+    expect(unpackLot(['d', 'bougainville', '<b>', [1], 10, 20, 200])).toBeNull()
+    expect(unpackLot(['p', 2, 10, 20, 20, 0, 0, 'plano', 'Recife, PE'])).toBeNull()
   })
 })

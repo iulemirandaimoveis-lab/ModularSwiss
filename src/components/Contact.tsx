@@ -2,9 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
 import { Check, Loader2, MapPin, MessageCircle, X } from 'lucide-react'
 import { SectionLabel, SplitTitle } from './Primitives'
-import { DEFAULT_CONFIG, estimate, summary, useConfig } from '../lib/configurator'
 import { chaletEstimate, chaletSummary, useChalet } from '../lib/chalet'
-import { useConfigMode } from '../lib/configMode'
 import { SITE, compactBrl } from '../lib/site'
 import { DEVELOPMENTS } from '../data/developments'
 import { interestStore, useInterest } from '../lib/interest'
@@ -25,16 +23,12 @@ function maskPhone(v: string) {
 }
 
 export default function Contact() {
-  const config = useConfig()
   const chalet = useChalet()
-  // anexa o projeto do modo em uso no Configurador (linhas Quadrados/Chalés ou sob medida no lote)
-  const mode = useConfigMode()
-  const ce = mode === 'linhas' ? chaletEstimate(chalet) : null
-  const me = estimate(config)
-  const e = ce ?? me
-  const configText = ce ? chaletSummary(chalet) : summary(config)
-  // só há o que anexar se a pessoa de fato montou ou escolheu um projeto no configurador
-  const configured = ce ? chalet.touched : config !== DEFAULT_CONFIG
+  // anexa o estudo do Configurador (terreno + projeto); só se a pessoa de fato escolheu ou ajustou algo
+  const e = chaletEstimate(chalet)
+  const configText = chaletSummary(chalet)
+  const configured = chalet.touched
+  const site = chalet.site
   const [profile, setProfile] = useState(PROFILES[0])
   const [attachPref, setAttachPref] = useState<boolean | null>(null)
   const attach = configured && (attachPref ?? true)
@@ -63,33 +57,35 @@ export default function Contact() {
     const payload = {
       ...data,
       profile,
-      development: data.development || (attach ? (ce ? chalet.development : config.lot?.own ? undefined : config.lot?.dev) : undefined),
+      development: data.development || (attach && chalet.terrain !== 'proprio' ? chalet.terrain : undefined),
       interest: interest?.label,
       lots: interest?.lots,
       configuration: attach ? configText : undefined,
       estimate: attach ? `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas` : undefined,
       // lote estruturado para o CRM: vendido = proprietário (só construção); disponível = terreno + casa
-      lot: attach && !ce && config.lot?.own
+      lot: attach && site?.own
         ? {
             origem: 'terreno-proprio',
-            cidade: config.lot.own.city,
-            endereco: config.lot.own.address || undefined,
-            matricula: config.lot.own.registry || undefined,
-            cartorio: config.lot.own.office || undefined,
-            divisas: { frente: config.lot.own.front, fundos: config.lot.own.back, esquerda: config.lot.own.left, direita: config.lot.own.right },
-            area: config.lot.area,
-            esquina: config.lot.own.corner,
-            topografia: config.lot.own.slope,
+            cidade: site.own.city,
+            endereco: site.own.address || undefined,
+            matricula: site.own.registry || undefined,
+            cartorio: site.own.office || undefined,
+            divisas: { frente: site.own.front, fundos: site.own.back, esquerda: site.own.left, direita: site.own.right },
+            area: site.area,
+            esquina: site.own.corner,
+            topografia: site.own.slope,
+            encaixe: e.lot.fit.kind,
             funil: 'proprietario-construcao',
           }
-        : attach && !ce && config.lot
+        : attach && site
         ? {
-            empreendimento: config.lot.dev,
-            quadra: config.lot.q,
-            lotes: config.lot.ns,
-            situacao: config.lot.status ?? 'nao-informada',
-            terrenoTabela: me.land ?? undefined,
-            funil: config.lot.status === 'vendido' ? 'proprietario-construcao' : config.lot.status === 'disponivel' ? 'terreno-e-casa' : 'a-qualificar',
+            empreendimento: site.dev,
+            quadra: site.q,
+            lotes: site.ns,
+            situacao: site.status ?? 'nao-informada',
+            terrenoTabela: site.price ?? undefined,
+            encaixe: e.lot.fit.kind,
+            funil: site.status === 'vendido' ? 'proprietario-construcao' : site.status === 'disponivel' ? 'terreno-e-casa' : 'a-qualificar',
           }
         : undefined,
       source: 'site-modularswiss',

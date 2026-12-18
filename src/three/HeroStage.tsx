@@ -113,7 +113,7 @@ export default function HeroStage({ act, buildId, exploded, still, paused, onRea
           e={e}
           tech={tech}
           mood="golden"
-          brandName={e.development.name}
+          brandName={e.terrain.name}
           brandColor="#2E4B3F"
           buildId={buildId}
           exploded={exploded && !frozen}
