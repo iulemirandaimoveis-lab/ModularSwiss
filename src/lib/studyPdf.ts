@@ -52,10 +52,10 @@ export function buildStudyPdf(doc: StudyDoc, shot: { data: string; w: number; h:
 
   // imagem do 3D
   if (shot) {
-    const h = Math.min(92, (CW * shot.h) / shot.w)
+    const h = Math.min(112, (CW * shot.h) / shot.w)
     const w = (h * shot.w) / shot.h
     try {
-      pdf.addImage(shot.data, 'JPEG', M + (CW - w) / 2, y, w, h, undefined, 'FAST')
+      pdf.addImage(shot.data, 'JPEG', M + (CW - w) / 2, y, w, h, undefined, 'NONE')
       y += h + 7
     } catch {
       y += 2

@@ -77,7 +77,7 @@ export default function Stage({
 
       {!software && <PerformanceMonitor flipflops={2} onDecline={() => setQuality('low')} onFallback={() => setQuality('low')} />}
       {software && <Settle deps={[children, radius, height, atmosphere, focus?.garden]} />}
-      <CaptureBridge bg={bg} />
+      <CaptureBridge bg={bg} zoom={1.2} />
       <Lights lighting={lighting} />
 
       {/* reflexos: céu de fim de tarde em lightformers (procedural) */}
