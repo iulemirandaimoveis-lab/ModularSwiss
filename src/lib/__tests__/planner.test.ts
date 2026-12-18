@@ -5,7 +5,7 @@ import { LOT_RULES } from '../../data/content'
 import { budget, estimate, layoutMassing } from '../configurator'
 import { DEFAULT_BRIEF, capacity, study } from '../planner'
 
-/** planta real do Bougainville: [q, n, área, testada, profundidade, traçado, pts] */
+/** planta real do Bougainvillea: [q, n, área, testada, profundidade, traçado, pts] */
 const raw = JSON.parse(readFileSync(resolve(__dirname, '../../../public/data/bougainville-lotes.json'), 'utf8')) as {
   lots: [number, number, number, number, number, number, number[]][]
 }

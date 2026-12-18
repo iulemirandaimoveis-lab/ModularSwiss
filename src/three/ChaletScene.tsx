@@ -11,6 +11,7 @@ import type { ChaletStepId } from '../data/chalets'
 import { useOnScreen } from './useOnScreen'
 import { SOFTWARE_DPR, initialQuality } from './quality'
 import { Settle } from './Settle'
+import { CaptureBridge } from './CaptureBridge'
 
 /** enquadramentos por etapa: azimute, elevação, distância relativa, alvo */
 const SHOTS: Record<ChaletStepId | 'exploded', { az: number; el: number; d: number; ty: number; tz: number }> = {
@@ -53,6 +54,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       style={{ touchAction: 'pan-y' }}
     >
       <color attach="background" args={[mood.horizon]} />
+      <CaptureBridge bg={mood.horizon} />
       <fog attach="fog" args={[mood.horizon, mood.fog[0], mood.fog[1]]} />
       <PerspectiveCamera makeDefault fov={34} near={0.5} far={600} position={[80, 60, 90]} />
       <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} still={still} model={s.model} fog={mood.fog} />

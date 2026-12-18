@@ -1,14 +1,15 @@
-import { configModeStore } from '../lib/configMode'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Minus, Plus, RotateCcw, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
+import { Check, Minus, Plus, RotateCcw, Info, Move3d, ChevronLeft, ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { ViewerControls } from './ViewerControls'
 import { useViewer } from '../lib/viewer'
-import LotPicker from './LotPicker'
+import TerrainPicker from './TerrainPicker'
+import SendStudy, { SendStudyButton } from './SendStudy'
+import { studyDoc } from '../lib/studyShare'
 import ProjectAdvisor, { PlanLegend } from './ProjectAdvisor'
 import { FINISHES, GARAGE_MAX, LOT_RULES, LOT_SETBACKS, MODULE_DEPTH, MODULE_TYPES } from '../data/content'
-import { ESTIMATE, PRESETS, budget, configStore, estimate, layoutMassing, useConfig } from '../lib/configurator'
+import { ESTIMATE, budget, configStore, estimate, layoutMassing, lotLabel, useConfig, type SelectedLot } from '../lib/configurator'
 import { brl, compactBrl } from '../lib/site'
 import { ATMOSPHERE_LIST, atmosphereStore, useAtmosphere, type AtmosphereId } from '../three/atmosphere'
 
@@ -33,10 +34,10 @@ export default function Configurator() {
   const lines = budget(config).lines
   const upperDisabled = config.counts.suite + config.counts.studio === 0
   const range = `${compactBrl(e.low)} – ${compactBrl(e.high)}`
+  const doc = useMemo(() => studyDoc(config), [config])
 
   const studioRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
-  const ctaRef = useRef<HTMLAnchorElement>(null)
   const tabEls = useRef<(HTMLButtonElement | null)[]>([])
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
@@ -54,33 +55,42 @@ export default function Configurator() {
     if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }
 
-  const summary: { label: string; value: string; step?: number }[] = [
-    ...(config.lot ? [{ label: 'Terreno', value: `Quadra ${config.lot.q}, lote ${[...config.lot.ns].sort((a, b) => a - b).join(', ')}` }] : []),
-    { label: 'Módulos', value: `${e.modules} módulos, ${e.built} m²`, step: 1 },
-    { label: 'Fachada', value: `${e.finish.name}, ${e.finish.tier.toLowerCase()}`, step: 2 },
-    { label: 'Pavimentos', value: config.floors === 1 ? 'Térreo' : 'Sobrado com balanço', step: 3 },
+  const at = (id: (typeof STEPS)[number]['id']) => STEPS.findIndex((x) => x.id === id)
+  const summary: { label: string; value: string; step?: number | 'terreno' }[] = [
+    ...(config.lot ? [{ label: 'Terreno', value: `${lotLabel(config.lot)}, ${config.lot.area.toLocaleString('pt-BR')} m²`, step: 'terreno' as const }] : []),
+    { label: 'Módulos', value: `${e.modules} módulos, ${e.built} m²`, step: at('modulos') },
+    { label: 'Fachada', value: `${e.finish.name}, ${e.finish.tier.toLowerCase()}`, step: at('fachada') },
+    { label: 'Pavimentos', value: config.floors === 1 ? 'Térreo' : 'Sobrado com balanço', step: at('pavimentos') },
     {
       label: 'Implantação',
       value: [`${config.garage} ${config.garage === 1 ? 'vaga' : 'vagas'}`, config.pool && 'piscina', config.solar && 'energia solar'].filter(Boolean).join(', '),
-      step: 4,
+      step: at('implantacao'),
     },
     { label: 'Prazo estimado', value: `${e.weeks} semanas` },
   ]
 
   return (
     <div className="relative">
-      <div className="container-x pt-8 md:pt-10">
-        <Panel title="Terreno na planta real do loteamento">
-          <LotPicker />
-        </Panel>
-        <div className="mt-6">
-          <Panel title="Estudo de viabilidade do lote" action={<span className="hidden md:block"><PlanLegend /></span>}>
-            <ProjectAdvisor />
-          </Panel>
-        </div>
+      <div className="container-x flex flex-col gap-12 pt-8 md:gap-16 md:pt-12">
+        <section id="etapa-terreno" aria-labelledby="etapa-terreno-titulo" className="scroll-mt-24">
+          <StageHeader n={1} id="etapa-terreno-titulo" title="Onde você vai construir?" done={!!config.lot} status={config.lot ? lotShort(config.lot) : undefined} />
+          <TerrainPicker onChosen={() => scrollToId('etapa-programa')} />
+        </section>
+        <section id="etapa-programa" aria-labelledby="etapa-programa-titulo" className="scroll-mt-24">
+          <StageHeader
+            n={2}
+            id="etapa-programa-titulo"
+            title="O que a sua família precisa?"
+            done={!!config.lot && fit.fits}
+            status={config.lot ? `Recuos, ocupação e área permeável de ${config.lot.own ? 'seu terreno' : 'seu lote'}` : undefined}
+            action={<span className="hidden md:block"><PlanLegend /></span>}
+          />
+          <ProjectAdvisor />
+        </section>
+        <StageHeader n={3} id="etapa-projeto-titulo" title="Ajuste o projeto no 3D" done={false} status={`${e.modules} módulos, ${e.built} m²`} className="!mb-0" />
       </div>
 
-      <div ref={studioRef} className="container-x grid grid-cols-1 gap-4 pb-28 pt-6 md:gap-6 md:pb-28 lg:grid-cols-12 lg:items-start">
+      <div ref={studioRef} id="etapa-projeto" aria-labelledby="etapa-projeto-titulo" role="region" className="container-x grid grid-cols-1 gap-4 pb-28 pt-6 md:gap-6 md:pb-28 lg:grid-cols-12 lg:items-start">
         {/* palco 3D + resultado — fixo no topo durante toda a configuração (mobile e desktop) */}
         <div
           id="palco-3d"
@@ -101,7 +111,7 @@ export default function Configurator() {
               <Tag>{e.modules} módulos</Tag>
               <Tag>{config.floors === 1 ? 'Térreo' : 'Sobrado'}</Tag>
               <Tag>{e.finish.name}</Tag>
-              {config.lot && <Tag>Q{config.lot.q} · L{[...config.lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}</Tag>}
+              {config.lot && <Tag>{lotShort(config.lot)}</Tag>}
               {fit.real && massing.mode === 'linear' && <Tag>Implantação linear</Tag>}
               {fit.real && !fit.fits && <span className="eyebrow rounded-full border border-[#e0524a]/60 bg-[#e0524a]/15 px-3 py-1.5 !text-xs text-[#f0a49e] backdrop-blur">Excede o lote</span>}
             </div>
@@ -184,34 +194,6 @@ export default function Configurator() {
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="flex min-w-0 flex-col gap-4"
             >
-              {STEPS[step].id === 'tipologia' && (
-                <Panel compact title="Programa inicial">
-                  <div className="grid grid-cols-1 gap-2">
-                    {PRESETS.map((p) => {
-                      const pe = estimate({ ...p.config, finish: config.finish, lot: config.lot })
-                      return (
-                        <button
-                          type="button"
-                          key={p.id}
-                          onClick={() => configStore.set({ ...p.config, finish: config.finish, lot: config.lot })}
-                          className="flex min-h-14 min-w-0 items-center justify-between gap-3 rounded-2xl border border-white/15 px-4 text-left transition-colors hover:border-white/40"
-                        >
-                          <span className="min-w-0">
-                            <span className="block font-medium">{p.name}</span>
-                            <span className="block truncate text-xs text-white/60">{pe.modules} módulos, {pe.built} m²</span>
-                          </span>
-                          <span className="shrink-0 text-xs text-white/75">a partir de {compactBrl(pe.low)}*</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <p className="mt-3 text-xs text-white/60">Escolha uma base e ajuste nas próximas etapas: o 3D e a estimativa acompanham cada mudança. *Valores ilustrativos.</p>
-                  <button type="button" onClick={() => configModeStore.set('linhas')} className="mt-2 min-h-11 text-left text-sm text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
-                    Prefere um projeto pronto? Ver as Linhas Chalés e Quadrados
-                  </button>
-                </Panel>
-              )}
-
               {STEPS[step].id === 'modulos' && (
                 <Panel compact title="Módulos">
                   <ul className="divide-y divide-white/10">
@@ -336,12 +318,12 @@ export default function Configurator() {
                       )}
                       {config.pool && !fit.poolFits && <p className="mt-2 text-[#f0a49e]">Sem espaço livre para a piscina neste terreno.</p>}
                       <p className="mt-3 text-[11px] text-white/55">
-                        Recuos de estudo: frontal {LOT_SETBACKS.front} m, laterais {LOT_SETBACKS.side} m, fundos {LOT_SETBACKS.back} m — validar com a legislação de Garanhuns e o regulamento do loteamento.
+                        Recuos de estudo: frontal {LOT_SETBACKS.front} m, laterais {LOT_SETBACKS.side} m, fundos {LOT_SETBACKS.back} m — {config.lot?.own ? `validar com a legislação de ${config.lot.own.city}.` : 'validar com a legislação de Garanhuns e o regulamento do loteamento.'}
                       </p>
                     </div>
                   ) : (
                     <p className="mt-4 border-t border-white/10 pt-4 text-xs text-white/55">
-                      Terreno genérico. Escolha um lote na planta acima para verificar recuos e ocupação reais.
+                      Terreno genérico. Escolha o terreno na etapa 1 para verificar recuos e ocupação reais.
                     </p>
                   )}
                 </Panel>
@@ -349,7 +331,7 @@ export default function Configurator() {
 
               {STEPS[step].id === 'resumo' && (
                 <>
-                  <Panel compact title="Seu projeto">
+                  <Panel compact title="Seu estudo">
                     <ul className="divide-y divide-white/10 text-sm">
                       {summary.map((row) => (
                         <li key={row.label} className="flex items-center justify-between gap-3 py-2.5">
@@ -360,7 +342,7 @@ export default function Configurator() {
                           {row.step !== undefined && (
                             <button
                               type="button"
-                              onClick={() => go(row.step!)}
+                              onClick={() => (row.step === 'terreno' ? scrollToId('etapa-terreno') : go(row.step!))}
                               className="eyebrow -mr-2 min-h-11 shrink-0 rounded-full px-3 !text-xs text-white/60 transition-colors hover:bg-white/5 hover:text-white"
                               aria-label={`Alterar ${row.label.toLowerCase()}`}
                             >
@@ -371,12 +353,7 @@ export default function Configurator() {
                       ))}
                     </ul>
                   </Panel>
-                  <a ref={ctaRef} href="#contato" className="btn-primary min-h-14 justify-between">
-                    <span className="min-w-0">
-                      Solicitar estudo técnico
-                      <span className="block text-xs font-normal text-white/70">{e.built} m², {range}</span>
-                    </span>
-                  </a>
+                  <SendStudy doc={doc} />
                   <BudgetDetails lines={lines} total={e.total} range={range} land={e.land} floors={config.floors} pool={config.pool} weeks={e.weeks} />
                 </>
               )}
@@ -438,9 +415,7 @@ export default function Configurator() {
                   Próximo <ChevronRight size={16} aria-hidden />
                 </button>
               ) : (
-                <a href="#contato" className="btn-primary min-h-11 shrink-0 !px-4 !py-2.5">
-                  Estudo técnico
-                </a>
+                <SendStudyButton doc={doc} compact />
               )}
             </div>
           </motion.div>
@@ -451,12 +426,11 @@ export default function Configurator() {
 }
 
 const STEPS = [
-  { id: 'tipologia', label: 'Tipologia' },
   { id: 'modulos', label: 'Módulos' },
   { id: 'fachada', label: 'Fachada' },
   { id: 'pavimentos', label: 'Pavimentos' },
   { id: 'implantacao', label: 'Implantação' },
-  { id: 'resumo', label: 'Resumo' },
+  { id: 'resumo', label: 'Enviar' },
 ] as const
 
 /** Barra de etapas visível enquanto o estúdio (palco + controles) está na tela. */
@@ -572,6 +546,45 @@ function AtmosphereSwitch({ shifted = false }: { shifted?: boolean }) {
       })}
     </div>
   )
+}
+
+/** cabeçalho das etapas do fluxo: 1 terreno → 2 programa → 3 projeto no 3D → 4 enviar */
+function StageHeader({
+  n, id, title, done, status, action, className = '',
+}: { n: number; id: string; title: string; done: boolean; status?: string; action?: React.ReactNode; className?: string }) {
+  return (
+    <div className={`mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-white/10 pb-4 ${className}`}>
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span
+          aria-hidden
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border text-sm font-semibold tabular-nums transition-colors md:h-10 md:w-10 ${
+            done ? 'border-accent-light bg-accent-light text-ink' : 'border-white/30 text-white'
+          }`}
+        >
+          {done ? <Check size={16} strokeWidth={2.5} /> : n}
+        </span>
+        <h3 id={id} className="min-w-0 text-xl font-semibold tracking-tight md:text-3xl">
+          <span className="sr-only">Etapa {n}: </span>
+          {title}
+        </h3>
+      </div>
+      <div className="flex min-w-0 items-center gap-4">
+        {status && <span className="min-w-0 truncate text-sm text-white/60">{status}</span>}
+        {action}
+      </div>
+    </div>
+  )
+}
+
+/** rótulo curto do terreno para etiquetas: "Q27 · L05" ou "Terreno próprio, 360 m²" */
+function lotShort(lot: SelectedLot) {
+  if (lot.own) return `Terreno próprio, ${lot.area.toLocaleString('pt-BR')} m²`
+  return `Q${lot.q} · L${[...lot.ns].sort((a, b) => a - b).map((n) => String(n).padStart(2, '0')).join('–')}`
+}
+
+function scrollToId(id: string) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
 function Panel({ title, action, compact = false, children }: { title: string; action?: React.ReactNode; compact?: boolean; children: React.ReactNode }) {

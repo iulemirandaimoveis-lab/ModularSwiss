@@ -1,7 +1,7 @@
 /**
  * Atelier Modular Swiss — Linhas Quadrados e Chalés, por empreendimento.
  * A quantidade de lotes e a metragem de cada lote vêm do MAPA REAL de cada empreendimento.
- * Programas e áreas extraídos das pranchas comerciais (Bougainville · Garanhuns-PE).
+ * Programas e áreas extraídos das pranchas comerciais (Bougainvillea · Garanhuns-PE).
  * Preços, prazos e acréscimos são ILUSTRATIVOS e precisam de validação técnica/comercial.
  */
 import { POOL_BY_LOTS, SOLAR_BY_LOTS } from './pricing'
@@ -38,7 +38,7 @@ export interface Development {
 export const DEVELOPMENTS: Development[] = [
   {
     id: 'bougainville',
-    name: 'Bougainville',
+    name: 'Bougainvillea',
     kind: 'Loteamento aberto',
     city: 'Garanhuns, PE',
     lot: { w: 10, d: 20 },
@@ -169,7 +169,7 @@ export const CHALET_MODELS: ChaletModel[] = [
 ]
 
 /**
- * Linha Quadrados = tipologias Bougainville (src/data/content.ts → TYPOLOGIES).
+ * Linha Quadrados = tipologias Bougainvillea (src/data/content.ts → TYPOLOGIES).
  * Divisão térreo/superior não consta nas pranchas: fica como "a validar".
  */
 export const QUADRADO_MODELS: ChaletModel[] = [

@@ -81,6 +81,8 @@ export interface Development {
   city: string
   state: string
   nickname?: string
+  /** tipo do empreendimento, ex.: "Loteamento aberto", "Condomínio fechado" */
+  kind?: string
   claim: string
   summary: string
   status: DevelopmentStatus

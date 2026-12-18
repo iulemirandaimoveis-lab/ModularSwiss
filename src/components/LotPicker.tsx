@@ -4,8 +4,7 @@ import { configStore, useConfig } from '../lib/configurator'
 import { adjacent, combine, connected, loadLotMap, lotId, lotsLabel, parseLotQuery, type Lot, type LotMap } from '../lib/lots'
 import { LOT_STATUS, lotsStatus, useInventory, type Inventory, type InventoryState, type LotStatus } from '../lib/inventory'
 import { capacity, type Capacity } from '../lib/planner'
-import { PLANNED_DEVELOPMENTS } from '../data/developments'
-import { activeDevelopmentStore, useActiveDevelopment } from '../lib/activeDevelopment'
+import { useActiveDevelopment } from '../lib/activeDevelopment'
 import { RESERVATIONS_ENABLED, useReservations, withReservations } from '../lib/reservations'
 import ReservePanel from './ReservePanel'
 import { brl } from '../lib/site'
@@ -33,10 +32,10 @@ type View = { x: number; y: number; w: number; h: number }
 const MAX_LOTS = 4
 
 /**
- * Planta real do loteamento ativo (Bougainville, Alto Bellevue…): navegue (arrastar, pinça, roda),
+ * Planta real do loteamento ativo (Bougainvillea, Alto Bellevue…): navegue (arrastar, pinça, roda),
  * escolha 1 a 4 lotes confrontantes da mesma quadra e o motor 3D passa a implantar o projeto nesse terreno.
  */
-export default function LotPicker() {
+export default function LotPicker({ onChosen }: { onChosen?: () => void }) {
   const config = useConfig()
   const dev = useActiveDevelopment()
   const planSrc = dev.plan!.src
@@ -177,29 +176,6 @@ export default function LotPicker() {
 
   return (
     <div ref={host} className="grid gap-6 lg:grid-cols-12">
-      {PLANNED_DEVELOPMENTS.length > 1 && (
-        <div role="group" aria-label="Loteamento" className="flex flex-wrap items-center gap-2 lg:col-span-12">
-          <span className="eyebrow mr-1 text-white/55">Loteamento</span>
-          {PLANNED_DEVELOPMENTS.map((d) => (
-            <button
-              key={d.slug}
-              type="button"
-              aria-pressed={d.slug === dev.slug}
-              onClick={() => {
-                setHint(null)
-                setQuery('')
-                setView(null)
-                activeDevelopmentStore.set(d.slug)
-              }}
-              className={`min-h-10 rounded-full border px-4 text-sm transition-colors ${
-                d.slug === dev.slug ? 'border-paper bg-paper text-ink' : 'border-white/15 text-white/75 hover:border-white/40'
-              }`}
-            >
-              {d.name} <span className={d.slug === dev.slug ? 'text-ink/75' : 'text-white/60'}>· {d.city}</span>
-            </button>
-          ))}
-        </div>
-      )}
       <div className="relative h-[440px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8 lg:h-[520px]">
         {map && view ? (
           <MapCanvas key={dev.slug} name={dev.name} map={map} view={view} setView={setView} selected={selected} onPick={toggle} fills={fills} caps={layer === 'potencial' ? caps : null} inv={layer === 'situacao' ? inv : null} />
@@ -265,8 +241,8 @@ export default function LotPicker() {
       </div>
 
       <div className="flex flex-col gap-4 lg:col-span-4">
-        <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-5">
-          <span className="eyebrow text-white/60">Terreno escolhido</span>
+        <div role="group" aria-labelledby="terreno-escolhido" className="rounded-[24px] border border-white/10 bg-white/[0.03] p-5">
+          <span id="terreno-escolhido" className="eyebrow text-white/60">Terreno escolhido</span>
           {config.lot ? (
             <>
               <p className="mt-3 text-xl font-semibold tracking-tight">{lotsLabel(config.lot.q, config.lot.ns)}</p>
@@ -285,17 +261,24 @@ export default function LotPicker() {
                 </p>
               )}
               <div className="mt-4 flex flex-wrap gap-2">
+                {onChosen && (
+                  <button type="button" onClick={onChosen} className="btn-primary min-h-11 !px-4 !py-2.5">
+                    Ver o que cabe neste terreno
+                  </button>
+                )}
                 <button
+                  type="button"
                   onClick={() => zoomTo(selected, 50)}
-                  className="rounded-full border border-white/15 px-3.5 py-2 text-xs text-white/80 hover:border-white/40"
+                  className="min-h-11 rounded-full border border-white/15 px-4 text-sm text-white/80 hover:border-white/40"
                 >
                   Centralizar no mapa
                 </button>
                 <button
+                  type="button"
                   onClick={() => apply([])}
-                  className="flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-2 text-xs text-white/60 hover:border-white/40"
+                  className="flex min-h-11 items-center gap-1 rounded-full border border-white/15 px-4 text-sm text-white/60 hover:border-white/40"
                 >
-                  <X size={12} /> Remover
+                  <X size={14} aria-hidden /> Remover
                 </button>
               </div>
               {cap && (
@@ -304,7 +287,7 @@ export default function LotPicker() {
                   <span className="font-medium text-white">
                     {cap.suites ? `até ${cap.suites} ${cap.suites > 1 ? 'suítes' : 'suíte'}${cap.garage ? ` com ${cap.garage} ${cap.garage > 1 ? 'vagas cobertas' : 'vaga coberta'}` : ', sem garagem coberta'}` : 'lote pequeno para o programa mínimo'}
                   </span>
-                  . O estudo de viabilidade abaixo compara os melhores projetos para este terreno.
+                  .
                 </p>
               )}
             </>

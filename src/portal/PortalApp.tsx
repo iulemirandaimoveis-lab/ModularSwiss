@@ -72,7 +72,7 @@ export default function PortalApp() {
   const go = (id: ViewId) => { location.hash = id; setView(id); setMore(false); scrollTo({ top: 0 }) }
 
   const context = role === 'owner'
-    ? `${scope.owner.name}, ${scope.units.length} ${scope.units.length === 1 ? 'casa' : 'casas'} no Bougainville`
+    ? `${scope.owner.name}, ${scope.units.length} ${scope.units.length === 1 ? 'casa' : 'casas'} no Bougainvillea`
     : `Operação, ${UNITS.length} casas de ${OWNERS.length} proprietários`
 
   const nav = (onDark: boolean) => GROUPS.map((g) => {

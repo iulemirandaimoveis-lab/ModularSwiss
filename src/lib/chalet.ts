@@ -47,7 +47,7 @@ export const CHALET_DEFAULT: ChaletState = {
   tech: ['solar'],
   landscape: 'altitude',
   led: '2700',
-  brandName: 'Bougainville',
+  brandName: 'Bougainvillea',
   brandColor: '#2E4B3F',
 }
 

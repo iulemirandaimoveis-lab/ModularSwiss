@@ -1,3 +1,5 @@
+import SendStudy from './SendStudy'
+import { chaletDoc } from '../lib/studyShare'
 import { configModeStore } from '../lib/configMode'
 import { activeDevelopmentStore } from '../lib/activeDevelopment'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
@@ -173,7 +175,7 @@ export default function ChaletAtelier() {
             <div className="flex-1 overflow-y-auto px-6 py-5 lg:min-h-0" data-lenis-prevent>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={s.step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: EASE }}>
-                  <StepBody step={s.step} s={s} e={e} code={code} onShare={share} copied={copied} />
+                  <StepBody step={s.step} s={s} e={e} code={code} />
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -209,7 +211,7 @@ const STEP_TITLES: Record<ChaletStepId, string> = {
 
 /* ------------------------------------------------------------------ */
 
-function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string; onShare: () => void; copied: boolean }) {
+function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string }) {
   switch (step) {
     case 'modelo': {
       const dev = e.development
@@ -458,11 +460,8 @@ function StepBody({ step, s, e, code, onShare, copied }: { step: ChaletStepId; s
             </div>
           </div>
           <div className="mt-5 grid gap-2">
-            <a href="#contato" className="btn-primary justify-between !py-3.5" style={{ background: 'var(--brand)' }}>Solicitar estudo técnico</a>
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={onShare} className="btn-ghost justify-center !py-3 text-white/80">{copied ? <><Check size={14} /> Copiado</> : <><Link2 size={14} /> Copiar link</>}</button>
-              <button onClick={() => chaletStore.reset()} className="btn-ghost justify-center !py-3 text-white/80"><RotateCcw size={14} /> Recomeçar</button>
-            </div>
+            <SendStudy doc={chaletDoc(s)} brand="var(--brand)" />
+            <button onClick={() => chaletStore.reset()} className="btn-ghost min-h-11 justify-center !py-3 text-white/80"><RotateCcw size={14} aria-hidden /> Recomeçar</button>
           </div>
         </div>
       )
