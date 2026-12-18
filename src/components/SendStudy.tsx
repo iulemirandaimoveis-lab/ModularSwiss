@@ -37,23 +37,34 @@ function fileName(code: string) {
   return `Modular-Swiss-estudo-${code}.pdf`
 }
 
-async function buildFile(doc: StudyDoc): Promise<File> {
-  // o link codifica a configuração inteira: serve de chave do cache
+type Shot = ReturnType<typeof captureStore.take>
+const loadPdf = () => import('../lib/studyPdf')
+
+/**
+ * Gera o PDF. Com `shot`, usa essa foto (tirada no clique, com o 3D como o cliente o deixou) e
+ * renova o cache; sem ela, reaproveita o PDF já pronto da mesma configuração (usado pelo
+ * compartilhamento, que precisa responder dentro do gesto do usuário).
+ */
+async function buildFile(doc: StudyDoc, shot?: Shot): Promise<File> {
   const key = doc.url
-  if (cached?.key === key) return cached.file
-  if (pending && pendingKey === key) return pending
+  if (shot === undefined) {
+    if (cached?.key === key) return cached.file
+    if (pending && pendingKey === key) return pending
+  }
+  const photo = shot === undefined ? captureStore.take() : shot
   pendingKey = key
-  pending = (async () => {
-    const { buildStudyPdf } = await import('../lib/studyPdf')
-    const blob = buildStudyPdf(doc, captureStore.take())
+  const job = (async () => {
+    const { buildStudyPdf } = await loadPdf()
+    const blob = buildStudyPdf(doc, photo)
     const file = new File([blob], fileName(doc.code), { type: 'application/pdf' })
     cached = { key, file }
     return file
   })()
+  pending = job
   try {
-    return await pending
+    return await job
   } finally {
-    pending = null
+    if (pending === job) pending = null
   }
 }
 
@@ -75,8 +86,10 @@ function sendToWhatsapp(doc: StudyDoc) {
   const win = window.open(url, '_blank')
   if (win) win.opener = null
   else window.location.href = url
+  // a foto sai agora, no clique: o PDF mostra exatamente o ângulo que o cliente escolheu
+  const shot = captureStore.take()
   setPhase('working')
-  buildFile(doc)
+  buildFile(doc, shot)
     .then((file) => {
       download(file)
       setPhase('sent', `Mensagem pronta no WhatsApp. Anexe o PDF baixado (${file.name}) antes de enviar.`)
@@ -117,7 +130,9 @@ export default function SendStudy({ doc, brand }: { doc: StudyDoc; brand?: strin
   // prepara o PDF assim que a etapa aparece (e a cada mudança), para o clique ser instantâneo
   useEffect(() => {
     const t = window.setTimeout(() => {
-      buildFile(doc).catch(() => {})
+      loadPdf()
+        .then(() => buildFile(doc))
+        .catch(() => {})
     }, 600)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- doc.url muda junto com a configuração
@@ -138,7 +153,7 @@ export default function SendStudy({ doc, brand }: { doc: StudyDoc; brand?: strin
   }
   const downloadPdf = async () => {
     try {
-      download(await buildFile(doc))
+      download(await buildFile(doc, captureStore.take()))
     } catch {
       setPhase('error', 'Não foi possível gerar o PDF neste navegador.')
     }
