@@ -1,32 +1,31 @@
 import { Home, MapPinned } from 'lucide-react'
 import { PLANNED_DEVELOPMENTS } from '../data/developments'
-import { useActiveDevelopment } from '../lib/activeDevelopment'
-import { terrainStore, useTerrain } from '../lib/terrain'
+import { chaletStore, useChalet } from '../lib/chalet'
+import type { DevelopmentId } from '../data/chalets'
 import LotPicker from './LotPicker'
 import OwnLotForm from './OwnLotForm'
 
 /**
- * Etapa 1 do configurador por lote: onde a casa será construída. Os empreendimentos abrem a planta
- * real de lotes; "Meu terreno" abre o formulário das divisas. Daqui em diante o fluxo é o mesmo.
+ * Etapa 1 do configurador: onde a casa será construída. Os empreendimentos abrem a planta real de
+ * lotes; "Meu terreno" abre o formulário das divisas. Daqui em diante o fluxo é o mesmo para os três.
  */
 export default function TerrainPicker({ onChosen }: { onChosen: () => void }) {
-  const source = useTerrain()
-  const dev = useActiveDevelopment()
+  const { terrain } = useChalet()
   const options = [
     ...PLANNED_DEVELOPMENTS.map((d) => ({
       id: d.slug,
       title: d.name,
       sub: [d.kind, d.city].filter(Boolean).join(', '),
-      on: source === 'loteamento' && dev.slug === d.slug,
-      pick: () => terrainStore.pickDevelopment(d.slug),
+      on: terrain === d.slug,
+      pick: () => chaletStore.setTerrain(d.slug as DevelopmentId),
       Icon: MapPinned,
     })),
     {
       id: 'proprio',
       title: 'Meu terreno',
       sub: 'Fora dos empreendimentos',
-      on: source === 'proprio',
-      pick: () => terrainStore.set('proprio'),
+      on: terrain === 'proprio',
+      pick: () => chaletStore.setTerrain('proprio'),
       Icon: Home,
     },
   ]
@@ -54,7 +53,7 @@ export default function TerrainPicker({ onChosen }: { onChosen: () => void }) {
           </button>
         ))}
       </div>
-      {source === 'proprio' ? <OwnLotForm onApplied={onChosen} /> : <LotPicker key={dev.slug} onChosen={onChosen} />}
+      {terrain === 'proprio' ? <OwnLotForm onApplied={onChosen} /> : <LotPicker key={terrain} onChosen={onChosen} />}
     </div>
   )
 }

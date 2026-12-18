@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { CHALET_LAYERS, type LayerId, type MoodId, type TechId } from '../data/chalets'
 import type { chaletEstimate } from '../lib/chalet'
 import { monogram } from '../lib/chalet'
+import { BASE_H, chaletLayout, type ChaletLayout, type FrameGeo, type Vol } from '../lib/chaletLayout'
 import { brandTexture, brushedTexture, labelTexture, seamTexture, stoneTexture, woodTexture, worldBox } from './chaletMaterials'
 
 type Est = ReturnType<typeof chaletEstimate>
@@ -140,15 +141,7 @@ function B({
 /* Volume A-frame (parametrizado pela silhueta)                        */
 /* ------------------------------------------------------------------ */
 
-const BASE_H = 0.45
 
-interface FrameGeo {
-  W: number
-  L: number
-  knee: number
-  rx: number
-  rh: number
-}
 
 function roofY(g: FrameGeo, x: number) {
   const { W, knee, rx, rh } = g
@@ -334,25 +327,6 @@ function AFrameLayer({ g, mats, tech, layer }: FrameProps) {
 /* Volume ortogonal paramétrico: linha Quadrados e alas dos chalés     */
 /* ------------------------------------------------------------------ */
 
-export interface Vol {
-  w: number
-  l: number
-  x: number
-  z: number
-  /** cota da base do volume acima do piso térreo (0 = térreo) */
-  y0: number
-  h: number
-  /** lado "externo" para beiral e parede de pedra; 0 = volume isolado */
-  side: -1 | 0 | 1
-  walls: 'both' | 'outer'
-  stone?: boolean
-  brises?: boolean
-  solar?: boolean
-  chimney?: boolean
-  /** projeção frontal sem apoio (balanço) — gera vigas aparentes */
-  cantilever?: number
-}
-
 function VolumeLayer({ v, mats, layer, glow, led }: { v: Vol; mats: Mats; layer: LayerId; glow: number; led: string }) {
   const { w, l, x, z, y0, h, side } = v
   const ov = side === 0 ? 0.5 : 0.9
@@ -436,107 +410,6 @@ function VolumeLayer({ v, mats, layer, glow, led }: { v: Vol; mats: Mats; layer:
 /* Composição                                                         */
 /* ------------------------------------------------------------------ */
 
-export interface ChaletLayout {
-  frame: FrameGeo | null
-  volumes: Vol[]
-  houseZ: number
-  front: number
-  width: number
-  lotW: number
-  lotD: number
-  top: number
-  pool: { w: number; d: number; x: number; z: number }
-  deck: { w: number; d: number; x: number; z: number }
-}
-
-const H1 = 3.2
-
-function quadradoVolumes(sil: string, W: number, L: number, houseZ: number, tech: Set<TechId>): Vol[] {
-  const front = houseZ + L / 2
-  const up = H1 + 0.12
-  const solar = tech.has('solar')
-  const chimney = tech.has('lareira')
-  if (sil === 'patio') {
-    const wa = W * 0.56
-    const wb = W - wa
-    return [
-      { w: wa, l: L, x: -W / 2 + wa / 2, z: houseZ, y0: 0, h: H1, side: 0, walls: 'both', stone: true, chimney },
-      { w: wb, l: L * 0.5, x: W / 2 - wb / 2, z: houseZ - L / 4, y0: 0, h: H1, side: 0, walls: 'both' },
-      { w: wa, l: L * 0.82, x: -W / 2 + wa / 2, z: houseZ - L * 0.09, y0: up, h: 3.0, side: 0, walls: 'both', solar, brises: W > 12 },
-    ]
-  }
-  if (sil === 'escalonado') {
-    const wu = W * 0.58
-    return [
-      { w: W, l: L, x: 0, z: houseZ, y0: 0, h: H1, side: 0, walls: 'both', stone: true, chimney },
-      { w: wu, l: L * 0.68, x: -W / 2 + wu / 2 + 0.4, z: houseZ - L * 0.16, y0: up, h: 3.0, side: 0, walls: 'both', solar, brises: W > 12 },
-    ]
-  }
-  // balanço frontal (padrão)
-  const wu = W * 0.82
-  const lu = L * 0.78
-  return [
-    { w: W, l: L, x: 0, z: houseZ, y0: 0, h: H1, side: 0, walls: 'both', stone: true, chimney },
-    { w: wu, l: lu, x: W * 0.09, z: front + 2.4 - lu / 2, y0: up, h: 3.0, side: 0, walls: 'both', solar, brises: W > 12, cantilever: 2.4 },
-  ]
-}
-
-// eslint-disable-next-line react-refresh/only-export-components -- função pura compartilhada com a cena
-export function chaletLayout(e: Est, tech: Set<TechId>): ChaletLayout {
-  const m = e.model
-  const W = m.geo.frameW
-  const L = m.geo.frameL
-  const lotW = e.lot.w
-  const lotD = e.lot.d
-  const houseZ = -lotD / 2 + 3 + L / 2
-  let frame: FrameGeo | null = null
-  let volumes: Vol[]
-  let top: number
-
-  if (m.line === 'chale') {
-    const rh = (m.height ?? 7.5) - BASE_H - 0.22 - 0.25
-    frame = { W, L, knee: Math.min(e.silhouette.knee, rh - 2), rx: e.silhouette.ridge * W, rh }
-    top = rh
-    let cursorL = -W / 2
-    let cursorR = W / 2
-    volumes = m.geo.wings.map((wg, i): Vol => {
-      const side: -1 | 1 = i % 2 === 0 ? -1 : 1
-      const x = side === -1 ? cursorL - wg.w / 2 : cursorR + wg.w / 2
-      if (side === -1) cursorL -= wg.w
-      else cursorR += wg.w
-      return { ...wg, x, z: houseZ - L / 2 + wg.l / 2, y0: 0, h: H1, side, walls: 'outer', stone: side === -1, brises: m.lots === 4 }
-    })
-  } else {
-    volumes = quadradoVolumes(e.silhouette.id, W, L, houseZ, tech)
-    top = H1 * 2 + 0.4
-  }
-
-  const xs = [...volumes.flatMap((v) => [v.x - v.w / 2, v.x + v.w / 2]), ...(frame ? [-W / 2, W / 2] : [])]
-  const width = Math.max(...xs) - Math.min(...xs)
-  const front = houseZ + L / 2
-  const [pd, pw] = m.geo.pool
-  const deckD = m.lots === 1 ? 3.4 : m.lots === 2 ? 4.4 : 5.2
-  const deckW = Math.min(lotW - 1, Math.max(W + 1, width * (m.lots === 1 ? 1 : 0.86)))
-  const extra = m.lots === 1 ? 0 : 0.4
-  return {
-    frame,
-    volumes,
-    houseZ,
-    front,
-    width,
-    lotW,
-    lotD,
-    top,
-    deck: { w: deckW, d: deckD, x: 0, z: front + deckD / 2 + extra },
-    pool: {
-      w: pw,
-      d: pd,
-      x: m.lots === 1 ? W / 2 - pw / 2 - 0.4 : m.lots === 2 ? 0.8 : 2.5,
-      z: front + 0.9 + pd / 2 + extra,
-    },
-  }
-}
-
 export default function ChaletModel({
   e, tech, mood, brandName, brandColor, buildId, exploded, still, landscape, pace = 0.32, labels = true,
 }: {
@@ -605,7 +478,7 @@ export default function ChaletModel({
         ))}
       </Part>
 
-      {tech.has('piscina') && (
+      {tech.has('piscina') && pool.at !== 'fora' && (
         <Part key={`${buildId}-pool`} order={5} drop={4}>
           <group position={[pool.x, 0, pool.z]}>
             <B s={[pool.w + 0.7, BASE_H + 0.28, pool.d + 0.7]} p={[0, (BASE_H + 0.28) / 2, 0]} m={mats.stone} />
@@ -630,22 +503,22 @@ export default function ChaletModel({
             </mesh>
             <B s={[2.4, 0.08, 2.2]} p={[0, 2.34, 0]} m={mats.roof} />
           </group>
-          <group position={[pool.x - pool.w / 2 - 1.6, BASE_H + 0.2, pool.z]}>
+          {pool.at !== 'fora' && <group position={[pool.x - pool.w / 2 - 1.6, BASE_H + 0.2, pool.z]}>
             <mesh castShadow receiveShadow material={mats.stone} position-y={0.12}>
               <cylinderGeometry args={[1.25, 1.25, 0.5, 40]} />
             </mesh>
             <mesh position-y={0.38} rotation-x={-Math.PI / 2} material={mats.water}>
               <circleGeometry args={[1.05, 40]} />
             </mesh>
-          </group>
+          </group>}
         </Part>
       )}
 
       {tech.has('firepit') && <FireLounge order={6} buildId={buildId} mats={mats} position={[deck.w / 2 - 2.4, BASE_H + 0.2, deck.z + 0.2]} glow={glow} />}
 
-      <Totem key={`totem-${buildId}`} buildId={buildId} name={brandName} color={brandColor} mats={mats} position={[-lay.lotW / 2 + 1.4, 0, lay.lotD / 2 - 1.4]} />
+      <Totem key={`totem-${buildId}`} buildId={buildId} name={brandName} color={brandColor} mats={mats} position={lay.totem} />
 
-      <Landscape lotW={lay.lotW} lotD={lay.lotD} width={lay.width} kind={landscape} buildId={buildId} />
+      <Landscape lay={lay} kind={landscape} buildId={buildId} />
     </BuildCtx.Provider>
   )
 }
@@ -699,33 +572,60 @@ function Totem({ name, color, mats, position, buildId }: { name: string; color: 
 /* Paisagismo procedural (determinístico)                             */
 /* ------------------------------------------------------------------ */
 
-function Landscape({ lotW, lotD, width, kind, buildId }: { lotW: number; lotD: number; width: number; kind: string; buildId: number }) {
-  const hd = lotD / 2
+function Landscape({ lay, kind, buildId }: { lay: ChaletLayout; kind: string; buildId: number }) {
   const items = useMemo(() => {
     let seed = 42
     const r = () => {
       seed = (seed * 16807) % 2147483647
       return (seed - 1) / 2147483646
     }
+    // paisagismo na vizinhança da casa: terrenos enormes não viram florestas de milhares de árvores
+    const b = lay.lotBox
+    const x0 = Math.max(b.x0, -36)
+    const x1 = Math.min(b.x1, 36)
+    const z0 = Math.max(b.z0, -30)
+    const z1 = Math.min(b.z1, 24)
+    const W = x1 - x0
+    const D = z1 - z0
+    const [ax, az] = lay.implant.at
+    const hull = lay.site.hull.map(([x, z]): [number, number] => [x - ax, z - az])
+    const inside = (x: number, z: number, m: number) =>
+      hull.every((a, i) => {
+        const c = hull[(i + 1) % hull.length]
+        const L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1
+        return ((c[0] - a[0]) * (z - a[1]) - (c[1] - a[1]) * (x - a[0])) / L >= m
+      })
+    const xs = lay.volumes.flatMap((v) => [v.x - v.w / 2, v.x + v.w / 2])
+    const zs = lay.volumes.flatMap((v) => [v.z - v.l / 2, v.z + v.l / 2])
+    const clear = (x: number, z: number) =>
+      !(x > Math.min(...xs) - 0.8 && x < Math.max(...xs) + 0.8 && z > Math.min(...zs) - 0.8 && z < Math.max(...zs) + 0.8) &&
+      !(Math.abs(x - lay.deck.x) < lay.deck.w / 2 + 0.6 && Math.abs(z - lay.deck.z) < lay.deck.d / 2 + 0.6)
     const out: { x: number; z: number; s: number; t: 'tree' | 'bush' | 'flower' }[] = []
-    // fundo do lote e laterais
+    // fundo do lote e laterais (fora das divisas: vizinhança)
     for (let i = 0; i < 26; i++) {
-      const x = -lotW / 2 - 6 + r() * (lotW + 12)
-      const z = -hd - 0.5 - r() * 9
-      out.push({ x, z, s: 0.8 + r() * 0.8, t: 'tree' })
+      const x = x0 - 6 + r() * (W + 12)
+      const z = z0 - 0.5 - r() * 9
+      if (!inside(x, z, -1)) out.push({ x, z, s: 0.8 + r() * 0.8, t: 'tree' })
     }
     for (let i = 0; i < 10; i++) {
       const side = i % 2 ? 1 : -1
-      out.push({ x: side * (lotW / 2 + 4 + r() * 8), z: -hd + 1 + r() * (lotD * 0.45), s: 0.7 + r() * 0.7, t: 'tree' })
+      const x = side > 0 ? x1 + 4 + r() * 8 : x0 - 4 - r() * 8
+      const z = z0 + 1 + r() * (D * 0.45)
+      if (!inside(x, z, -1)) out.push({ x, z, s: 0.7 + r() * 0.7, t: 'tree' })
     }
-    // canteiros ao longo da frente
-    for (let i = 0; i < Math.round(lotW / 1.6); i++) {
-      const x = -lotW / 2 + 0.8 + i * 1.6 + r() * 0.4
-      if (Math.abs(x) > width / 2 + 0.5 || r() > 0.5) out.push({ x, z: hd - 1.2 + r() * 0.6, s: 0.5 + r() * 0.4, t: r() > 0.4 ? 'bush' : 'flower' })
+    // canteiros ao longo da frente e do fundo, sempre dentro do lote e longe da casa
+    for (let i = 0; i < Math.round(W / 1.6); i++) {
+      const x = x0 + 0.8 + i * 1.6 + r() * 0.4
+      const z = z1 - 1.2 + r() * 0.6
+      if (r() > 0.5 && inside(x, z, 0.5) && clear(x, z)) out.push({ x, z, s: 0.5 + r() * 0.4, t: r() > 0.4 ? 'bush' : 'flower' })
     }
-    for (let i = 0; i < 12; i++) out.push({ x: -lotW / 2 + r() * lotW, z: -hd + 0.7 + r() * 1, s: 0.6 + r() * 0.5, t: 'bush' })
+    for (let i = 0; i < 12; i++) {
+      const x = x0 + r() * W
+      const z = z0 + 0.7 + r() * 1
+      if (inside(x, z, 0.5) && clear(x, z)) out.push({ x, z, s: 0.6 + r() * 0.5, t: 'bush' })
+    }
     return out
-  }, [lotW, lotD, hd, width])
+  }, [lay])
 
   const tropical = kind === 'tropical'
   const leaf = useMemo(() => new THREE.MeshStandardMaterial({ color: tropical ? '#3E6B2E' : '#25402F', roughness: 0.9, flatShading: true }), [tropical])

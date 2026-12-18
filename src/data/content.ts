@@ -5,104 +5,6 @@ import { LEAD_TIME } from './pricing'
  * pelo time técnico/comercial antes de publicação definitiva.
  */
 
-export type ModuleKind = 'core' | 'living' | 'suite' | 'studio' | 'deck'
-
-export interface ModuleType {
-  kind: ModuleKind
-  name: string
-  description: string
-  /** largura do módulo em metros (eixo X). Profundidade padrão = MODULE_DEPTH */
-  width: number
-  /** área conta como construída (deck não conta) */
-  built: boolean
-  min: number
-  max: number
-}
-
-export const MODULE_DEPTH = 6
-export const MODULE_HEIGHT = 3.1
-
-export const MODULE_TYPES: ModuleType[] = [
-  { kind: 'core', name: 'Core', description: 'Cozinha, lavanderia e banho técnico. O coração hidráulico da casa.', width: 3, built: true, min: 1, max: 2 },
-  { kind: 'living', name: 'Living', description: 'Estar e jantar integrados, pé-direito livre e fachada de vidro.', width: 6, built: true, min: 0, max: 4 },
-  { kind: 'suite', name: 'Suíte', description: 'Dormitório com banho privativo e marcenaria embutida.', width: 4.5, built: true, min: 0, max: 6 },
-  { kind: 'studio', name: 'Studio', description: 'Home office, ateliê ou unidade de locação independente.', width: 3, built: true, min: 0, max: 3 },
-  { kind: 'deck', name: 'Deck', description: 'Varanda coberta em madeira certificada — área externa.', width: 3, built: false, min: 0, max: 3 },
-]
-
-export type FinishId = 'alpine' | 'graphite' | 'beton'
-
-export interface Finish {
-  id: FinishId
-  name: string
-  tier: string
-  description: string
-  /** R$/m² ilustrativo, área construída */
-  pricePerM2: number
-  /** molduras/platibandas que emolduram cada volume */
-  fascia: string
-  /** revestimento principal das empenas e paredes cegas */
-  cladding: string
-  /** padrão do revestimento principal */
-  claddingKind: 'stone' | 'wood' | 'board'
-  /** ripados, forros e portas */
-  wood: string
-  /** caixilhos e montantes */
-  frame: string
-  swatch: [string, string, string]
-}
-
-/**
- * Linhas de fachada Modular Swiss — nomeadas por paisagens alpinas cuja
- * arquitetura inspira a materialidade de cada linha (independente do loteamento).
- * `tier` descreve a materialidade, não uma hierarquia: preço já diferencia as linhas.
- */
-export const FINISHES: Finish[] = [
-  {
-    id: 'graphite',
-    name: 'Engadin',
-    tier: 'Pedra',
-    description: 'Molduras grafite, porcelanato pedra em grande formato, ripado de madeira e caixilhos pretos — a solidez da pedra com o calor da madeira.',
-    pricePerM2: 6600,
-    fascia: '#2B2D2F',
-    cladding: '#9C9C9A',
-    claddingKind: 'stone',
-    wood: '#8E5F3A',
-    frame: '#121314',
-    swatch: ['#2B2D2F', '#9C9C9A', '#8E5F3A'],
-  },
-  {
-    id: 'alpine',
-    name: 'Zermatt',
-    tier: 'Madeira',
-    description: 'Madeira tratada no calor por fora, molduras grafite e janelas pretas.',
-    pricePerM2: 5200,
-    fascia: '#232425',
-    cladding: '#B5875C',
-    claddingKind: 'wood',
-    wood: '#B5875C',
-    frame: '#151515',
-    swatch: ['#B5875C', '#232425', '#151515'],
-  },
-  {
-    id: 'beton',
-    name: 'Basel',
-    tier: 'Concreto',
-    description: 'Placas cimentícias de grande formato, molduras em aço e detalhes em madeira.',
-    pricePerM2: 8100,
-    fascia: '#4A4B4C',
-    cladding: '#D2CDC3',
-    claddingKind: 'board',
-    wood: '#7E5233',
-    frame: '#2A2A2A',
-    swatch: ['#D2CDC3', '#4A4B4C', '#7E5233'],
-  },
-]
-
-export { DECK_PER_M2 as DECK_PRICE_PER_M2, SITE_WORKS as SITE_WORKS_FACTOR } from './pricing'
-/** itens de implantação — valores ILUSTRATIVOS */
-export const GARAGE_PRICE_PER_SPACE = 42000
-export const GARAGE_MAX = 3
 /**
  * Recuos ILUSTRATIVOS para o estudo de implantação no lote real (m).
  * Validar com o Código de Obras/Plano Diretor de Garanhuns e o regulamento do loteamento.
@@ -224,11 +126,11 @@ export const FAQ = [
   },
   {
     q: 'Preciso ter o terreno?',
-    a: 'Não. Você pode escolher o lote no mapa do Bougainvillea ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite, antes de fechar o contrato.',
+    a: 'Não. Você pode escolher o lote no mapa do Bougainvillea ou do Alto Bellevue e ver no configurador quais projetos cabem nele. Se já tem um terreno, informe as medidas da matrícula no configurador; antes do contrato, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite.',
   },
   {
     q: 'O projeto pode ser personalizado?',
-    a: 'Sim, de dois jeitos. Nas Linhas Chalés e Quadrados você parte de uma casa pronta e escolhe o formato do telhado, a madeira, as janelas e os opcionais. No modo sob medida, monta a casa por partes sobre o lote que escolheu. Nos dois casos a nossa engenharia confere tudo.',
+    a: 'Sim. Você parte de um dos seis projetos das Linhas Chalés e Quadrados e escolhe no configurador o formato do telhado, a madeira, as janelas, os opcionais e a identidade da casa, já nas medidas do seu terreno. Mudanças de planta são tratadas no estudo técnico, e a nossa engenharia confere tudo.',
   },
   {
     q: 'Posso colocar minha casa para renda por temporada?',

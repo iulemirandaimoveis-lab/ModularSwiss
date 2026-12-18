@@ -17,8 +17,10 @@ test('mobile/desktop · sem rolagem horizontal na página', async ({ page }) => 
 })
 
 test('configurador · faixa de investimento exibida por inteiro', async ({ page }) => {
-  await page.goto('/?modo=lote#configurador')
-  const value = page.locator('#configurador dt', { hasText: 'Investimento estimado' }).first().locator('xpath=following-sibling::dd')
+  await page.goto('/#configurador')
+  const atelier = page.getByLabel('Atelier de configuração')
+  await atelier.scrollIntoViewIfNeeded()
+  const value = atelier.getByText('Investimento estimado', { exact: true }).locator('xpath=following-sibling::span')
   await expect(value).toBeVisible()
   expect(await value.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)
 })

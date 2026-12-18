@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { CalendarClock, Check, Loader2 } from 'lucide-react'
-import { estimate, summary, configStore, type SelectedLot } from '../lib/configurator'
+import { chaletEstimate, chaletStore, chaletSummary } from '../lib/chalet'
+import type { SelectedLot } from '../lib/plot'
 import { reserveLots, untilLabel, type ReservationResult } from '../lib/reservations'
 import { CONSENT_TEXT, RESERVATION_TERMS } from '../lib/reservationTerms'
 import { getAttribution } from '../lib/attribution'
@@ -36,13 +37,13 @@ export default function ReservePanel({ lot, devName, onReserved }: { lot: Select
     setErrors(errs)
     if (Object.keys(errs).length) return
     setPhase('sending')
-    const cfg = configStore.get()
-    const e = estimate(cfg)
+    const cfg = chaletStore.get()
+    const e = chaletEstimate(cfg)
     const r = await reserveLots({
       dev: lot.dev, q: lot.q, ns: lot.ns,
       name: data.name, email: data.email, phone: data.phone, consent: true,
       website: data.website,
-      configuration: summary(cfg),
+      configuration: chaletSummary(cfg),
       estimate: `${compactBrl(e.low)} – ${compactBrl(e.high)} · ${e.weeks} semanas`,
       attribution: (getAttribution() as Record<string, string> | null) ?? undefined,
     })

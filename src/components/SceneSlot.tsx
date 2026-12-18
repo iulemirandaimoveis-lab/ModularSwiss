@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { hasWebGL } from '../lib/motion'
 
-const ConfiguratorScene = lazy(() => import('../three/ConfiguratorScene'))
 const ChaletScene = lazy(() => import('../three/ChaletScene'))
 
 /**
@@ -10,7 +9,7 @@ const ChaletScene = lazy(() => import('../three/ChaletScene'))
  * fora da tela a própria cena pausa o render (useOnScreen), sem destruir o contexto WebGL.
  * Oferece fallback estático sem WebGL.
  */
-export default function SceneSlot({ scene, className = '' }: { scene: 'configurator' | 'chalet'; className?: string }) {
+export default function SceneSlot({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
@@ -32,14 +31,12 @@ export default function SceneSlot({ scene, className = '' }: { scene: 'configura
     }
   }, [])
 
-  const Scene = scene === 'chalet' ? ChaletScene : ConfiguratorScene
-
   return (
     <div ref={ref} className={className}>
       {webgl ? (
         visible && (
           <Suspense fallback={<Fallback />}>
-            <Scene still={still} />
+            <ChaletScene still={still} />
           </Suspense>
         )
       ) : (

@@ -139,10 +139,7 @@ export default function Developments() {
   )
 }
 
-/** "6 projetos de linha": derivado do mapa (composições de lotes aceitas) e do catálogo */
+/** "6 projetos de linha": a coleção completa vale em todos os empreendimentos com mapa de lotes */
 function lineSummary(slug: string) {
-  const d = LINE_DEVELOPMENTS.find((x) => x.id === slug)
-  if (!d) return 'Projeto sob medida'
-  const n = ALL_MODELS.filter((m) => d.lots.includes(m.lots)).length
-  return `${n} projetos de linha`
+  return LINE_DEVELOPMENTS.some((x) => x.id === slug) ? `${ALL_MODELS.length} projetos de linha` : 'Projeto sob medida'
 }

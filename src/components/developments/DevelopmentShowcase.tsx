@@ -3,11 +3,9 @@ import { useState, type KeyboardEvent } from 'react'
 import { Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
-import { configModeStore } from '../../lib/configMode'
-import { activeDevelopmentStore } from '../../lib/activeDevelopment'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
 import { ALL_MODELS, DEVELOPMENTS as LINE_DEVELOPMENTS, roomsText, type ChaletModelId, type DevelopmentId } from '../../data/chalets'
-import { chaletStore } from '../../lib/chalet'
+import { chaletStore, lotsFor } from '../../lib/chalet'
 
 function Img({ shot, className = '', eager = false }: { shot: Shot; className?: string; eager?: boolean }) {
   return (
@@ -169,7 +167,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 </ul>
                 <a
                   href="#configurador"
-                  onClick={() => { configModeStore.set('linhas'); chaletStore.openModel(`q-${t.id}` as ChaletModelId, dev.slug as DevelopmentId) }}
+                  onClick={() => chaletStore.openModel(`q-${t.id}` as ChaletModelId, dev.slug as DevelopmentId)}
                   className="btn-primary mt-8 self-start !bg-paper !text-ink hover:!bg-accent-light lg:mt-auto"
                 >
                   Personalizar esta residência
@@ -205,12 +203,12 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 <span className="eyebrow text-accent-light">Planta do loteamento</span>
                 <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Escolha o lote real e veja a casa implantada nele.</h3>
                 <p className="mt-4 max-w-xl text-white/65">
-                  Busque sua quadra e seu lote, some lotes confrontantes e o motor 3D implanta o projeto com as medidas
-                  do terreno: testada, profundidade e área.
+                  Busque sua quadra e seu lote, some lotes confrontantes e veja quais projetos da coleção cabem: o 3D
+                  implanta a casa nas medidas do terreno, com testada, profundidade e área.
                 </p>
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-                <a href="#configurador" onClick={() => { activeDevelopmentStore.set(dev.slug); configModeStore.set('lote') }} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                <a href="#etapa-terreno" onClick={() => chaletStore.setTerrain(dev.slug as DevelopmentId)} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
                   Escolher lote na planta
                 </a>
                 <span className="text-xs text-white/55 lg:text-right">
@@ -291,13 +289,15 @@ function Spec({ icon, label, value, sub }: { icon: React.ReactNode; label: strin
 }
 
 /**
- * Projetos das Linhas que cabem neste empreendimento (pela composição de lotes do mapa).
+ * A coleção completa no empreendimento: cada projeto ocupa os lotes-padrão que a sua pegada pede neste mapa.
  * Quando o empreendimento já mostra os Quadrados com fotos, aqui entram só os Chalés.
  */
+const lotsText = (n: number) => `${n} ${n > 1 ? 'lotes' : 'lote'}`
+
 function LineModels({ dev, skipQuadrados }: { dev: Development; skipQuadrados: boolean }) {
   const lineDev = LINE_DEVELOPMENTS.find((d) => d.id === dev.slug)
   if (!lineDev) return null
-  const models = ALL_MODELS.filter((m) => lineDev.lots.includes(m.lots) && !(skipQuadrados && m.line === 'quadrado'))
+  const models = ALL_MODELS.filter((m) => !(skipQuadrados && m.line === 'quadrado'))
   const groups = (['chale', 'quadrado'] as const)
     .map((line) => ({ line, items: models.filter((m) => m.line === line) }))
     .filter((g) => g.items.length)
@@ -307,7 +307,7 @@ function LineModels({ dev, skipQuadrados }: { dev: Development; skipQuadrados: b
         {skipQuadrados ? `Linha Chalés no ${dev.name}` : `Projetos das Linhas no ${dev.name}`}
       </h3>
       <p className="mt-2 max-w-xl text-sm text-white/60">
-        {lineDev.lots.length === 3 ? 'Em 1, 2 ou 4 lotes vizinhos.' : 'Em 1 ou 2 lotes, conforme o lote escolhido.'} Abra no configurador para escolher acabamentos e ver a estimativa.
+        Lotes de {lineDev.verified ? '' : 'cerca de '}{lineDev.lot.w} × {lineDev.lot.d} m: cada projeto ocupa os lotes vizinhos de que precisa. Abra no configurador para escolher o lote, os acabamentos e ver a estimativa.
       </p>
       {groups.map((g) => (
         <div key={g.line} className="mt-6">
@@ -317,12 +317,12 @@ function LineModels({ dev, skipQuadrados }: { dev: Development; skipQuadrados: b
               <li key={m.id}>
                 <a
                   href="#configurador"
-                  onClick={() => { configModeStore.set('linhas'); chaletStore.openModel(m.id, lineDev.id) }}
+                  onClick={() => chaletStore.openModel(m.id, lineDev.id)}
                   className="flex min-h-[72px] items-center justify-between gap-4 rounded-2xl border border-white/10 px-5 py-4 transition-colors hover:border-accent-light"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-lg font-semibold tracking-tight">{m.name}</span>
-                    <span className="block text-xs text-white/60">{m.lots} {m.lots > 1 ? 'lotes' : 'lote'}, {m.built} m², {roomsText(m)}</span>
+                    <span className="block text-xs text-white/60">{lotsText(lotsFor(m, lineDev.lot))}, {m.built} m², {roomsText(m)}</span>
                   </span>
                   <span className="shrink-0 text-sm text-accent-light">Personalizar</span>
                 </a>

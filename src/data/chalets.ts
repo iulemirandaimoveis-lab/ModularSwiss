@@ -8,6 +8,8 @@ import { POOL_BY_LOTS, SOLAR_BY_LOTS } from './pricing'
 
 export type LineId = 'quadrado' | 'chale'
 export type DevelopmentId = 'bougainville' | 'alto-bellevue'
+/** onde a casa será construída: um empreendimento ou o terreno do próprio cliente */
+export type TerrainId = DevelopmentId | 'proprio'
 export type ChaletModelId = 'refugio' | 'ampliado' | 'resort' | 'q-padrao' | 'q-dupla' | 'q-esquina'
 export type LotCount = 1 | 2 | 4
 export type SilhouetteId = 'alpino' | 'nordico' | 'assimetrico' | 'balanco' | 'patio' | 'escalonado'
@@ -26,11 +28,9 @@ export interface Development {
   name: string
   kind: string
   city: string
-  /** dimensões do lote-padrão conforme mapa (m) */
+  /** dimensões do lote-padrão conforme mapa (m): base do estudo até a escolha de um lote real */
   lot: { w: number; d: number }
-  /** composições de lotes permitidas pelo mapa */
-  lots: LotCount[]
-  /** metragem conferida com o mapa oficial? */
+  /** a metragem do lote-padrão é a do mapa oficial (e não uma mediana)? */
   verified: boolean
   note: string
 }
@@ -42,9 +42,8 @@ export const DEVELOPMENTS: Development[] = [
     kind: 'Loteamento aberto',
     city: 'Garanhuns, PE',
     lot: { w: 10, d: 20 },
-    lots: [1, 2, 4],
     verified: true,
-    note: 'Rua Projetada 03, lotes de 10 × 20 m: o projeto ocupa 1, 2 ou 4 lotes vizinhos.',
+    note: 'Lotes de 10 × 20 m: cada projeto ocupa 1, 2 ou 4 lotes vizinhos da mesma quadra.',
   },
   {
     id: 'alto-bellevue',
@@ -53,10 +52,9 @@ export const DEVELOPMENTS: Development[] = [
     city: 'Garanhuns, PE',
     // lote mediano da planta de parcelamento (public/data/alto-bellevue-lotes.json · 383 lotes)
     lot: { w: 14, d: 25 },
-    lots: [1, 2],
     // lote mediano: a medida exata depende do lote escolhido no mapa
     verified: false,
-    note: 'Lotes de 290 a 900 m² na planta de parcelamento. O estudo usa o lote mediano, de cerca de 14 × 25 m; a medida exata vem do lote que você escolher no mapa.',
+    note: 'Lotes de 290 a 900 m² na planta de parcelamento. Até a escolha no mapa, o estudo usa o lote mediano, de cerca de 14 × 25 m.',
   },
 ]
 
@@ -254,6 +252,12 @@ export const ALL_MODELS: ChaletModel[] = [...QUADRADO_MODELS, ...CHALET_MODELS]
 
 export const modelFor = (line: LineId, lots: LotCount) =>
   ALL_MODELS.find((m) => m.line === line && m.lots === lots)!
+
+/**
+ * Terreno mínimo de cada projeto (testada × profundidade, m): a implantação de referência das pranchas,
+ * em lotes de 10 × 20 m. Vale para qualquer terreno — empreendimento ou próprio.
+ */
+export const modelNeed = (m: Pick<ChaletModel, 'lots'>) => ({ w: m.lots * 10, d: 20, area: m.lots * 200 })
 
 export interface Silhouette {
   id: SilhouetteId
