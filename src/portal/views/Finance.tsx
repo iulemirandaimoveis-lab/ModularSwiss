@@ -1,71 +1,105 @@
-import { motion } from 'motion/react'
-import { Check, Clock3, Lock } from 'lucide-react'
-import { CONTRACT_VALUE, PAYMENTS, SCHEDULE } from '../data'
-import { Panel } from '../ui'
-import { brl } from '../../lib/site'
+import { useMemo, useState } from 'react'
+import { Download } from 'lucide-react'
+import type { Scope } from '../PortalApp'
+import { OWNERS, TODAY } from '../data/demo'
+import { statementFor } from '../data/ledger'
+import { addMonths, fullMonthLabel, monthKey, monthLabel } from '../domain/dates'
+import { Card, DemoNotice, Select, SplitBar } from '../ui/kit'
+import { SPLIT_COLOR } from '../ui/palette'
+import { money, pct } from '../ui/format'
 
-export default function Finance() {
-  const paid = PAYMENTS.filter((p) => p.status === 'pago').reduce((s, p) => s + p.share, 0)
-  const released = PAYMENTS.filter((p) => p.status === 'liberado').reduce((s, p) => s + p.share, 0)
-  const next = PAYMENTS.find((p) => p.status === 'liberado')
+export default function Finance({ scope }: { scope: Scope }) {
+  const lastClosed = addMonths(monthKey(TODAY), -1)
+  const months = useMemo(() => Array.from({ length: 11 }, (_, i) => addMonths(lastClosed, -i)), [lastClosed])
+  const [month, setMonth] = useState(lastClosed)
+  const [ownerId, setOwnerId] = useState(scope.owner.id)
+  const owner = scope.role === 'owner' ? scope.owner : OWNERS.find((o) => o.id === ownerId)!
+
+  const st = useMemo(() => statementFor(owner, month), [owner, month])
+  const history = useMemo(() => months.map((m) => statementFor(owner, m)).reverse(), [owner, months])
+  const ytd = history.filter((h) => h.month.startsWith('2026')).reduce((a, h) => a + h.payout, 0)
+  const maxPayout = Math.max(1, ...history.map((h) => h.payout))
+
+  const exportCsv = () => {
+    const rows = [['Mês', 'Diárias', 'Limpeza cobrada', 'Comissões', 'Administração', 'Limpeza', 'Manutenção', 'Contas da unidade', 'Repasse'],
+      ...history.map((h) => [h.month, h.grossAccommodation, h.cleaningRevenue, -h.channelFees, -h.managementFee, -h.cleaningCosts, -h.maintenance, -h.fixedCosts, h.payout].map((v) => (typeof v === 'number' ? (v / 100).toFixed(2).replace('.', ',') : v)))]
+    const blob = new Blob(['﻿' + rows.map((r) => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `extrato-${owner.id}-${history[0].month}_${history.at(-1)!.month}.csv`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-12">
-      <Panel className="xl:col-span-8">
-        <p className="text-[13px] text-white/50">Você só paga pelo que já foi construído e vistoriado.</p>
-        <div className="mt-5 grid gap-6 sm:grid-cols-3">
-          {[
-            ['Pago até hoje', paid, 'text-white'],
-            ['Obra executada', SCHEDULE.physical, 'text-signal'],
-            ['Liberado para pagar', released, 'text-amber'],
-          ].map(([l, v, c]) => (
-            <div key={l as string}>
-              <p className="text-[12px] text-white/45">{l}</p>
-              <p className={`tabular mt-1 text-[30px] font-light leading-none ${c}`}>{Math.round((v as number) * 100)}%</p>
-              <p className="tabular mt-1 text-[13px] text-white/45">{brl(CONTRACT_VALUE * (v as number))}</p>
-            </div>
-          ))}
-        </div>
-        <div className="relative mt-6 h-3 overflow-hidden rounded-full bg-white/[0.06]">
-          <motion.div className="absolute inset-y-0 left-0 bg-white/45" initial={{ width: 0 }} animate={{ width: `${paid * 100}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />
-          <div className="absolute inset-y-0 w-0.5 bg-signal" style={{ left: `${SCHEDULE.physical * 100}%` }} />
-        </div>
-        <p className="mt-2 text-[12px] text-white/40">Barra: pago. Marca verde: obra executada. O pagamento nunca passa à frente da obra.</p>
-      </Panel>
-
-      <Panel title="Próximo pagamento" className="xl:col-span-4">
-        {next ? (
-          <>
-            <p className="tabular text-[28px] font-light text-white">{brl(CONTRACT_VALUE * next.share)}</p>
-            <p className="mt-1 text-[14px] text-white/70">{next.name} · vence {next.date}</p>
-            <p className="mt-3 flex items-start gap-2 text-[13px] text-white/50"><Check size={14} className="mt-0.5 text-signal" /> Liberado por: {next.trigger}</p>
-            <button className="mt-5 w-full rounded-full bg-white py-3 text-[14px] font-medium text-void transition hover:bg-signal">Pagar com Pix</button>
-          </>
-        ) : (
-          <p className="text-[14px] text-white/60">Nenhum pagamento liberado agora. O próximo depende do próximo marco da obra.</p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        {scope.role === 'manager' && (
+          <Select label="Proprietário" value={ownerId} onChange={setOwnerId} className="w-60" options={OWNERS.map((o) => ({ value: o.id, label: o.name }))} />
         )}
-      </Panel>
+        <Select label="Competência" value={month} onChange={setMonth} className="w-48" options={months.map((m) => ({ value: m, label: fullMonthLabel(m) }))} />
+        <button onClick={exportCsv} className="btn-ghost ml-auto !px-4 !py-2 !text-xs"><Download size={14} />Exportar CSV (contador)</button>
+      </div>
 
-      <Panel title="Pagamentos por marco" aside={`Contrato ${brl(CONTRACT_VALUE)}`} pad={false} className="xl:col-span-12">
-        <ol>
-          {PAYMENTS.map((p, i) => {
-            const Icon = p.status === 'pago' ? Check : p.status === 'liberado' ? Clock3 : Lock
-            const tone = p.status === 'pago' ? 'text-signal bg-signal/10' : p.status === 'liberado' ? 'text-amber bg-amber/10' : 'text-white/35 bg-white/5'
-            return (
-              <li key={p.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-rule/60 px-5 py-4 last:border-0 md:grid-cols-[auto_1fr_1fr_170px_130px]">
-                <span className={`grid h-8 w-8 place-items-center rounded-full ${tone}`}><Icon size={14} /></span>
-                <span>
-                  <span className="block text-[14px] text-white"><span className="tabular text-white/35">{i + 1}.</span> {p.name}</span>
-                  <span className="block text-[12px] text-white/40 md:hidden">{p.trigger}</span>
-                </span>
-                <span className="hidden text-[13px] text-white/50 md:block">{p.trigger}</span>
-                <span className="hidden text-[13px] first-letter:uppercase text-white/50 md:block">{p.status} · {p.date}</span>
-                <span className="tabular text-right text-[14px] text-white">{brl(CONTRACT_VALUE * p.share)}</span>
+      <div className="grid gap-6 xl:grid-cols-5">
+        <Card title={`Extrato de ${fullMonthLabel(month)}`} hint="Fechado no último dia do mês; repasse por PIX no dia combinado" className="xl:col-span-3">
+          <div className="mb-6">
+            <SplitBar
+              total={Math.max(1, st.grossAccommodation + st.cleaningRevenue)}
+              format={(v) => money(v)}
+              parts={[
+                { key: 'owner', label: 'Seu repasse', value: Math.max(0, st.payout), color: SPLIT_COLOR.owner },
+                { key: 'costs', label: 'Contas e manutenção', value: st.maintenance + st.fixedCosts, color: '#7a7f83' },
+                { key: 'platform', label: 'Plataforma', value: st.managementFee, color: SPLIT_COLOR.platform },
+                { key: 'channel', label: 'Canais e gateway', value: st.channelFees, color: SPLIT_COLOR.channel },
+                { key: 'cleaning', label: 'Limpeza', value: st.cleaningCosts, color: SPLIT_COLOR.cleaning },
+              ]}
+            />
+          </div>
+          <table className="w-full text-sm tabular-nums">
+            <tbody>
+              {st.lines.map((l) => (
+                <tr key={l.label} className={l.kind === 'total' ? 'border-t-2 border-ink text-base font-semibold' : 'border-t border-ink/[0.07]'}>
+                  <td className="py-3">{l.label}</td>
+                  <td className={`py-3 text-right ${l.kind === 'debit' ? 'text-stone' : ''}`}>{money(l.amount, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-ink/5 pt-4 text-xs">
+            <div><dt className="text-stone">Ocupação</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{pct(st.availableNights ? st.nights / st.availableNights : 0)}</dd></div>
+            <div><dt className="text-stone">Margem para o proprietário</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{pct(st.grossAccommodation + st.cleaningRevenue ? st.payout / (st.grossAccommodation + st.cleaningRevenue) : 0)}</dd></div>
+            <div><dt className="text-stone">Data do repasse</dt><dd className="mt-1 text-lg font-semibold tabular-nums">{String(owner.payoutDay).padStart(2, '0')}/{addMonths(month, 1).slice(5)}</dd></div>
+          </dl>
+        </Card>
+
+        <Card title="Repasses dos últimos 11 meses" className="xl:col-span-2">
+          <p className="text-3xl font-semibold tracking-tight tabular-nums">{money(ytd)}</p>
+          <p className="text-xs text-stone">acumulado em 2026 até {monthLabel(lastClosed)}</p>
+          <ul className="mt-5 space-y-2">
+            {history.map((h) => (
+              <li key={h.month}>
+                <button onClick={() => setMonth(h.month)} className={`grid w-full grid-cols-[44px_1fr_92px] items-center gap-3 rounded-lg px-1 py-0.5 text-left text-xs ${h.month === month ? 'bg-ink/5' : ''}`}>
+                  <span className="tabular-nums text-stone">{monthLabel(h.month, true)}</span>
+                  <span className="h-2 rounded-full bg-ink/5"><span className="block h-2 rounded-full bg-accent" style={{ width: `${(Math.max(0, h.payout) / maxPayout) * 100}%` }} /></span>
+                  <span className="text-right tabular-nums">{money(h.payout)}</span>
+                </button>
               </li>
-            )
-          })}
-        </ol>
-      </Panel>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <Card title="Notas do extrato">
+        <ul className="space-y-2 text-xs leading-relaxed text-stone">
+          <li>· Regime de caixa por check-out: a reserva entra no extrato do mês em que a estadia termina.</li>
+          <li>· A taxa de administração incide sobre as diárias líquidas de comissão; a taxa de limpeza cobrada do hóspede cobre o custo de limpeza.</li>
+          <li>· Proprietário pessoa física: o repasse é rendimento de aluguel sujeito a IRPF via carnê-leão. Holding/PJ: tributação conforme regime da empresa. Valide com seu contador.</li>
+          <li>· Contas da unidade (condomínio, energia, internet, IPTU, seguro) são pagas pelo ERP da plataforma e entram aqui com comprovante.</li>
+          <li>· A NFS-e da taxa da plataforma e o informe de rendimentos ficam no módulo Fiscal.</li>
+        </ul>
+      </Card>
+      <DemoNotice />
     </div>
   )
 }

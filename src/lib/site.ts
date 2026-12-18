@@ -1,7 +1,8 @@
 export const SITE = {
   name: 'Modular Swiss',
   email: import.meta.env.VITE_CONTACT_EMAIL || 'contato@modularswiss.com.br',
-  whatsapp: (import.meta.env.VITE_WHATSAPP || '').replace(/\D/g, ''),
+  // comercial: variável de ambiente na Vercel; sem ela, o número da operação
+  whatsapp: (import.meta.env.VITE_WHATSAPP || '5581986141487').replace(/\D/g, ''),
   formEndpoint: import.meta.env.VITE_FORM_ENDPOINT || '',
 }
 

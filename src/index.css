@@ -2,6 +2,21 @@
 @import "@fontsource-variable/inter-tight";
 @import "@fontsource-variable/jetbrains-mono";
 
+/*
+ * Fallback com métricas da Inter Tight (font-display: swap). Sem ele o texto nasce em Arial/sistema, mais
+ * largo, e quando a Inter Tight chega (~200 ms) as linhas reflowam: no hero o título e a imagem subiam ~90 px
+ * (CLS 0,19 no desktop). Valores medidos com fontTools sobre inter-tight-latin-wght-normal.woff2 (wght 400)
+ * contra Liberation Sans (métrica idêntica ao Arial), largura média ponderada por um texto do próprio site.
+ */
+@font-face {
+  font-family: "Inter Tight Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 95.41%;
+  ascent-override: 101.53%;
+  descent-override: 25.28%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* Paleta oficial Modular Swiss: #1A1D1F · #4B4F52 · #A6AAAD · #2E4B3F · #B71C1C */
   --color-paper: #F2F2F0;
@@ -10,7 +25,7 @@
   --color-ink-2: #212528;
   --color-ink-3: #2B2F32;
   --color-graphite: #4B4F52;
-  --color-stone: #6B6F72;
+  --color-stone: #5C6063;
   --color-stone-light: #A6AAAD;
   --color-silver: #A6AAAD;
   /* destaque principal: verde-floresta; variante clara para fundos escuros (AA) */
@@ -19,44 +34,55 @@
   /* vermelho suíço: reservado à cruz, foco e estados de erro */
   --color-swiss: #B71C1C;
   --color-wood: #C9A27A;
+  /* Host OS: superfície de trabalho e sinal de atenção (AA sobre surface) */
+  --color-surface: #FCFCFB;
+  --color-amber: #8A5A00;
 
-  /* Portal do cliente: sala de controle em grafite, sinal em sálvia */
+  /* Minha obra (área do cliente): sala de controle em grafite, sinal em sálvia */
   --color-void: #0D1112;
   --color-deck: #141A1B;
   --color-deck-2: #1A2223;
   --color-rule: #26302F;
   --color-signal: #9FD3B4;
-  --color-amber: #E0B66A;
+  --color-ochre: #E0B66A;
   --color-sky: #7DB7E8;
 
-  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  html { scroll-behavior: auto; }
+  html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+  /* rede de segurança: nenhum elemento decorativo pode gerar rolagem horizontal */
+  html, body { overflow-x: clip; }
   body {
     @apply bg-paper text-ink font-sans antialiased;
     font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
   }
   ::selection { @apply bg-accent text-white; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 2px solid var(--color-swiss); outline-offset: 3px; }
 }
 
 @utility container-x { @apply mx-auto w-full max-w-[1440px] px-5 md:px-10; }
-@utility eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.18em]; }
+@utility eyebrow { @apply text-[13px] font-medium leading-snug tracking-[-0.005em]; }
 @utility display { @apply font-semibold tracking-[-0.045em] leading-[0.88]; }
 @utility btn {
   @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss;
 }
 @utility btn-primary {
-  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-accent text-white hover:bg-ink;
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss bg-accent text-white hover:bg-ink active:scale-[0.97];
+  -webkit-tap-highlight-color: transparent;
+  & svg.lucide-arrow-up-right { @apply transition-transform duration-300 ease-swiss; }
+  &:hover svg.lucide-arrow-up-right { transform: translate(2px, -2px); }
 }
 @utility btn-ghost {
-  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current;
+  @apply inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-sm font-medium transition-all duration-300 ease-swiss border border-current/25 hover:border-current active:scale-[0.97];
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Lenis */
@@ -76,14 +102,35 @@ html.lenis, html.lenis body { height: auto; }
   background-size: calc(100% / 12) 100%;
 }
 
+/* troca de texto na ficha do hero: CSS (compositor), não depende da thread principal */
+@keyframes hero-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hero-swap { animation: hero-swap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 40s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none; }
+  .hero-swap { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
-/* ---------- Portal do cliente ---------- */
+/* faixas roláveis (vistas do visualizador 3D) sem barra visível */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Host OS: código incorreto na trava da demonstração */
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* ---------- Minha obra (área do cliente) ---------- */
 .portal-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .portal-scroll::-webkit-scrollbar-thumb { background: #26302F; border-radius: 8px; }
 .tabular { font-variant-numeric: tabular-nums; }
