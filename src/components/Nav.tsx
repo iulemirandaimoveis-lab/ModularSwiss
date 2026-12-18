@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, UserRound, X } from 'lucide-react'
 import { Logo } from './Primitives'
 
 const LINKS = [
@@ -44,6 +44,9 @@ export default function Nav() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            <a href="#/cliente" className="hidden items-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 text-[13px] text-ink/80 transition hover:border-ink hover:text-ink md:inline-flex">
+              <UserRound size={15} /> Minha obra
+            </a>
             <a href="#contato" className="btn-primary hidden !py-2.5 !px-5 sm:inline-flex">
               Estudo técnico <ArrowUpRight size={16} />
             </a>
@@ -84,7 +87,10 @@ export default function Nav() {
                   <span className="eyebrow text-accent-light">0{i + 1}</span>
                 </motion.a>
               ))}
-              <a href="#contato" onClick={() => setOpen(false)} className="btn-primary mt-10 self-start">
+              <a href="#/cliente" onClick={() => setOpen(false)} className="mt-10 flex items-center gap-2 self-start text-lg text-white/80">
+                <UserRound size={18} /> Minha obra · área do cliente
+              </a>
+              <a href="#contato" onClick={() => setOpen(false)} className="btn-primary mt-6 self-start">
                 Solicitar estudo técnico <ArrowUpRight size={16} />
               </a>
             </nav>
