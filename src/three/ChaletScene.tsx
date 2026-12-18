@@ -9,7 +9,7 @@ import { MOODS } from './chaletMoods'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
 import type { ChaletStepId } from '../data/chalets'
 import { useOnScreen } from './useOnScreen'
-import { initialQuality } from './quality'
+import { SOFTWARE_DPR, initialQuality } from './quality'
 import { Settle } from './Settle'
 
 /** enquadramentos por etapa: azimute, elevação, distância relativa, alvo */
@@ -44,7 +44,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
       // na CPU, render sob demanda: quadros só após uma mudança (Settle) ou interação (OrbitControls invalida)
       frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
       shadows={software ? false : { type: THREE.PCFShadowMap }}
-      dpr={software ? 1 : high ? [1, 1.75] : [1, 1.5]}
+      dpr={software ? SOFTWARE_DPR : high ? [1, 1.75] : [1, 1.5]}
       gl={{ antialias: !software, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping

@@ -8,7 +8,7 @@ export default function Technology() {
       <div className="container-x grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SectionLabel n="05">Engenharia</SectionLabel>
+            <SectionLabel>Engenharia</SectionLabel>
             <h2 className="display mt-8 text-[clamp(44px,5.5vw,88px)]">
               <SplitTitle lines={['Tecnologia', <span key="b" className="text-stone">que não aparece.</span>, 'Conforto que se sente.']} />
             </h2>
@@ -27,11 +27,11 @@ export default function Technology() {
                 className="h-full w-28 rounded-2xl object-cover md:w-36"
               />
               <div>
-                <span className="eyebrow text-stone">Camadas da parede · de fora para dentro</span>
+                <span className="text-sm font-medium text-ink">Parede da Linha Quadrados, de fora para dentro</span>
                 <ol className="mt-3 space-y-1.5">
                   {WALL_LAYERS.map((l, i) => (
                     <li key={l} className="flex items-center gap-3 text-sm">
-                      <span className="font-mono text-[10px] text-accent">0{i + 1}</span>
+                      <span className="w-4 text-right text-xs tabular-nums text-accent">{i + 1}</span>
                       <span className={l.startsWith('Estrutura') ? 'font-semibold' : 'text-ink/70'}>{l}</span>
                     </li>
                   ))}
@@ -44,15 +44,12 @@ export default function Technology() {
         <div className="lg:col-span-7">
           <ul className="divide-y divide-ink/10 border-y border-ink/10">
             {TECHNOLOGY.map((t, i) => (
-              <Reveal as="li" key={t.title} delay={i * 0.05} className="group grid grid-cols-12 gap-4 py-8">
-                  <span className="col-span-2 font-mono text-xs text-accent">0{i + 1}</span>
-                  <div className="col-span-10 md:col-span-7">
+              <Reveal as="li" key={t.title} delay={i * 0.05} className="grid grid-cols-12 gap-x-4 gap-y-2 py-8">
+                  <div className="col-span-12 md:col-span-9">
                     <h3 className="text-2xl font-semibold tracking-tight">{t.title}</h3>
                     <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{t.text}</p>
                   </div>
-                  <span className="col-span-10 col-start-3 self-start justify-self-start rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider md:col-span-3 md:justify-self-end">
-                    {t.metric}
-                  </span>
+                  <span className="col-span-12 text-sm text-accent md:col-span-3 md:pt-1.5 md:text-right">{t.tag}</span>
               </Reveal>
             ))}
           </ul>
@@ -63,7 +60,7 @@ export default function Technology() {
               <caption className="sr-only">Comparativo entre construção modular e convencional</caption>
               <thead>
                 <tr className="border-b border-ink/10">
-                  <th className="p-3.5 md:p-5 font-normal"><span className="eyebrow text-stone">Critério</span></th>
+                  <th className="p-3.5 md:p-5 font-normal text-stone">Critério</th>
                   <th className="bg-ink p-3.5 md:p-5 font-semibold text-paper">Modular Swiss</th>
                   <th className="p-3.5 md:p-5 font-normal text-ink/70">Convencional</th>
                 </tr>

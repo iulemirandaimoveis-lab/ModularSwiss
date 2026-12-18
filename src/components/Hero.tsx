@@ -112,7 +112,7 @@ export default function Hero() {
   const status = exploded
     ? { title: 'A casa por dentro', detail: 'São 4 partes: base, esqueleto, paredes e telhado.' }
     : done
-      ? { title: `${model.name} · ${model.built}\u00a0m²`, detail: `${model.tagline}. Pronta para morar.` }
+      ? { title: `${model.name} · ${model.built}\u00a0m²`, detail: `${model.tagline} em ${model.lots} ${model.lots > 1 ? 'lotes' : 'lote'}. Pronta para morar.` }
       : { title: HERO_PHASES[phase].label, detail: HERO_PHASES[phase].detail }
 
   const stage = webgl ? (

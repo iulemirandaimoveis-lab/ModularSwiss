@@ -31,12 +31,12 @@ export default function Investors() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/20 to-ink" />
         <figcaption className="container-x absolute inset-x-0 bottom-6 flex flex-wrap items-end justify-between gap-4">
-          <span className="eyebrow rounded-full bg-ink/60 px-3 py-1.5 text-white/75 backdrop-blur">Obra · loteamento inteiro</span>
-          <span className="eyebrow !text-[9px] text-white/55">Imagem ilustrativa</span>
+          <span className="eyebrow rounded-full bg-ink/60 px-3 py-1.5 text-white/75 backdrop-blur">Obra do loteamento inteiro</span>
+          <span className="eyebrow !text-xs text-white/55">Imagem ilustrativa</span>
         </figcaption>
       </figure>
       <div className="container-x pt-20">
-        <SectionLabel n="06" dark>Incorporadores e investidores</SectionLabel>
+        <SectionLabel dark>Incorporadores e investidores</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <h2 className="display text-[clamp(44px,5.5vw,88px)]">

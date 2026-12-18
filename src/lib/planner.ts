@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG, estimate, layoutMassing, type ConfigState, type Massing
  * Estudo de viabilidade: para um lote real e um programa de necessidades, varre as combinações de
  * módulos Modular Swiss, implanta cada uma no motor (o mesmo do 3D), descarta o que não respeita a
  * faixa edificável, a taxa de ocupação, a área permeável e o teto de investimento, e devolve até
- * três projetos explicados — Equilibrado (recomendado), Essencial e Ampliado.
+ * três projetos explicados — Equilibrado (recomendado), Essencial e Generoso.
  *
  * Tudo é determinístico e explicável: cada critério está nos pesos abaixo e cada projeto traz as
  * razões da escolha. Recuos e índices são ILUSTRATIVOS (content.ts) até a validação legal.
@@ -206,7 +206,7 @@ export function study(lot: SelectedLot, brief: Brief): Study {
     .filter(({ c }) => c.config.garage === top.c.config.garage && c.config.pool === top.c.config.pool && !used.has(key(c.config)))
     .sort((a, b) => b.c.est.built + b.c.est.deck / 2 - (a.c.est.built + a.c.est.deck / 2) || b.s - a.s)[0]
   const ample = big && big.c.est.built + big.c.est.deck / 2 > top.c.est.built + top.c.est.deck / 2
-    ? pick('ampliado', big.c, big.s, 'Ampliado', 'Mais área de estar e convívio no mesmo lote')
+    ? pick('ampliado', big.c, big.s, 'Generoso', 'Mais área de estar e convívio no mesmo lote')
     : null
 
   return {

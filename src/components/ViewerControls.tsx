@@ -113,7 +113,7 @@ export function ViewerControls() {
             type="button"
             aria-pressed={view === v.id}
             onClick={() => viewerStore.view(v.id)}
-            className={`eyebrow min-h-9 shrink-0 rounded-full px-3.5 !text-[10px] transition-colors focus-visible:outline-2 focus-visible:outline-accent-light ${
+            className={`eyebrow min-h-9 shrink-0 rounded-full px-3.5 !text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent-light ${
               view === v.id ? 'bg-paper text-ink' : 'text-white/75 hover:bg-white/10 hover:text-white'
             }`}
           >

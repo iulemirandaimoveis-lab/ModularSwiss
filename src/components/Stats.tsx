@@ -23,7 +23,7 @@ export default function Stats() {
           </Reveal>
         ))}
       </div>
-      <p className="container-x pb-10 font-mono text-[10px] uppercase tracking-[0.16em] text-white/55">
+      <p className="container-x pb-10 text-[13px] text-white/60">
         Indicadores de referência do sistema modular; variam conforme projeto, terreno e logística.
       </p>
     </section>

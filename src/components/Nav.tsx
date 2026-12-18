@@ -1,20 +1,13 @@
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLenis } from 'lenis/react'
-import { ArrowUpRight, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { Logo, SwissCross } from './Primitives'
 import { EASE } from '../lib/motion'
 import { SITE } from '../lib/site'
+import { NAV_LINKS } from '../lib/sections'
 
-const LINKS = [
-  { href: '#empreendimentos', label: 'Empreendimentos' },
-  { href: '#processo', label: 'Processo' },
-  { href: '#configurador', label: 'Configurador' },
-  { href: '#colecao', label: 'Coleção' },
-  { href: '#investidores', label: 'Incorporadores' },
-  { href: '#gestao', label: 'Host OS' },
-  { href: '#faq', label: 'FAQ' },
-]
+const LINKS = NAV_LINKS
 
 /** Linha de leitura do header: o tom e a seção ativa são medidos sob ela */
 const PROBE_Y = 36
@@ -156,7 +149,7 @@ export default function Nav() {
               href="#contato"
               className={`btn-primary hidden !py-2.5 !px-5 sm:inline-flex ${dark ? 'hover:!bg-paper hover:!text-ink' : ''} ${open ? 'sm:hidden' : ''}`}
             >
-              Estudo técnico <ArrowUpRight size={16} />
+              Estudo técnico
             </a>
             <button
               ref={toggleRef}
@@ -235,9 +228,6 @@ export default function Nav() {
                       >
                         {l.label}
                       </span>
-                      <span className={`eyebrow tabular-nums ${isActive ? 'text-accent-light' : 'text-white/35'}`}>
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
                     </motion.a>
                   )
                 })}
@@ -254,7 +244,7 @@ export default function Nav() {
                   onClick={(e) => go(e, '#contato')}
                   className="btn-primary w-full justify-between !py-4 hover:!bg-paper hover:!text-ink"
                 >
-                  Solicitar estudo técnico <ArrowUpRight size={18} />
+                  Solicitar estudo técnico
                 </a>
                 <div className="mt-6 flex items-center justify-between gap-4 text-white/50">
                   <a href={`mailto:${SITE.email}`} className="flex min-w-0 items-center gap-2 text-sm hover:text-white">
@@ -262,7 +252,7 @@ export default function Nav() {
                     <span className="truncate">{SITE.email}</span>
                   </a>
                   <span className="eyebrow flex shrink-0 items-center gap-2 text-[10px]">
-                    <SwissCross className="h-2.5 w-2.5" /> Garanhuns · PE
+                    <SwissCross className="h-2.5 w-2.5" /> Garanhuns, PE
                   </span>
                 </div>
               </motion.div>

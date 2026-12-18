@@ -3,8 +3,17 @@ import { expect, test } from './fixtures'
 test('mobile/desktop · sem rolagem horizontal na página', async ({ page }) => {
   await page.goto('/')
   await page.waitForLoadState('networkidle')
-  const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth])
+  // percorre a página: conteúdo montado sob demanda também não pode alargar o layout
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 700) {
+      window.scrollTo(0, y)
+      await new Promise((r) => setTimeout(r, 30))
+    }
+  })
+  const [scroll, client, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth, window.innerWidth])
   expect(scroll).toBeLessThanOrEqual(client)
+  // no celular um elemento vazado amplia a viewport de layout (innerWidth) mesmo com overflow-x oculto
+  expect(inner).toBeLessThanOrEqual(client + 20)
 })
 
 test('configurador · faixa de investimento exibida por inteiro', async ({ page }) => {

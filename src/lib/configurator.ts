@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import {
   DECK_PRICE_PER_M2, FINISHES, GARAGE_MAX, GARAGE_PRICE_PER_SPACE, LOT_SETBACKS as SB, MODULE_DEPTH as D, MODULE_TYPES,
-  POOL_PRICE, SITE_WORKS_FACTOR, SOLAR_PRICE,
+  SITE_WORKS_FACTOR,
   type FinishId, type ModuleKind,
 } from '../data/content'
+import { POOL_BY_LOTS, RANGE, SOLAR_BY_LOTS, sizeIndex } from '../data/pricing'
 import { FOCUS_DEVELOPMENT, getDevelopment } from '../data/developments'
 import { LOT_STATUS, type LotStatus } from './inventory'
 
@@ -47,21 +48,24 @@ export const DEFAULT_CONFIG: ConfigState = {
   lot: null,
 }
 
-/** Pontos de partida inspirados nas tipologias do Bougainville (área resultante é recalculada ao vivo). */
+/**
+ * Programas iniciais do modo sob medida. Nomeados pelo programa (não pelos modelos das Linhas),
+ * para não confundir com a Residência Padrão/Dupla/Esquina; a área é recalculada ao vivo.
+ */
 export const PRESETS: { id: string; name: string; config: ConfigState }[] = [
   {
-    id: 'padrao',
-    name: 'Padrão',
+    id: 'compacto',
+    name: '2 suítes e estúdio',
     config: { ...DEFAULT_CONFIG, counts: { core: 1, living: 1, suite: 2, studio: 1, deck: 1 }, garage: 2 },
   },
   {
-    id: 'dupla',
-    name: 'Dupla',
+    id: 'familia',
+    name: '4 suítes e 2 estúdios',
     config: { ...DEFAULT_CONFIG, counts: { core: 2, living: 2, suite: 4, studio: 2, deck: 1 }, garage: 3 },
   },
   {
-    id: 'esquina',
-    name: 'Esquina',
+    id: 'amplo',
+    name: '6 suítes, 4 livings e usina solar',
     config: { ...DEFAULT_CONFIG, counts: { core: 2, living: 4, suite: 6, studio: 2, deck: 2 }, garage: 3, solar: true },
   },
 ]
@@ -427,8 +431,8 @@ function resolve(s: ConfigState, { modules, carport }: Placement, mode: Massing[
 /** Premissas da estimativa — fonte única para o cálculo e para o texto exibido ao usuário */
 export const ESTIMATE = {
   twoFloorFactor: 1.06,
-  rangeLow: 0.92,
-  rangeHigh: 1.1,
+  rangeLow: RANGE.low,
+  rangeHigh: RANGE.high,
   baseWeeks: 14,
   weeksPerModule: 0.6,
   twoFloorWeeks: 2,
@@ -471,8 +475,11 @@ export function budget(s: ConfigState) {
     lines.push({ id: 'sobrado', label: 'Estrutura de sobrado', detail: `+${Math.round(k * 100)}% sobre a área construída`, value: built * finish.pricePerM2 * k })
   }
   if (s.garage) lines.push({ id: 'garagem', label: 'Garagem coberta', detail: `${s.garage} vaga(s) × ${brlInt(GARAGE_PRICE_PER_SPACE)}`, value: s.garage * GARAGE_PRICE_PER_SPACE })
-  if (s.pool) lines.push({ id: 'piscina', label: 'Piscina', detail: 'verba', value: POOL_PRICE })
-  if (s.solar) lines.push({ id: 'solar', label: 'Energia solar', detail: 'verba', value: SOLAR_PRICE })
+  // mesmo porte e preço do modo Linhas: a referência é a quantidade de lotes escolhida na planta
+  const size = sizeIndex(s.lot?.ns.length ?? 1)
+  const sizeNote = `porte de ${['1 lote', '2 lotes', '4 lotes'][size]}`
+  if (s.pool) lines.push({ id: 'piscina', label: 'Piscina aquecida', detail: sizeNote, value: POOL_BY_LOTS[size] })
+  if (s.solar) lines.push({ id: 'solar', label: 'Usina fotovoltaica', detail: sizeNote, value: SOLAR_BY_LOTS[size] })
   const subtotal = lines.reduce((a, l) => a + l.value, 0)
   const siteWorks = subtotal * SITE_WORKS_FACTOR
   lines.push({ id: 'obras', label: 'Obras complementares', detail: `+${Math.round(SITE_WORKS_FACTOR * 100)}%: fundação, transporte, içamento e ligações`, value: siteWorks })

@@ -1,3 +1,4 @@
+import { LEAD_TIME } from './pricing'
 /**
  * Fonte única de conteúdo do site.
  * Todos os números comerciais são ILUSTRATIVOS e devem ser validados
@@ -98,7 +99,7 @@ export const FINISHES: Finish[] = [
   },
 ]
 
-export const DECK_PRICE_PER_M2 = 1900
+export { DECK_PER_M2 as DECK_PRICE_PER_M2, SITE_WORKS as SITE_WORKS_FACTOR } from './pricing'
 /** itens de implantação — valores ILUSTRATIVOS */
 export const GARAGE_PRICE_PER_SPACE = 42000
 export const GARAGE_MAX = 3
@@ -112,13 +113,9 @@ export const LOT_SETBACKS = { front: 4, side: 1.5, back: 2 }
  * fração mínima permeável). Validar com o Plano Diretor de Garanhuns e o regulamento do loteamento.
  */
 export const LOT_RULES = { maxOccupancy: 0.6, minPermeable: 0.2 }
-export const POOL_PRICE = 98000
-export const SOLAR_PRICE = 34000
-/** fundação, transporte, içamento e ligações (percentual sobre o total) */
-export const SITE_WORKS_FACTOR = 0.09
 
 export const STATS = [
-  { value: 120, suffix: ' dias', label: 'do contrato às chaves, em projetos residenciais padrão' },
+  { value: LEAD_TIME.max, suffix: ' semanas', label: 'é o prazo máximo do contrato às chaves nas Linhas Chalés e Quadrados' },
   { value: 85, suffix: '%', label: 'da obra executada em fábrica, sob controle de qualidade' },
   { value: 70, suffix: '%', label: 'menos resíduo de obra frente à construção convencional' },
   { value: 50, suffix: ' anos', label: 'de vida útil de projeto para a estrutura metálica' },
@@ -134,85 +131,49 @@ export const PROCESS = [
   {
     n: '02',
     title: 'Engenharia',
-    time: 'Semanas 3–5',
+    time: 'Semanas 4–5',
     text: 'Calculamos a estrutura, a parte elétrica e hidráulica e aprovamos tudo na prefeitura. Cada peça ganha um código, como um RG.',
   },
   {
     n: '03',
     title: 'Fábrica',
-    time: 'Semanas 5–12',
-    text: 'Módulos montados em linha, com estrutura, instalações, esquadrias e acabamentos. Enquanto isso, a fundação é executada no terreno.',
+    time: 'Semanas 6–11',
+    text: 'Estrutura, paredes, instalações, janelas e acabamentos são feitos na fábrica. Ao mesmo tempo, a fundação é feita no seu lote.',
   },
   {
     n: '04',
     title: 'Logística',
-    time: 'Semana 13',
-    text: 'Transporte rodoviário planejado e içamento por guindaste. Cada módulo chega protegido e pronto para acoplamento.',
+    time: 'Semana 12',
+    text: 'As peças vão de caminhão e um guindaste coloca cada uma no lugar. Tudo chega protegido e pronto para montar.',
   },
   {
     n: '05',
     title: 'Montagem',
-    time: 'Semanas 14–17',
-    text: 'Acoplamento, ligações e vistoria final. Obra limpa, silenciosa e com mínimo impacto na vizinhança.',
-  },
-]
-
-export const MODELS = [
-  {
-    id: 'alp-54',
-    name: 'Alp 54',
-    tagline: 'Refúgio compacto',
-    area: 54,
-    rooms: '1 suíte · living · core',
-    modules: 3,
-    from: 'R$ 310 mil',
-    use: 'Casa de campo, unidade de locação, hospedagem boutique',
-    composition: ['core', 'living', 'suite'] as ModuleKind[],
-  },
-  {
-    id: 'lago-99',
-    name: 'Lago 99',
-    tagline: 'Residência familiar',
-    area: 99,
-    rooms: '2 suítes · living · studio',
-    modules: 5,
-    from: 'R$ 640 mil',
-    use: 'Residência principal em condomínio ou lote urbano',
-    composition: ['core', 'living', 'suite', 'suite', 'studio'] as ModuleKind[],
-  },
-  {
-    id: 'matter-144',
-    name: 'Matter 144',
-    tagline: 'Dois pavimentos',
-    area: 144,
-    rooms: '3 suítes · 2 livings · core',
-    modules: 7,
-    from: 'R$ 1,05 mi',
-    use: 'Residência de alto padrão com balanço estrutural',
-    composition: ['core', 'living', 'living', 'suite', 'suite', 'suite', 'deck'] as ModuleKind[],
+    time: 'Semanas 13–16',
+    text: 'Encaixamos as partes, ligamos água e luz e fazemos a vistoria final. Obra limpa e silenciosa, sem incomodar os vizinhos.',
   },
 ]
 
 export const TECHNOLOGY = [
   {
-    title: 'Estrutura de aço que não enferruja',
-    text: 'É o steel frame: aço galvanizado, leve e preciso. Não pega fogo e cupim não come. A obra é mais rápida e mais limpa.',
-    metric: 'aço galvanizado',
+    title: 'Quadrados: estrutura de aço que não enferruja',
+    text: 'É o steel frame: aço galvanizado, leve e preciso. Não pega fogo e cupim não come. A parede tem 7 camadas, cada uma com um trabalho: chuva, umidade, frio, calor e barulho.',
+    tag: 'Linha Quadrados',
   },
   {
-    title: 'Parede com 7 camadas de proteção',
-    text: 'Cada camada tem um trabalho: barrar a chuva, a umidade, o frio, o calor e o barulho. Por fora, beleza. Por dentro, conforto.',
-    metric: '7 camadas',
+    title: 'Chalés: aço e madeira de engenharia',
+    text: 'Pórticos de aço seguram vigas e painéis de madeira feitos na fábrica (MLC e CLT). É o que permite o pé-direito alto e o vidro até o topo do telhado.',
+    tag: 'Linha Chalés',
   },
   {
     title: 'Feita para o clima de Garanhuns',
     text: 'Pensada para a serra: noites frias, dias quentes e muita umidade. A casa fica agradável o ano inteiro e resiste à umidade.',
-    metric: 'clima da serra',
+    tag: 'As duas linhas',
   },
   {
     title: 'Pronta para energia solar',
     text: 'O telhado já nasce preparado para placas solares, para guardar água da chuva e para a casa automática. Você escolhe se quer.',
-    metric: 'pronta para solar',
+    tag: 'As duas linhas',
   },
 ]
 
@@ -247,7 +208,7 @@ export const SEGMENTS = [
 export const FAQ = [
   {
     q: 'Onde fica o Bougainville?',
-    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana. As residências Modular Swiss ocupam a quadra da Rua Projetada 03, em três tipologias: terreno padrão (1 lote), duplo (2 lotes) e de esquina (4 lotes).',
+    a: 'Em Garanhuns, Pernambuco, a Suíça Pernambucana, na quadra da Rua Projetada 03. Lá cabem as casas das Linhas Chalés e Quadrados, em 1, 2 ou 4 lotes de 10 × 20 m. O Alto Bellevue, condomínio fechado na mesma cidade, recebe casas de 1 e 2 lotes.',
   },
   {
     q: 'As imagens do empreendimento são fotos reais?',
@@ -263,19 +224,19 @@ export const FAQ = [
   },
   {
     q: 'Preciso ter o terreno?',
-    a: 'Para o estudo técnico, sim, ou ao menos uma área em análise. Avaliamos acesso de carreta e guindaste, topografia e legislação municipal antes de fechar escopo.',
+    a: 'Não. Você pode escolher o lote no mapa do Bougainville ou do Alto Bellevue e montar a casa sobre ele. Se já tem um terreno, vamos até lá ver se carreta e guindaste chegam, como é o relevo e o que a prefeitura permite, antes de fechar o contrato.',
   },
   {
     q: 'O projeto pode ser personalizado?',
-    a: 'O sistema é modular, não padronizado. Combinação de módulos, implantação, fachadas, acabamentos e marcenaria são definidos por projeto, dentro de uma biblioteca técnica validada.',
+    a: 'Sim, de dois jeitos. Nas Linhas Chalés e Quadrados você parte de uma casa pronta e escolhe o formato do telhado, a madeira, as janelas e os opcionais. No modo sob medida, monta a casa por partes sobre o lote que escolheu. Nos dois casos a nossa engenharia confere tudo.',
   },
   {
     q: 'Posso colocar minha casa para renda por temporada?',
     a: 'Sim, pelo Modular Swiss Host OS: o sistema distribui a casa em Airbnb, Booking.com, Expedia, Vrbo e outros canais, recebe os pagamentos, paga as contas, emite as notas fiscais e opera hóspedes, limpeza e manutenção com equipe local. Você acompanha tudo no app e recebe o repasse mensal. A rentabilidade depende de mercado e não é garantida.',
   },
   {
-    q: 'A locação por temporada é permitida no condomínio?',
-    a: 'A locação por temporada é prevista na Lei do Inquilinato (até 90 dias), mas a convenção do condomínio pode restringir a hospedagem de curta duração. Por isso, as regras de uso do empreendimento são verificadas antes de ativar a unidade na plataforma.',
+    q: 'A locação por temporada é permitida no empreendimento?',
+    a: 'A lei permite aluguel por temporada de até 90 dias. No Alto Bellevue, as regras do condomínio podem limitar hospedagens curtas; no Bougainville valem as regras do loteamento. Por isso conferimos essas regras antes de colocar a casa para alugar.',
   },
   {
     q: 'Os valores do configurador são uma proposta?',

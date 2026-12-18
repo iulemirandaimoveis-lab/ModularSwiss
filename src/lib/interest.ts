@@ -7,7 +7,6 @@ import { useSyncExternalStore } from 'react'
 export interface Interest {
   development: string
   developmentName: string
-  typology?: string
   lots?: string[]
   label: string
 }

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { Layers3, MapPinned } from 'lucide-react'
 import ChaletAtelier from './ChaletAtelier'
@@ -6,20 +6,23 @@ import Configurator from './Configurator'
 import { SectionLabel, SplitTitle } from './Primitives'
 import { PLANNED_DEVELOPMENTS } from '../data/developments'
 import { configModeStore, useConfigMode, type ConfigMode } from '../lib/configMode'
+import { RESERVATIONS_ENABLED } from '../lib/reservations'
 import { EASE } from '../lib/motion'
 
-const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; detail: string }[] = [
+const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; short: string; detail: string }[] = [
   {
     id: 'linhas',
     icon: Layers3,
     title: 'Linhas Quadrados e Chalés',
-    detail: 'Projetos assinados para 1, 2 ou 4 lotes. Silhueta, materiais, tecnologia e identidade em 3D.',
+    short: 'Projetos prontos para personalizar',
+    detail: 'Projetos prontos para personalizar em 3D: silhueta, materiais, tecnologia e identidade.',
   },
   {
     id: 'lote',
     icon: MapPinned,
     title: 'Sob medida no seu lote',
-    detail: `Escolha o lote real na planta (${PLANNED_DEVELOPMENTS.map((d) => d.name).join(', ')}) e componha módulo a módulo, com pré-reserva.`,
+    short: 'Escolha o lote na planta real',
+    detail: `Escolha o lote na planta real (${PLANNED_DEVELOPMENTS.map((d) => d.name).join(' ou ')}) e componha módulo a módulo${RESERVATIONS_ENABLED ? ', com pré-reserva' : ''}.`,
   },
 ]
 
@@ -30,16 +33,16 @@ const MODES: { id: ConfigMode; icon: typeof Layers3; title: string; detail: stri
 export default function ConfiguratorHub() {
   const mode = useConfigMode()
 
-  // links antigos (#chales / #atelier) continuam abrindo as linhas
+  // links antigos (#chales) continuam abrindo as linhas
   useEffect(() => {
-    if (window.location.hash === '#chales' || window.location.hash === '#atelier') configModeStore.set('linhas')
+    if (window.location.hash === '#chales') configModeStore.set('linhas')
   }, [])
 
   return (
     <section id="configurador" data-nav-tone="dark" className="relative overflow-hidden bg-ink text-paper swiss-grid-dark">
       <span id="chales" className="absolute top-0" aria-hidden />
       <div className="container-x pt-24 md:pt-28">
-        <SectionLabel n="02" dark>Configurador</SectionLabel>
+        <SectionLabel dark>Configurador</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-7">
             <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/55">peça por peça.</span>]} />
@@ -72,7 +75,10 @@ export default function ConfiguratorHub() {
                 </span>
                 <span className="relative">
                   <span className="block text-sm font-semibold leading-tight tracking-tight md:text-lg">{m.title}</span>
-                  <span className={`mt-1 hidden text-sm leading-snug sm:block ${on ? 'text-ink/70' : 'text-white/60'}`}>{m.detail}</span>
+                  <span className={`mt-1 block text-xs leading-snug sm:text-sm ${on ? 'text-ink/70' : 'text-white/60'}`}>
+                    <span className="sm:hidden">{m.short}</span>
+                    <span className="hidden sm:inline">{m.detail}</span>
+                  </span>
                 </span>
               </button>
             )
@@ -80,20 +86,19 @@ export default function ConfiguratorHub() {
         </div>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={mode}
-          id="configurador-painel"
-          role="tabpanel"
-          aria-labelledby={`modo-${mode}`}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.45, ease: EASE }}
-        >
-          {mode === 'linhas' ? <ChaletAtelier /> : <Configurator />}
-        </motion.div>
-      </AnimatePresence>
+      {/* troca imediata: o painel anterior (e o seu contexto WebGL) sai no mesmo quadro em que o novo entra,
+          sem esperar animação de saída — a resposta ao toque fica abaixo de 400 ms (Doherty) */}
+      <motion.div
+        key={mode}
+        id="configurador-painel"
+        role="tabpanel"
+        aria-labelledby={`modo-${mode}`}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE }}
+      >
+        {mode === 'linhas' ? <ChaletAtelier /> : <Configurator />}
+      </motion.div>
     </section>
   )
 }
