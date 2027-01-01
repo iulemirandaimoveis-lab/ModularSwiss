@@ -7,7 +7,7 @@ import { presentation } from '../lib/presentation'
 import { ALL_MODELS } from '../data/chalets'
 import { chaletStore } from '../lib/chalet'
 import { HERO_ACTS, HERO_CYCLE, HERO_EXPLODE_AT, HERO_PHASES, heroExploded, heroPhaseIndex, type HeroAct } from '../lib/heroShow'
-import { isSoftwareGL } from '../three/quality'
+import { forcedQuality, isSoftwareGL } from '../three/quality'
 
 const HeroStage = lazy(() => import('../three/HeroStage'))
 
@@ -77,7 +77,7 @@ export default function Hero() {
   const reduce = useReducedMotion() ?? false
   // WebGL na CPU (sem GPU, VM, CI): um segundo contexto 3D rasterizado na CPU disputa a thread principal com o
   // configurador e trava cliques (auditoria Fase 0, §7.1). Ali o hero usa o render em foto, como sem WebGL.
-  const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL() && !isSoftwareGL())
+  const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL() && (!isSoftwareGL() || forcedQuality() !== null))
   const [paused, setPaused] = useState(false)
   const [inView, setInView] = useState(true)
   const [ready, setReady] = useState(false)

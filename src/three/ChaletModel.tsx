@@ -5,7 +5,11 @@ import { CHALET_LAYERS, type LayerId, type MoodId, type TechId } from '../data/c
 import type { chaletEstimate } from '../lib/chalet'
 import { monogram } from '../lib/chalet'
 import { BASE_H, chaletLayout, type ChaletLayout, type FrameGeo, type Vol } from '../lib/chaletLayout'
-import { brandTexture, brushedTexture, labelTexture, seamTexture, stoneTexture, woodTexture, worldBox } from './chaletMaterials'
+import { brandTexture, brushedTexture, labelTexture, seamRelief, seamTexture, stoneRelief, stoneTexture, woodRelief, woodTexture, worldBox } from './chaletMaterials'
+import { glassMaterial, mirrorMaterial, useFx, waterMaterial } from './fx'
+import { MOODS } from './chaletMoods'
+import { PlanarWater } from './Reflections'
+import { Vegetation, type Plant } from './Vegetation'
 
 type Est = ReturnType<typeof chaletEstimate>
 
@@ -62,11 +66,15 @@ function Part({ order, layer, children, drop = 7 }: { order: number; layer?: Lay
 /* Materiais                                                          */
 /* ------------------------------------------------------------------ */
 
+/** luz do dia que chega ao fundo da piscina */
+const WATER_LIGHT: Record<MoodId, number> = { day: 1.5, golden: 0.95, blue: 0.3, night: 0.08 }
+
 const MOOD_GLOW: Record<MoodId, number> = { day: 0.12, golden: 0.55, blue: 1.25, night: 1.9 }
 
 function useMaterials(e: Est, mood: MoodId, brandColor: string) {
   const glow = MOOD_GLOW[mood]
   const led = e.led.color
+  const fx = useFx()
 
   const tex = useMemo(
     () => ({
@@ -82,46 +90,34 @@ function useMaterials(e: Est, mood: MoodId, brandColor: string) {
   useEffect(() => () => Object.values(tex).forEach((t) => t.dispose()), [tex])
 
   const m = useMemo(() => {
-    const glassTint = e.glass.id === 'eletrocromico' ? 0.62 : e.glass.id === 'acustico' ? 0.4 : 0.3
-    return {
-      cladV: new THREE.MeshStandardMaterial({ map: tex.cladV, roughness: e.cladding.id === 'carbonizada' ? 0.95 : 0.72 }),
-      cladH: new THREE.MeshStandardMaterial({ map: tex.cladH, roughness: 0.7 }),
-      soffit: new THREE.MeshStandardMaterial({ map: tex.cladH, roughness: 0.65, emissive: led, emissiveIntensity: glow * 0.08 }),
+    const glassTint = e.glass.id === 'eletrocromico' ? 0.6 : e.glass.id === 'acustico' ? 0.28 : 0.14
+    const set = {
+      cladV: new THREE.MeshStandardMaterial({ map: tex.cladV, ...woodRelief(7, true, 5), roughness: e.cladding.id === 'carbonizada' ? 1 : 0.8 }),
+      cladH: new THREE.MeshStandardMaterial({ map: tex.cladH, ...woodRelief(8, false, 9), roughness: 0.8 }),
+      soffit: new THREE.MeshStandardMaterial({ map: tex.cladH, ...woodRelief(8, false, 9), roughness: 0.75, emissive: led, emissiveIntensity: glow * 0.08 }),
       glulam: new THREE.MeshStandardMaterial({ color: '#C69563', roughness: 0.55 }),
-      roof: new THREE.MeshStandardMaterial({ map: tex.seam, metalness: e.roof.metalness ?? 0.5, roughness: e.roof.roughness ?? 0.4, envMapIntensity: 0.55 }),
-      stone: new THREE.MeshStandardMaterial({ map: tex.stone, roughness: 0.92 }),
+      roof: new THREE.MeshStandardMaterial({ map: tex.seam, ...seamRelief(2), metalness: e.roof.metalness ?? 0.5, roughness: e.roof.roughness ?? 0.4, envMapIntensity: 0.9 }),
+      stone: new THREE.MeshStandardMaterial({ map: tex.stone, ...stoneRelief(3), roughness: 1 }),
       frame: new THREE.MeshStandardMaterial({ color: e.frame.color, metalness: e.frame.metalness ?? 0.5, roughness: e.frame.roughness ?? 0.4 }),
-      glass: new THREE.MeshPhysicalMaterial({
-        color: e.glass.color,
-        metalness: 0.15,
-        roughness: 0.04,
-        transparent: true,
-        opacity: glassTint,
-        clearcoat: 1,
-        envMapIntensity: 1.6,
-        side: THREE.DoubleSide,
-      }),
+      glass: glassMaterial(fx, e.glass.color, glassTint),
+      mirror: mirrorMaterial(fx),
       steel: new THREE.MeshStandardMaterial({ map: tex.steel, metalness: 0.7, roughness: 0.45 }),
-      slab: new THREE.MeshStandardMaterial({ color: '#D9D3C8', roughness: 0.85 }),
-      floor: new THREE.MeshStandardMaterial({ color: '#B89270', roughness: 0.6, emissive: led, emissiveIntensity: glow * 0.18 }),
-      interior: new THREE.MeshStandardMaterial({ color: '#E9D8BD', emissive: led, emissiveIntensity: glow * 0.55, roughness: 0.9, side: THREE.DoubleSide }),
-      fabric: new THREE.MeshStandardMaterial({ color: '#E8E1D4', roughness: 1, emissive: led, emissiveIntensity: glow * 0.12 }),
-      dark: new THREE.MeshStandardMaterial({ color: '#2B2723', roughness: 0.8 }),
-      deck: new THREE.MeshStandardMaterial({ map: tex.deck, roughness: 0.75 }),
-      water: new THREE.MeshStandardMaterial({
-        color: '#1F9DB3',
-        emissive: '#0E8DA3',
-        emissiveIntensity: 0.35 + glow * 0.5,
-        roughness: 0.25,
-        metalness: 0,
-        envMapIntensity: 0.15,
-      }),
-      solar: new THREE.MeshPhysicalMaterial({ color: '#0A1626', metalness: 0.3, roughness: 0.25, clearcoat: 0.6, envMapIntensity: 0.4 }),
+      slab: new THREE.MeshStandardMaterial({ envMapIntensity: 0.6, color: '#D9D3C8', roughness: 0.85 }),
+      floor: new THREE.MeshStandardMaterial({ envMapIntensity: 0.3, color: '#B89270', roughness: 0.6, emissive: led, emissiveIntensity: glow * 0.18 }),
+      interior: new THREE.MeshStandardMaterial({ envMapIntensity: 0.3, color: '#E9D8BD', emissive: led, emissiveIntensity: glow * 0.55, roughness: 0.9, side: THREE.DoubleSide }),
+      fabric: new THREE.MeshStandardMaterial({ envMapIntensity: 0.3, color: '#E8E1D4', roughness: 1, emissive: led, emissiveIntensity: glow * 0.12 }),
+      dark: new THREE.MeshStandardMaterial({ envMapIntensity: 0.3, color: '#2B2723', roughness: 0.8 }),
+      deck: new THREE.MeshStandardMaterial({ map: tex.deck, ...woodRelief(7, false, 13), roughness: 0.85 }),
+      water: waterMaterial(fx, WATER_LIGHT[mood], glow),
+      solar: new THREE.MeshPhysicalMaterial({ color: '#0A1626', metalness: 0.2, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.9 }),
       led: new THREE.MeshBasicMaterial({ color: led, toneMapped: false }),
       flame: new THREE.MeshBasicMaterial({ color: '#FF9A3C', toneMapped: false, transparent: true, opacity: 0.9 }),
       accent: new THREE.MeshStandardMaterial({ color: brandColor, roughness: 0.5, metalness: 0.2 }),
     }
-  }, [tex, e.cladding.id, e.roof, e.frame, e.glass.id, e.glass.color, glow, led, brandColor])
+    // nomes estáveis: identificam cada material na exportação para o Blender
+    Object.entries(set).forEach(([k, v]) => (v.name ||= k))
+    return set
+  }, [fx, mood, tex, e.cladding.id, e.roof, e.frame, e.glass.id, e.glass.color, glow, led, brandColor])
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m])
   return m
 }
@@ -135,6 +131,18 @@ function B({
   const geo = useMemo(() => worldBox(s[0], s[1], s[2]), [s[0], s[1], s[2]]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => geo.dispose(), [geo])
   return <mesh geometry={geo} position={p} rotation={r} material={m} castShadow={cast} receiveShadow={receive} />
+}
+
+/** espelho emoldurado na parede do fundo, visível pela fachada */
+function Mirror({ w, h, at, mats }: { w: number; h: number; at: [number, number, number]; mats: Mats }) {
+  return (
+    <group position={at}>
+      <B s={[w + 0.1, h + 0.1, 0.04]} p={[0, 0, 0]} m={mats.frame} cast={false} />
+      <mesh material={mats.mirror} position-z={0.025}>
+        <planeGeometry args={[w, h]} />
+      </mesh>
+    </group>
+  )
 }
 
 /* ------------------------------------------------------------------ */
@@ -269,6 +277,7 @@ function AFrameLayer({ g, mats, tech, layer }: FrameProps) {
         <B s={[2.6, 0.42, 0.95]} p={[-0.4, 0.21, 0.6]} m={mats.fabric} />
         <B s={[1.2, 0.3, 0.7]} p={[-0.4, 0.15, 1.9]} m={mats.dark} />
         <B s={[2.2, 0.9, 0.8]} p={[0.6, 0.45, -L / 2 + L * 0.42 + 1.2]} m={mats.interior} />
+        <Mirror w={Math.min(2.4, W * 0.28)} h={1.5} at={[W * 0.2, 1.65, -L / 2 + 0.16]} mats={mats} />
         {/* guarda-corpo de vidro do mezanino */}
         <B s={[W - 3, 1, 0.03]} p={[0, 3.4, -L / 2 + L * 0.42 + 0.1]} m={mats.glass} cast={false} />
 
@@ -368,6 +377,7 @@ function VolumeLayer({ v, mats, layer, glow, led }: { v: Vol; mats: Mats; layer:
         ))}
         <B s={[w - 0.2, 0.02, l - 0.4]} p={[0, 0.01, 0]} m={mats.floor} cast={false} />
         <B s={[w - 0.4, h - 0.2, 0.02]} p={[0, (h - 0.2) / 2, -l / 2 + 0.2]} m={mats.interior} cast={false} />
+        {w > 4 && <Mirror w={Math.min(2.2, w * 0.3)} h={1.3} at={[w * 0.22, 1.55, -l / 2 + 0.26]} mats={mats} />}
         <mesh position={[0, (h - 0.1) / 2, l / 2]} material={mats.glass}>
           <planeGeometry args={[w, h - 0.1]} />
         </mesh>
@@ -430,6 +440,8 @@ export default function ChaletModel({
   const lay = useMemo(() => chaletLayout(e, tech), [e, tech])
   const { frame: g, volumes, houseZ, deck, pool } = lay
   const glow = MOOD_GLOW[mood]
+  const { quality } = useFx()
+  const planar = quality === 'high' || quality === 'medium'
   const ctx = useMemo(() => ({ buildId, exploded, still, spacing: lay.top * 0.62, pace }), [buildId, exploded, still, lay.top, pace])
 
   const layers: LayerId[] = ['base', 'estrutura', 'envelope', 'cobertura']
@@ -482,9 +494,13 @@ export default function ChaletModel({
         <Part key={`${buildId}-pool`} order={5} drop={4}>
           <group position={[pool.x, 0, pool.z]}>
             <B s={[pool.w + 0.7, BASE_H + 0.28, pool.d + 0.7]} p={[0, (BASE_H + 0.28) / 2, 0]} m={mats.stone} />
-            <mesh position={[0, BASE_H + 0.285, 0]} rotation-x={-Math.PI / 2} material={mats.water} receiveShadow>
-              <planeGeometry args={[pool.w, pool.d]} />
-            </mesh>
+            {planar ? (
+              <PlanarWater w={pool.w} d={pool.d} light={WATER_LIGHT[mood]} glow={glow} position={[0, BASE_H + 0.285, 0]} />
+            ) : (
+              <mesh position={[0, BASE_H + 0.285, 0]} rotation-x={-Math.PI / 2} material={mats.water}>
+                <planeGeometry args={[pool.w, pool.d]} />
+              </mesh>
+            )}
             {/* borda infinita: lâmina d'água escorrendo */}
             <mesh position={[0, (BASE_H + 0.28) / 2, pool.d / 2 + 0.36]} material={mats.water}>
               <planeGeometry args={[pool.w, BASE_H + 0.26]} />
@@ -518,7 +534,7 @@ export default function ChaletModel({
 
       <Totem key={`totem-${buildId}`} buildId={buildId} name={brandName} color={brandColor} mats={mats} position={lay.totem} />
 
-      <Landscape lay={lay} kind={landscape} buildId={buildId} />
+      <Landscape lay={lay} kind={landscape} buildId={buildId} lawn={MOODS[mood].lot} />
     </BuildCtx.Provider>
   )
 }
@@ -572,8 +588,8 @@ function Totem({ name, color, mats, position, buildId }: { name: string; color: 
 /* Paisagismo procedural (determinístico)                             */
 /* ------------------------------------------------------------------ */
 
-function Landscape({ lay, kind, buildId }: { lay: ChaletLayout; kind: string; buildId: number }) {
-  const items = useMemo(() => {
+function Landscape({ lay, kind, buildId, lawn }: { lay: ChaletLayout; kind: string; buildId: number; lawn: string }) {
+  const { items, free } = useMemo(() => {
     let seed = 42
     const r = () => {
       seed = (seed * 16807) % 2147483647
@@ -600,7 +616,7 @@ function Landscape({ lay, kind, buildId }: { lay: ChaletLayout; kind: string; bu
     const clear = (x: number, z: number) =>
       !(x > Math.min(...xs) - 0.8 && x < Math.max(...xs) + 0.8 && z > Math.min(...zs) - 0.8 && z < Math.max(...zs) + 0.8) &&
       !(Math.abs(x - lay.deck.x) < lay.deck.w / 2 + 0.6 && Math.abs(z - lay.deck.z) < lay.deck.d / 2 + 0.6)
-    const out: { x: number; z: number; s: number; t: 'tree' | 'bush' | 'flower' }[] = []
+    const out: Plant[] = []
     // fundo do lote e laterais (fora das divisas: vizinhança)
     for (let i = 0; i < 26; i++) {
       const x = x0 - 6 + r() * (W + 12)
@@ -624,50 +640,26 @@ function Landscape({ lay, kind, buildId }: { lay: ChaletLayout; kind: string; bu
       const z = z0 + 0.7 + r() * 1
       if (inside(x, z, 0.5) && clear(x, z)) out.push({ x, z, s: 0.6 + r() * 0.5, t: 'bush' })
     }
-    return out
+    return { items: out, free: (x: number, z: number, m: number) => inside(x, z, m) && clear(x, z) }
   }, [lay])
 
-  const tropical = kind === 'tropical'
-  const leaf = useMemo(() => new THREE.MeshStandardMaterial({ color: tropical ? '#3E6B2E' : '#25402F', roughness: 0.9, flatShading: true }), [tropical])
-  const bushM = useMemo(() => new THREE.MeshStandardMaterial({ color: tropical ? '#4F7A35' : '#3A5A3C', roughness: 0.95, flatShading: true }), [tropical])
-  const flowerM = useMemo(() => new THREE.MeshStandardMaterial({ color: tropical ? '#D2387A' : '#7D8FD6', roughness: 0.8, flatShading: true }), [tropical])
-  const trunk = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4A3626', roughness: 1 }), [])
-  useEffect(() => () => [leaf, bushM, flowerM, trunk].forEach((m) => m.dispose()), [leaf, bushM, flowerM, trunk])
+  // capim em volta da casa, dentro do lote: só onde o aparelho aguenta
+  const { quality } = useFx()
+  const grass = useMemo(() => {
+    const n = quality === 'high' ? 16000 : quality === 'medium' ? 6000 : 0
+    let seed = 99
+    const r = () => {
+      seed = (seed * 16807) % 2147483647
+      return (seed - 1) / 2147483646
+    }
+    const b = lay.lotBox
+    const [x0, x1, z0, z1] = [Math.max(b.x0, -26), Math.min(b.x1, 26), Math.max(b.z0, -18), Math.min(b.z1, 26)]
+    return Array.from({ length: n }, (): [number, number] => [x0 + r() * (x1 - x0), z0 + r() * (z1 - z0)]).filter(([x, z]) => free(x, z, 0.1))
+  }, [lay, quality, free])
 
   return (
     <Part key={`${buildId}-land`} order={3} drop={0.001}>
-      {items.map((it, i) => {
-        if (it.t === 'tree') {
-          return tropical ? (
-            <group key={i} position={[it.x, 0, it.z]} scale={it.s}>
-              <mesh material={trunk} position-y={2.6} castShadow>
-                <cylinderGeometry args={[0.12, 0.18, 5.2, 6]} />
-              </mesh>
-              {[0, 1, 2, 3, 4, 5].map((k) => (
-                <mesh key={k} material={leaf} position={[Math.cos(k) * 0.9, 5.1, Math.sin(k) * 0.9]} rotation={[Math.sin(k) * 0.9, k, Math.cos(k) * 0.9]} castShadow>
-                  <coneGeometry args={[0.45, 2.2, 4]} />
-                </mesh>
-              ))}
-            </group>
-          ) : (
-            <group key={i} position={[it.x, 0, it.z]} scale={it.s}>
-              <mesh material={trunk} position-y={0.6} castShadow>
-                <cylinderGeometry args={[0.12, 0.16, 1.2, 6]} />
-              </mesh>
-              {[0, 1, 2].map((k) => (
-                <mesh key={k} material={leaf} position-y={1.9 + k * 1.3} castShadow>
-                  <coneGeometry args={[1.6 - k * 0.42, 2.4, 7]} />
-                </mesh>
-              ))}
-            </group>
-          )
-        }
-        return (
-          <mesh key={i} material={it.t === 'flower' ? flowerM : bushM} position={[it.x, it.s * 0.35, it.z]} scale={[it.s, it.s * 0.75, it.s]} castShadow>
-            <icosahedronGeometry args={[0.6, 0]} />
-          </mesh>
-        )
-      })}
+      <Vegetation plants={items} tropical={kind === 'tropical'} grass={grass} grassColor={lawn} />
     </Part>
   )
 }

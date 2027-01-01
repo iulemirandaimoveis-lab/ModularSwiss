@@ -56,7 +56,7 @@ export default function HouseChapter({ chapter }: { chapter: HouseId }) {
           <StageButton label="No terreno" on={s.plan} onClick={() => chaletStore.ui({ plan: !s.plan, exploded: false })}><LandPlot size={18} aria-hidden /></StageButton>
         </div>
       </div>
-      <aside className="min-h-0 flex-1 overflow-y-auto border-white/10 p-5 max-lg:border-t md:p-7 lg:w-[400px] lg:flex-none lg:border-l" aria-label="Detalhes da casa">
+      <aside tabIndex={0} className="min-h-0 flex-1 overflow-y-auto border-white/10 p-5 max-lg:border-t md:p-7 lg:w-[400px] lg:flex-none lg:border-l" aria-label="Detalhes da casa">
         {chapter === 'casa' && <Materials />}
         {chapter === 'como' && <HowItIsMade />}
         {chapter === 'investimento' && <Investment />}

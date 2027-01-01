@@ -11,11 +11,11 @@ const ASPECT = 3 / 2
  * Registra a "foto" da cena para o PDF do estudo. Em vez de copiar o canvas como está na tela
  * (resolução do aparelho, enquadramento retrato no celular, DPR reduzido no perfil de software),
  * renderiza um quadro próprio: paisagem 3:2, até 2400 px, com superamostragem (renderiza maior e
- * reduz com suavização alta, o que dá antisserrilhado mesmo sem MSAA) e com o tone mapping ACES
+ * reduz com suavização alta, o que dá antisserrilhado mesmo sem MSAA) e com o mesmo tone mapping AgX
  * que o pós-processamento aplicaria. Depois restaura tamanho, câmera e renderizador.
  */
 /** `zoom` aproxima o quadro do PDF em relação à tela (cenas com margem para a interface) */
-export function CaptureBridge({ bg, zoom: extra = 1 }: { bg: string; zoom?: number }) {
+export function CaptureBridge({ bg, exposure, zoom: extra = 1 }: { bg: string; exposure: number; zoom?: number }) {
   const { gl, scene, camera, invalidate } = useThree()
   useEffect(
     () =>
@@ -43,10 +43,10 @@ export function CaptureBridge({ bg, zoom: extra = 1 }: { bg: string; zoom?: numb
         try {
           gl.setPixelRatio(1)
           gl.setSize(rw, rh, false)
-          // com o compositor ativo o renderizador fica em NoToneMapping (o efeito aplica ACES)
+          // com o compositor ativo o renderizador fica em NoToneMapping (o efeito aplica AgX)
           if (tone === THREE.NoToneMapping) {
-            gl.toneMapping = THREE.ACESFilmicToneMapping
-            gl.toneMappingExposure = 1.05
+            gl.toneMapping = THREE.AgXToneMapping
+            gl.toneMappingExposure = exposure
           }
           if (persp) {
             persp.aspect = ASPECT
@@ -80,7 +80,7 @@ export function CaptureBridge({ bg, zoom: extra = 1 }: { bg: string; zoom?: numb
           invalidate()
         }
       }),
-    [gl, scene, camera, bg, extra, invalidate],
+    [gl, scene, camera, bg, exposure, extra, invalidate],
   )
   return null
 }

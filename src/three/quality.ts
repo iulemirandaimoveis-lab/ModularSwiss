@@ -1,7 +1,8 @@
 /**
- * Perfil gráfico inicial compartilhado pelos palcos 3D (Stage e ChaletScene).
+ * Perfil gráfico compartilhado pelos palcos 3D (HeroStage e ChaletScene).
+ * high: computador com GPU · medium: tablet e celular recente · low: aparelho modesto · software: sem GPU
  */
-export type Quality = 'high' | 'low' | 'software'
+export type Quality = 'high' | 'medium' | 'low' | 'software'
 
 /**
  * WebGL rasterizado na CPU (SwiftShader, llvmpipe, Microsoft Basic Render): aceleração de hardware
@@ -26,11 +27,32 @@ export function isSoftwareGL(): boolean {
   return softwareGL
 }
 
-/** Software começa no perfil mínimo; toque, no econômico; o PerformanceMonitor rebaixa as demais se preciso. */
+/** `?qualidade=alta|media|baixa` força o perfil (conferência visual e diagnóstico em campo) */
+const FORCED: Record<string, Quality> = { alta: 'high', media: 'medium', baixa: 'low' }
+export function forcedQuality(): Quality | null {
+  if (typeof window === 'undefined') return null
+  return FORCED[new URLSearchParams(window.location.search).get('qualidade') ?? ''] ?? null
+}
+
+/** o que o aparelho mostrou aguentar nesta visita: o próximo palco já abre no perfil certo */
+let learned: Quality | null = null
+
 export const initialQuality = (): Quality => {
   if (typeof window === 'undefined') return 'high'
+  const forced = forcedQuality()
+  if (forced) return forced
   if (isSoftwareGL()) return 'software'
-  return window.matchMedia('(pointer: coarse)').matches ? 'low' : 'high'
+  if (learned) return learned
+  if (!window.matchMedia('(pointer: coarse)').matches) return 'high'
+  const tablet = Math.min(window.screen.width, window.screen.height) >= 700
+  return tablet || (navigator.hardwareConcurrency ?? 4) >= 6 ? 'medium' : 'low'
+}
+
+/** o PerformanceMonitor pede um degrau abaixo; nunca volta a subir na visita, para a imagem não oscilar */
+export function stepDown(q: Quality): Quality {
+  if (forcedQuality()) return q
+  learned = q === 'high' ? 'medium' : q === 'medium' ? 'low' : q
+  return learned
 }
 
 /**
@@ -39,3 +61,5 @@ export const initialQuality = (): Quality => {
  * enquanto a cena se acomoda; com GPU a resolução volta à densidade normal da tela.
  */
 export const SOFTWARE_DPR = 0.5
+export const DPR: Record<Quality, number | [number, number]> = { high: [1, 1.75], medium: [1, 1.5], low: [1, 1.25], software: SOFTWARE_DPR }
+export const SHADOW_MAP: Record<Quality, number> = { high: 4096, medium: 2048, low: 1024, software: 512 }
