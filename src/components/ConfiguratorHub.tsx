@@ -41,10 +41,10 @@ export default function ConfiguratorHub() {
   return (
     <section id="configurador" data-nav-tone="dark" className="relative overflow-hidden bg-ink text-paper swiss-grid-dark">
       <span id="chales" className="absolute top-0" aria-hidden />
-      <div className="container-x pt-24 md:pt-28">
+      <div className="container-x pt-20 md:pt-24">
         <SectionLabel dark>Configurador</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-7">
+          <h2 className="display text-[clamp(40px,5.4vw,84px)] lg:col-span-7">
             <SplitTitle lines={['Sua casa,', <span key="b" className="text-white/55">no seu terreno.</span>]} />
           </h2>
           <p className="max-w-md text-white/60 lg:col-span-5">
@@ -53,13 +53,13 @@ export default function ConfiguratorHub() {
           </p>
         </div>
 
-        <section id="etapa-terreno" aria-labelledby="etapa-terreno-titulo" className="mt-12 scroll-mt-24 md:mt-16">
+        <section id="etapa-terreno" aria-labelledby="etapa-terreno-titulo" className="mt-10 scroll-mt-24">
           <Stage n={1} id="etapa-terreno-titulo" title="Onde você vai construir?" status={terrainStatus} done={!!s.site} />
           <TerrainPicker onChosen={toProject} />
         </section>
       </div>
 
-      <section id="etapa-projeto" aria-labelledby="etapa-projeto-titulo" className="mt-14 scroll-mt-20 md:mt-20">
+      <section id="etapa-projeto" aria-labelledby="etapa-projeto-titulo" className="mt-12 scroll-mt-20">
         <div className="container-x">
           <Stage
             n={2}

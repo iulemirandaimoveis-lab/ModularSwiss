@@ -3,7 +3,7 @@ import { LOT_STATUS } from './inventory'
 import { OWN_LOT } from './ownLot'
 import { SLOPE_LABEL } from './plot'
 import { SITE, brl, compactBrl } from './site'
-import { activeTech, buildCode, chaletEstimate, shareUrl, type ChaletState } from './chalet'
+import { activeTech, buildCode, chaletEstimate, named, shareUrl, type ChaletState } from './chalet'
 import { TECH } from '../data/chalets'
 import { chaletLayout, clearanceText, clearances } from './chaletLayout'
 import { IMPLANT_TEXT } from './siteGeo'
@@ -95,8 +95,8 @@ export function chaletDoc(s: ChaletState, now = new Date()): StudyDoc {
     rows: [
       ['Modelo', `${e.model.name} (${e.model.line === 'chale' ? 'Linha Chalés' : 'Linha Quadrados'}), ${e.model.built} m² construídos + ${e.model.deck} m² de deck`],
       ['Formato', e.silhouette.name],
-      ['Fachada e cobertura', `${e.cladding.name}, ${e.roof.name}, pedra ${e.stone.name}`],
-      ['Esquadrias', `${e.frame.name}, vidro ${e.glass.name}`],
+      ['Fachada e cobertura', `${e.cladding.name}, ${e.roof.name}, ${named('pedra', e.stone.name)}`],
+      ['Esquadrias', `${e.frame.name}, ${named('vidro', e.glass.name)}`],
       ['Tecnologia', tech.length ? tech.join(', ') : 'sem opcionais'],
       ['Paisagismo', e.landscape.name],
     ],

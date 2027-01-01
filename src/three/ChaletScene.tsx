@@ -1,19 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer, OrbitControls, PerspectiveCamera, Stars } from '@react-three/drei'
+import { OrbitControls, PerformanceMonitor, PerspectiveCamera, Stars } from '@react-three/drei'
 import * as THREE from 'three'
+import './tone'
 import type { OrbitControls as OrbitImpl } from 'three-stdlib'
 import ChaletModel from './ChaletModel'
 import { chaletLayout } from '../lib/chaletLayout'
 import type { Box } from '../lib/siteGeo'
-import { Lot, Mountains, SkyDome } from './ChaletEnv'
+import { Ground, Lot, Mountains, SkyDome, SkyLight } from './ChaletEnv'
 import { MOODS } from './chaletMoods'
 import { activeTech, chaletEstimate, useChalet } from '../lib/chalet'
 import type { ChaletStepId } from '../data/chalets'
 import { useOnScreen } from './useOnScreen'
-import { SOFTWARE_DPR, initialQuality } from './quality'
+import { DPR, SHADOW_MAP, initialQuality, isSoftwareGL, stepDown } from './quality'
+import { FxCtx, createFx } from './fx'
+import { FacadeProbe } from './Reflections'
 import { Settle } from './Settle'
 import { CaptureBridge } from './CaptureBridge'
+
+// pós-processamento só no perfil alto: o tablet não baixa nem executa
+const Effects = lazy(() => import('./Effects'))
 
 /** enquadramentos por etapa: azimute, elevação, distância relativa, alvo */
 const SHOTS: Record<ChaletStepId | 'exploded', { az: number; el: number; d: number; ty: number; tz: number }> = {
@@ -27,7 +33,7 @@ const SHOTS: Record<ChaletStepId | 'exploded', { az: number; el: number; d: numb
   exploded: { az: 0.7, el: 0.2, d: 1.45, ty: 6.5, tz: -2 },
 }
 
-export default function ChaletScene({ still = false }: { still?: boolean }) {
+export default function ChaletScene({ still = false, immersive = false }: { still?: boolean; immersive?: boolean }) {
   const s = useChalet()
   const e = useMemo(() => chaletEstimate(s), [s])
   const tech = useMemo(() => activeTech(s), [s])
@@ -43,33 +49,45 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
   const visible = useOnScreen(host)
   // WebGL na CPU (SwiftShader/llvmpipe: aceleração desligada, VM, CI) rodava esta cena a ~4 fps com quadros
   // de ~270 ms, travando cliques e formulário; mesmo perfil mínimo do Stage (e66d657)
-  const [quality] = useState(initialQuality)
+  const [quality, setQuality] = useState(initialQuality)
   const software = quality === 'software'
   const high = quality === 'high'
+  // perfil forçado (?qualidade=) numa máquina sem GPU: imagem completa, mas só sob demanda
+  const cpu = software || isSoftwareGL()
+  const fx = useMemo(() => createFx(quality, mood.sky.zenith, mood.sky.horizon, mood.ground), [quality, mood])
+  // tempo até a casa terminar de se montar (ver `pace` e Part em ChaletModel)
+  const settle = still ? 0.3 : 4.6
+  const facade: [number, number, number] = [lay.deck.x, 2.1, lay.deck.z + lay.deck.d / 2 - 0.5]
+  // tudo o que muda o que o vidro reflete
+  const stageKey = JSON.stringify([s.model, s.silhouette, s.tech, s.terrain, s.site?.q, s.site?.ns, s.site?.w, s.buildId, s.exploded, s.mood, s.landscape, s.cladding, s.stone])
 
   return (
     <div ref={host} style={{ width: '100%', height: '100%' }}>
     <Canvas
       // na CPU, render sob demanda: quadros só após uma mudança (Settle) ou interação (OrbitControls invalida)
-      frameloop={!visible ? 'never' : software ? 'demand' : 'always'}
+      frameloop={!visible ? 'never' : cpu ? 'demand' : 'always'}
       shadows={software ? false : { type: THREE.PCFShadowMap }}
-      dpr={software ? SOFTWARE_DPR : high ? [1, 1.75] : [1, 1.5]}
+      dpr={DPR[quality]}
       gl={{ antialias: !software, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.05
+        gl.toneMapping = THREE.AgXToneMapping
       }}
-      style={{ touchAction: 'pan-y' }}
+      style={{ touchAction: immersive ? 'none' : 'pan-y' }}
     >
+      <FxCtx.Provider value={fx}>
+      {!cpu && <PerformanceMonitor onDecline={() => setQuality(stepDown)} flipflops={3} />}
+      <Exposure value={mood.exposure} />
       <color attach="background" args={[mood.horizon]} />
-      <CaptureBridge bg={mood.horizon} />
+      <CaptureBridge bg={mood.horizon} exposure={mood.exposure} />
       <fog attach="fog" args={[mood.horizon, mood.fog[0], mood.fog[1]]} />
       <PerspectiveCamera makeDefault fov={34} near={0.5} far={600} position={[80, 60, 90]} />
-      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} plan={s.plan ? planBox : null} still={still} model={s.model} fog={mood.fog} />
+      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} plan={s.plan ? planBox : null} still={still} model={s.model} fog={mood.fog} immersive={immersive} />
 
-      <SkyDome top={mood.top} horizon={mood.horizon} />
+      <SkyDome mood={mood} octaves={software ? 3 : high ? 6 : 5} />
       {mood.stars && <Stars radius={260} depth={40} count={software ? 600 : 2500} factor={5} fade speed={software ? 0 : 0.4} />}
-      <Mountains color={mood.mountains} />
+      <Mountains mood={mood} />
+      <SkyLight mood={mood} moodId={s.mood} size={high ? 256 : 128} />
+      <FacadeProbe position={facade} stageKey={stageKey} settle={settle} />
 
       <hemisphereLight args={mood.hemi} />
       <directionalLight
@@ -77,7 +95,8 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         color={mood.sun.color}
         intensity={mood.sun.intensity}
         castShadow={!software}
-        shadow-mapSize={high ? [2048, 2048] : [1024, 1024]}
+        key={quality}
+        shadow-mapSize={[SHADOW_MAP[quality], SHADOW_MAP[quality]]}
         shadow-camera-left={-32}
         shadow-camera-right={32}
         shadow-camera-top={32}
@@ -87,18 +106,7 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         shadow-normalBias={0.03}
       />
 
-      {/* reflexos locais para vidro e metal — sem HDR externo */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={s.mood === 'night' ? 0.4 : 2} color={mood.horizon} position={[0, 4, -12]} scale={[40, 6, 1]} />
-        <Lightformer form="rect" intensity={s.mood === 'night' ? 0.2 : 1.2} color={mood.top} position={[0, 16, 0]} rotation-x={Math.PI / 2} scale={[40, 40, 1]} />
-        <Lightformer form="ring" intensity={1.5} color="#FFC38A" position={[-10, 3, 10]} scale={4} />
-      </Environment>
-
-      {/* terreno + lote */}
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
-        <circleGeometry args={[240, 64]} />
-        <meshStandardMaterial color={mood.ground} roughness={1} />
-      </mesh>
+      <Ground color={mood.ground} />
       <Lot
         lay={lay}
         units={e.lot.units}
@@ -107,9 +115,8 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         title={[e.lot.real ? e.lot.label : `${e.terrain.name}, ${e.lot.label}`, `${e.lot.size}, ${e.lot.area.toLocaleString('pt-BR')} m²`]}
         gated={e.terrain.gated}
       />
-      <ContactShadows position-y={0.012} opacity={0.55} scale={Math.min(90, lay.width + 26)} blur={2.6} far={10} resolution={512} frames={still || software ? 1 : Infinity} />
 
-      {software && <Settle deps={[s, lay, still]} />}
+      {cpu && <Settle deps={[s, lay, still, quality]} />}
       <ChaletModel
         e={e}
         tech={tech}
@@ -121,30 +128,43 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         still={still}
         landscape={s.landscape}
       />
+      {high && <Suspense fallback={null}><Effects night={s.mood === 'night' || s.mood === 'blue'} /></Suspense>}
+      </FxCtx.Provider>
     </Canvas>
     </div>
   )
+}
+
+function Exposure({ value }: { value: number }) {
+  const { gl, invalidate } = useThree()
+  useEffect(() => {
+    gl.toneMappingExposure = value
+    invalidate()
+  }, [gl, value, invalidate])
+  return null
 }
 
 /**
  * Diretor de câmera: cada etapa tem um enquadramento cinematográfico.
  * A câmera voa até ele; se o usuário girar, a transição cede o controle.
  */
-function Director({ step, span, plan, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; plan: Box | null; still: boolean; model: string; fog: [number, number] }) {
+function Director({ step, span, plan, still, model, fog, immersive }: { step: ChaletStepId | 'exploded'; span: number; plan: Box | null; still: boolean; model: string; fog: [number, number]; immersive: boolean }) {
   const controls = useRef<OrbitImpl>(null)
 
   // OrbitControls força touch-action: none no elemento de eventos; no celular a página precisa
   // continuar rolando com o dedo sobre o palco (gesto vertical rola, horizontal gira a casa)
   const events = useThree((st) => st.events)
   const gl = useThree((st) => st.gl)
+  // no modo Apresentar nada rola por trás do palco: o dedo gira a casa em qualquer direção
+  const gesture = immersive ? 'none' : 'pan-y'
   useEffect(() => {
     const targets = [events.connected, gl.domElement].filter((x): x is HTMLElement => x instanceof HTMLElement)
-    const apply = () => targets.forEach((el) => { if (el.style.touchAction !== 'pan-y') el.style.touchAction = 'pan-y' })
+    const apply = () => targets.forEach((el) => { if (el.style.touchAction !== gesture) el.style.touchAction = gesture })
     apply()
     const mo = new MutationObserver(apply)
     targets.forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ['style'] }))
     return () => mo.disconnect()
-  }, [events.connected, gl])
+  }, [events.connected, gl, gesture])
   const { camera, size, scene } = useThree()
   // celular/tablet: pinça para aproximar; no desktop a roda continua rolando a página (zoom só em tela cheia)
   const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, [])
@@ -199,10 +219,10 @@ function Director({ step, span, plan, still, model, fog }: { step: ChaletStepId 
   // no desktop o painel cobre ~420 px à direita: desloca o eixo óptico para centralizar a casa na área livre
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera
-    if (size.width >= 1024) cam.setViewOffset(size.width, size.height, 210, 0, size.width, size.height)
+    if (size.width >= 1024 && !immersive) cam.setViewOffset(size.width, size.height, 210, 0, size.width, size.height)
     else cam.clearViewOffset()
     return () => cam.clearViewOffset()
-  }, [camera, size.width, size.height])
+  }, [camera, size.width, size.height, immersive])
 
   useFrame((_, dt) => {
     const c = controls.current

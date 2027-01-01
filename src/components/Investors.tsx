@@ -39,9 +39,9 @@ export default function Investors() {
         <SectionLabel dark>Incorporadores e investidores</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-16 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <h2 className="display text-[clamp(44px,5.5vw,88px)]">
+            <h1 className="display text-[clamp(44px,5.5vw,88px)]">
               <SplitTitle lines={['Obra mais rápida,', <span key="b" className="text-accent-light">dinheiro de volta antes.</span>]} />
-            </h2>
+            </h1>
             <p className="mt-8 max-w-lg text-white/60">
               Quanto menos tempo a obra leva, menos tempo seu dinheiro fica parado. A casa é feita na fábrica e só
               montada no terreno, então você começa a vender ou alugar mais cedo. Dá para lançar por etapas, com o

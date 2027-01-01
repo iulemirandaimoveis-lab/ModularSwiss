@@ -35,7 +35,7 @@ const luminance = (rgb: string) => {
 }
 
 test.describe('menu mobile', () => {
-  test.skip(({ isMobile }) => !isMobile, 'menu de tela cheia só existe no mobile')
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024, 'o menu de tela cheia só existe abaixo de 1024 px')
 
   for (const y of [0, 1600]) {
     test(`logo e botão fechar claros sobre o menu escuro (scroll ${y})`, async ({ page }) => {

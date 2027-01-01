@@ -21,7 +21,7 @@ function seo(siteUrl: string): Plugin {
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${siteUrl}/</loc></url>
+${['/', '/incorporadores/', '/host/'].map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n')}
 </urlset>
 `,
       })
@@ -52,9 +52,11 @@ export default defineConfig(({ mode }) => {
       // three.js/R3F ficam em chunks carregados sob demanda (SceneSlot)
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
-        // multipágina: site institucional + portal de gestão (/portal/) + acompanhamento de obra (/obra/), bundles independentes
+        // multipágina: site institucional + páginas por público + portal de gestão (/portal/) + acompanhamento de obra (/obra/), bundles independentes
         input: {
           site: resolve(import.meta.dirname, 'index.html'),
+          incorporadores: resolve(import.meta.dirname, 'incorporadores/index.html'),
+          host: resolve(import.meta.dirname, 'host/index.html'),
           portal: resolve(import.meta.dirname, 'portal/index.html'),
           obra: resolve(import.meta.dirname, 'obra/index.html'),
         },

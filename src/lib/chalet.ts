@@ -48,6 +48,9 @@ export interface ChaletUi {
 const TERRAINS: TerrainId[] = [...DEVELOPMENTS.map((d) => d.id), OWN_LOT]
 const isTerrain = (x: unknown): x is TerrainId => typeof x === 'string' && (TERRAINS as string[]).includes(x)
 
+/** evita "pedra Pedra regional" e "vidro Vidro de proteção" no texto do estudo */
+export const named = (kind: string, name: string) => (name.toLowerCase().startsWith(kind) ? name.toLowerCase() : `${kind} ${name}`)
+
 /** nome de identidade sugerido para cada terreno (o cliente troca na etapa Nome e cor) */
 const terrainBrand = (t: TerrainId) => (t === OWN_LOT ? 'Minha Casa' : DEVELOPMENTS.find((d) => d.id === t)!.name)
 
@@ -143,6 +146,12 @@ export const chaletStore = {
     state = { ...state, buildId: state.buildId + 1 }
     emit()
   },
+  /** estado de fábrica: nada do cliente anterior permanece (terreno, nome, acabamentos, link) */
+  clear() {
+    state = { ...CHALET_DEFAULT, step: 'modelo', mood: 'golden', exploded: false, plan: false, buildId: state.buildId + 1, touched: false }
+    emit()
+    syncUrl(CHALET_DEFAULT.terrain)
+  },
   /** recomeça o projeto; o terreno informado pelo cliente é mantido */
   reset() {
     const { terrain, site } = state
@@ -188,7 +197,7 @@ export function fitOf(m: Pick<ChaletModel, 'lots'>, lot: { w: number; d: number;
   const tol = 0.3
   const dims = (lot.w + tol >= need.w && lot.d + tol >= need.d) || (lot.w + tol >= need.d && lot.d + tol >= need.w)
   const req = `${need.w} × ${need.d} m`
-  if (dims) return { kind: 'cabe', label: 'Cabe no terreno', detail: `Pede ${req}; sobra ${Math.max(0, Math.round(lot.area - need.area)).toLocaleString('pt-BR')} m² de área livre.` }
+  if (dims) return { kind: 'cabe', label: 'Cabe no terreno', detail: `Pede ${req}; ${lot.area - need.area >= 1 ? `sobram ${Math.round(lot.area - need.area).toLocaleString('pt-BR')} m² além do necessário` : 'é a medida do terreno'}.` }
   if (lot.area >= need.area) return { kind: 'ajuste', label: 'Cabe com ajuste', detail: `A área é suficiente, mas as medidas pedem ${req}: a implantação é adaptada no estudo técnico.` }
   return { kind: 'pequeno', label: 'Terreno pequeno', detail: `Pede ao menos ${req} (${need.area.toLocaleString('pt-BR')} m²).` }
 }
@@ -371,8 +380,8 @@ export function chaletSummary(s: ChaletState) {
     `terreno ${e.lot.size} (${e.lot.area.toLocaleString('pt-BR')} m²${e.lot.real ? '' : ', lote-padrão'}), ${e.lot.fit.label.toLowerCase()}`,
     `${e.model.name}, ${e.model.built} m²`,
     `silhueta ${e.silhouette.name}`,
-    `fachada ${e.cladding.name}, cobertura ${e.roof.name}, pedra ${e.stone.name}`,
-    `esquadrias ${e.frame.name} com vidro ${e.glass.name}`,
+    `fachada ${e.cladding.name}, cobertura ${e.roof.name}, ${named('pedra', e.stone.name)}`,
+    `esquadrias ${e.frame.name} com ${named('vidro', e.glass.name)}`,
     tech.length ? `tecnologia: ${tech.join(', ')}` : 'sem opcionais de tecnologia',
     `${e.landscape.name}, LED ${e.led.name}`,
     `identidade "${s.brandName}" ${s.brandColor}`,

@@ -1,31 +1,20 @@
 import { STATS } from '../data/content'
-import { Counter, Reveal, SwissCross } from './Primitives'
 
-const WORDS = ['Precisão', 'Prazo certo', 'Sem surpresas', 'Conforto', 'Qualidade', 'Desenho']
-
+/** os quatro números do sistema, em faixa compacta logo abaixo do hero */
 export default function Stats() {
   return (
-    <section id="sistema" data-nav-tone="dark" className="bg-ink text-paper">
-      <div className="overflow-hidden border-b border-white/10 py-6">
-        <div className="marquee flex w-max gap-16 whitespace-nowrap">
-          {[...WORDS, ...WORDS, ...WORDS, ...WORDS].map((w, i) => (
-            <span key={i} className="flex items-center gap-16 text-5xl font-light tracking-tight text-white/80 md:text-7xl">
-              {w} <SwissCross className="h-3 w-3" />
-            </span>
+    <section id="sistema" data-nav-tone="dark" aria-label="Indicadores do sistema" className="bg-ink text-paper">
+      <div className="container-x py-8 md:py-10">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end border-l border-white/20 pl-4">
+              <dt className="mt-1.5 text-sm leading-snug text-white/65">{s.label}</dt>
+              <dd className="text-3xl font-semibold tracking-[-0.04em] md:text-4xl">{s.value}{s.suffix}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
+        <p className="mt-5 text-xs text-white/60">Indicadores de referência do sistema modular; variam conforme projeto, terreno e logística.</p>
       </div>
-      <div className="container-x grid grid-cols-1 gap-px py-20 md:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08} className="border-t border-white/15 pr-8 pt-6">
-            <Counter to={s.value} suffix={s.suffix} className="display block text-6xl md:text-7xl" />
-            <p className="mt-5 max-w-[16rem] text-sm leading-relaxed text-white/55">{s.label}</p>
-          </Reveal>
-        ))}
-      </div>
-      <p className="container-x pb-10 text-[13px] text-white/60">
-        Indicadores de referência do sistema modular; variam conforme projeto, terreno e logística.
-      </p>
     </section>
   )
 }

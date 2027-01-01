@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type KeyboardEvent } from 'react'
-import { Bath, BedDouble, Car, Check, MapPin, Maximize, Ruler } from 'lucide-react'
+import { Bath, BedDouble, Car, Check, ChevronDown, MapPin, Maximize, Ruler } from 'lucide-react'
 import { DEVELOPMENT_STATUS_LABEL, type Development, type Shot } from '../../data/developments'
 import { EASE } from '../../lib/motion'
 import { Reveal, SplitTitle, SwissCross } from '../Primitives'
@@ -24,6 +24,8 @@ function Img({ shot, className = '', eager = false }: { shot: Shot; className?: 
 export default function DevelopmentShowcase({ dev }: { dev: Development }) {
   const TYPOLOGIES = dev.typologies
   const [active, setActive] = useState(0)
+  // o essencial fica à vista; fotos, tipologias e implantação abrem sob demanda
+  const [more, setMore] = useState(false)
   const t = TYPOLOGIES[Math.min(active, TYPOLOGIES.length - 1)] as Development['typologies'][number] | undefined
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -41,7 +43,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-accent-light/40 px-3 py-1.5 text-accent-light">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-light" /> {DEVELOPMENT_STATUS_LABEL[dev.status]}{dev.phase && `, ${dev.phase.toLowerCase()}`}
             </span>
-            <h2 className="display mt-6 text-[clamp(52px,8vw,132px)]">
+            <h2 className="display mt-5 text-[clamp(44px,6.4vw,100px)]">
               <SplitTitle key={dev.slug} lines={[dev.name]} />
             </h2>
             <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -56,7 +58,7 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
         </div>
 
         {dev.facts && (
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-white/10 bg-white/10 md:grid-cols-3 lg:grid-cols-6">
+          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[24px] border border-white/10 bg-white/10 md:grid-cols-3 lg:grid-cols-6">
             {dev.facts.map((f) => (
               <div key={f.label} className="bg-ink p-5">
                 <dt className="eyebrow !text-xs text-white/55">{f.label}</dt>
@@ -66,41 +68,82 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
           </dl>
         )}
 
-        {dev.amenities && (
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
-              <Img shot={dev.media.hero} eager className="aspect-[16/9] h-full w-full object-cover" />
-              <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-xs text-white/70 backdrop-blur">
-                Perspectiva ilustrativa
-              </figcaption>
-            </figure>
-            <div className="flex flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-7 lg:col-span-4">
-              <span className="eyebrow text-accent-light">{dev.amenities.title}</span>
-              <ul className="mt-5 grid gap-2 text-sm text-white/75">
-                {dev.amenities.items.map((a) => (
-                  <li key={a} className="flex items-center gap-3 border-t border-white/10 pt-2">
-                    <Check size={13} className="shrink-0 text-accent-light" /> {a}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="lg:col-span-12">
-              <ul className="flex gap-3 overflow-x-auto rounded-2xl pb-2" data-lenis-prevent tabIndex={0} aria-label={`${dev.amenities.title} (role para ver mais)`}>
-                {dev.amenities.gallery.map((g) => (
-                  <li key={g.src} className="shrink-0">
-                    <figure>
-                      <Img shot={g} className="h-[148px] w-auto rounded-2xl border border-white/10 object-cover" />
-                      <figcaption className="mt-2 text-xs text-white/55">{g.alt}</figcaption>
-                    </figure>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <figure className="relative overflow-hidden rounded-[28px] border border-white/10 bg-ink-2 lg:col-span-8">
+            <Img shot={dev.media.hero} className="aspect-[16/9] h-full w-full object-cover" />
+            <figcaption className="eyebrow absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1.5 !text-xs text-white/75 backdrop-blur">
+              Perspectiva ilustrativa
+            </figcaption>
+          </figure>
+          <div className="flex flex-col rounded-[28px] border border-white/10 bg-white/[0.03] p-6 md:p-7 lg:col-span-4">
+            <h3 className="eyebrow text-accent-light">{dev.amenities?.title ?? 'O que dá para construir'}</h3>
+            <ul className="mt-4 grid gap-2 text-sm text-white/75 sm:grid-cols-2 lg:grid-cols-1">
+              {(dev.amenities?.items ?? [...dev.typologies.map((t) => `${t.name}: ${t.builtArea} m², ${t.bedrooms}`), ...dev.optionals]).map((a) => (
+                <li key={a} className="flex items-center gap-3 border-t border-white/10 pt-2">
+                  <Check size={13} className="shrink-0 text-accent-light" /> {a}
+                </li>
+              ))}
+            </ul>
           </div>
+        </div>
+
+        {/* planta real do loteamento → escolha de lote no configurador */}
+        {dev.plan && (
+          <Reveal className="mt-6">
+            <div id={`${dev.slug}-lotes`} className="grid scroll-mt-24 grid-cols-1 gap-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-6 md:p-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-7">
+                <span className="eyebrow text-accent-light">Planta do loteamento</span>
+                <h3 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">Escolha o lote real e veja a casa implantada nele.</h3>
+                <p className="mt-4 max-w-xl text-white/65">
+                  Busque sua quadra e seu lote, some lotes confrontantes e veja quais projetos da coleção cabem: o 3D
+                  implanta a casa nas medidas do terreno, com testada, profundidade e área.
+                </p>
+              </div>
+              <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
+                <a href="#etapa-terreno" onClick={() => chaletStore.setTerrain(dev.slug as DevelopmentId)} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
+                  Escolher lote na planta
+                </a>
+                <span className="text-xs text-white/55 lg:text-right">
+                  Fonte: {dev.plan.source}.{' '}
+                  {dev.plan.status === 'reconstruida' ? 'Traçado reconstruído, áreas aproximadas (±3%).' : 'Planta registrada.'}{' '}
+                  Disponibilidade confirmada pelo comercial.
+                </span>
+              </div>
+            </div>
+          </Reveal>
         )}
 
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-controls={`${dev.slug}-detalhes`}
+          onClick={() => setMore((v) => !v)}
+          className="btn-ghost mt-6 min-h-12 text-white/85"
+        >
+          {more ? 'Recolher os detalhes' : `Ver fotos, casas e implantação do ${dev.name}`}
+          <ChevronDown size={16} className={`transition-transform ${more ? 'rotate-180' : ''}`} aria-hidden />
+        </button>
+
+        {more && (
+          <div id={`${dev.slug}-detalhes`} className="mt-10 space-y-16">
+            {dev.amenities && (
+              <div>
+                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{dev.amenities.title}</h3>
+                <ul className="mt-5 flex gap-3 overflow-x-auto rounded-2xl pb-2" data-lenis-prevent tabIndex={0} aria-label={`${dev.amenities.title} (role para ver mais)`}>
+                  {dev.amenities.gallery.map((g) => (
+                    <li key={g.src} className="shrink-0">
+                      <figure>
+                        <Img shot={g} className="h-[200px] w-auto rounded-2xl border border-white/10 object-cover" />
+                        <figcaption className="mt-2 text-xs text-white/60">{g.alt}</figcaption>
+                      </figure>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div>
         {t && (<>
-        <h3 className="mt-16 text-2xl font-semibold tracking-tight md:text-3xl">Linha Quadrados no {dev.name}</h3>
+        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">Linha Quadrados no {dev.name}</h3>
         {/* seletor de tipologias */}
         <div role="tablist" aria-label={`Tipologias do ${dev.name}`} onKeyDown={onKey} className={`mt-6 grid grid-cols-1 gap-3 ${TYPOLOGIES.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {TYPOLOGIES.map((ty, i) => {
@@ -195,32 +238,6 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
 
         <LineModels dev={dev} skipQuadrados={TYPOLOGIES.length > 0} />
 
-        {/* planta real do loteamento → escolha de lote no configurador */}
-        {dev.plan && (
-          <Reveal className="mt-24">
-            <div id={`${dev.slug}-lotes`} className="grid scroll-mt-24 grid-cols-1 gap-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-7 md:p-10 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <span className="eyebrow text-accent-light">Planta do loteamento</span>
-                <h3 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Escolha o lote real e veja a casa implantada nele.</h3>
-                <p className="mt-4 max-w-xl text-white/65">
-                  Busque sua quadra e seu lote, some lotes confrontantes e veja quais projetos da coleção cabem: o 3D
-                  implanta a casa nas medidas do terreno, com testada, profundidade e área.
-                </p>
-              </div>
-              <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-                <a href="#etapa-terreno" onClick={() => chaletStore.setTerrain(dev.slug as DevelopmentId)} className="btn-primary !bg-paper !text-ink hover:!bg-accent-light">
-                  Escolher lote na planta
-                </a>
-                <span className="text-xs text-white/55 lg:text-right">
-                  Fonte: {dev.plan.source}.{' '}
-                  {dev.plan.status === 'reconstruida' ? 'Traçado reconstruído, áreas aproximadas (±3%).' : 'Planta registrada.'}{' '}
-                  Disponibilidade confirmada pelo comercial.
-                </span>
-              </div>
-            </div>
-          </Reveal>
-        )}
-
         {/* implantação */}
         {(dev.media.block || dev.media.implantation) && (
           <div className="mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -268,6 +285,9 @@ export default function DevelopmentShowcase({ dev }: { dev: Development }) {
                 </figure>
               )}
             </Reveal>
+          </div>
+        )}
+            </div>
           </div>
         )}
 

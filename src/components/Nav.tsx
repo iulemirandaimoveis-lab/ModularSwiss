@@ -1,13 +1,14 @@
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLenis } from 'lenis/react'
-import { Mail, UserRound } from 'lucide-react'
+import { Mail, Presentation, UserRound } from 'lucide-react'
 import { Logo, SwissCross } from './Primitives'
 import { EASE } from '../lib/motion'
 import { SITE } from '../lib/site'
-import { NAV_LINKS } from '../lib/sections'
+import { AUDIENCE_PAGES, SECTIONS, sectionHref } from '../lib/sections'
+import { presentation } from '../lib/presentation'
 
-const LINKS = NAV_LINKS
+const LINKS = SECTIONS
 
 /** Linha de leitura do header: o tom e a seção ativa são medidos sob ela */
 const PROBE_Y = 36
@@ -26,6 +27,7 @@ export default function Nav() {
   const pendingRef = useRef<string | null>(null)
 
   const go = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!document.querySelector(href)) return // a seção está na home: segue o link
     e.preventDefault()
     pendingRef.current = href
     setOpen(false)
@@ -106,8 +108,8 @@ export default function Nav() {
     ? 'bg-transparent border-transparent'
     : scrolled
       ? dark
-        ? 'bg-ink/75 backdrop-blur-xl backdrop-saturate-150 border-white/[0.08]'
-        : 'bg-paper/80 backdrop-blur-xl backdrop-saturate-150 border-ink/[0.07]'
+        ? 'bg-ink/90 backdrop-blur-xl backdrop-saturate-150 border-white/[0.08]'
+        : 'bg-paper/90 backdrop-blur-xl backdrop-saturate-150 border-ink/[0.07]'
       : 'bg-transparent border-transparent'
 
   return (
@@ -118,7 +120,7 @@ export default function Nav() {
         }`}
       >
         <div className={`container-x flex items-center justify-between transition-[height] duration-500 ease-swiss ${scrolled && !open ? 'h-[60px] lg:h-[72px]' : 'h-[72px]'}`}>
-          <a href="#top" onClick={(e) => { if (open) go(e, '#top') }} className="rounded-md">
+          <a href={sectionHref('#top')} onClick={(e) => { if (open) go(e, '#top') }} className="rounded-md">
             <Logo dark={dark} />
             <span className="sr-only">, voltar ao início</span>
           </a>
@@ -128,7 +130,7 @@ export default function Nav() {
               return (
                 <a
                   key={l.href}
-                  href={l.href}
+                  href={sectionHref(l.href)}
                   aria-current={isActive ? 'location' : undefined}
                   className={`group relative py-1 text-[13px] transition-colors duration-300 ${
                     isActive ? (dark ? 'text-white' : 'text-ink') : dark ? 'text-white/60 hover:text-white' : 'text-ink/60 hover:text-ink'
@@ -145,17 +147,26 @@ export default function Nav() {
             })}
           </nav>
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => presentation.open()}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[13px] transition-colors duration-300 ${
+                dark ? 'border-white/25 text-white hover:border-white/60' : 'border-ink/20 text-ink hover:border-ink/50'
+              } ${open ? 'hidden' : ''}`}
+            >
+              <Presentation size={15} aria-hidden /> Apresentar
+            </button>
             <a
               href="/obra/"
-              className={`hidden items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] transition-colors duration-300 md:inline-flex ${
+              className={`hidden items-center gap-2 rounded-full border px-4 py-2.5 text-[13px] transition-colors duration-300 xl:inline-flex ${
                 dark ? 'border-white/20 text-white/80 hover:border-white/60 hover:text-white' : 'border-ink/15 text-ink/75 hover:border-ink/50 hover:text-ink'
-              } ${open ? 'md:hidden' : ''}`}
+              } ${open ? 'xl:hidden' : ''}`}
             >
               <UserRound size={15} /> Minha obra
             </a>
             <a
               href="#contato"
-              className={`btn-primary hidden !py-2.5 !px-5 sm:inline-flex ${dark ? 'hover:!bg-paper hover:!text-ink' : ''} ${open ? 'sm:hidden' : ''}`}
+              className={`btn-primary hidden !py-2.5 !px-5 md:inline-flex ${dark ? 'hover:!bg-paper hover:!text-ink' : ''} ${open ? 'md:hidden' : ''}`}
             >
               Estudo técnico
             </a>
@@ -221,7 +232,7 @@ export default function Nav() {
                     <motion.a
                       key={l.href}
                       ref={i === 0 ? firstLinkRef : undefined}
-                      href={l.href}
+                      href={sectionHref(l.href)}
                       onClick={(e) => go(e, l.href)}
                       aria-current={isActive ? 'location' : undefined}
                       initial={{ opacity: 0, y: 24 }}
@@ -247,6 +258,13 @@ export default function Nav() {
                 transition={{ delay: 0.5, duration: 0.7, ease: EASE }}
                 className="mt-auto pt-10"
               >
+                <ul className="mb-5 flex flex-wrap gap-x-6">
+                  {AUDIENCE_PAGES.map((p) => (
+                    <li key={p.href}>
+                      <a href={p.href} className="flex min-h-11 items-center text-[15px] text-white/75 hover:text-white">{p.label}</a>
+                    </li>
+                  ))}
+                </ul>
                 <a href="/obra/" className="mb-3 flex w-full items-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm text-white/80 hover:border-white/60 hover:text-white">
                   <UserRound size={16} /> Minha obra · área do cliente
                 </a>

@@ -2,11 +2,9 @@ import { useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from
 import { Check } from 'lucide-react'
 import { LOT_SETBACKS } from '../data/content'
 import { chaletStore, useChalet } from '../lib/chalet'
+import { keepOwnLotDraft, ownLotDraft } from '../lib/ownLotDraft'
 import { SLOPE_LABEL, type Slope } from '../lib/plot'
 import { EMPTY_DRAFT, SIDE_LIMITS, draftOf, num, parseDraft, shapeOf, toSelectedLot, usableRect, type DraftErrors, type OwnLotDraft } from '../lib/ownLot'
-
-/** rascunho mantido entre trocas de origem do terreno (loteamento ↔ terreno próprio) */
-let kept: OwnLotDraft | null = null
 
 type Side = 'front' | 'back' | 'left' | 'right'
 const SIDES: { k: Side; label: string; hint: string }[] = [
@@ -24,13 +22,13 @@ const SIDES: { k: Side; label: string; hint: string }[] = [
 export default function OwnLotForm({ onApplied }: { onApplied?: () => void }) {
   const s = useChalet()
   const applied = s.site?.own ?? null
-  const [draft, setDraft] = useState<OwnLotDraft>(() => kept ?? (applied ? draftOf(applied) : EMPTY_DRAFT))
+  const [draft, setDraft] = useState<OwnLotDraft>(() => ownLotDraft() ?? (applied ? draftOf(applied) : EMPTY_DRAFT))
   const [errors, setErrors] = useState<DraftErrors>({})
   const form = useRef<HTMLFormElement>(null)
   const set = (p: Partial<OwnLotDraft>) =>
     setDraft((d) => {
       const next = { ...d, ...p }
-      kept = next
+      keepOwnLotDraft(next)
       return next
     })
 
@@ -173,7 +171,7 @@ export default function OwnLotForm({ onApplied }: { onApplied?: () => void }) {
             <button
               type="button"
               onClick={() => {
-                kept = EMPTY_DRAFT
+                keepOwnLotDraft(EMPTY_DRAFT)
                 setDraft(EMPTY_DRAFT)
                 chaletStore.setSite(null)
               }}
