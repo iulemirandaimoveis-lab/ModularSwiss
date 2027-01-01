@@ -22,14 +22,14 @@ function maskPhone(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 }
 
-export default function Contact() {
+export default function Contact({ initialProfile = PROFILES[0] }: { initialProfile?: string }) {
   const chalet = useChalet()
   // anexa o estudo do Configurador (terreno + projeto); só se a pessoa de fato escolheu ou ajustou algo
   const e = chaletEstimate(chalet)
   const configText = chaletSummary(chalet)
   const configured = chalet.touched
   const site = chalet.site
-  const [profile, setProfile] = useState(PROFILES[0])
+  const [profile, setProfile] = useState(initialProfile)
   const [attachPref, setAttachPref] = useState<boolean | null>(null)
   const attach = configured && (attachPref ?? true)
   const [status, setStatus] = useState<Status>('idle')
@@ -133,7 +133,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contato" data-nav-tone="dark" className="relative overflow-hidden bg-accent py-28 text-white">
+    <section id="contato" data-nav-tone="dark" className="relative overflow-hidden bg-accent py-20 text-white md:py-24">
       <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rotate-12 border-[70px] border-white/10" />
       <div className="container-x relative grid grid-cols-1 gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">

@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Pause, Play, Presentation } from 'lucide-react'
 import { EASE, hasWebGL } from '../lib/motion'
 import { SwissCross } from './Primitives'
-import { FOCUS_DEVELOPMENT } from '../data/developments'
+import { presentation } from '../lib/presentation'
 import { ALL_MODELS } from '../data/chalets'
 import { chaletStore } from '../lib/chalet'
 import { HERO_ACTS, HERO_CYCLE, HERO_EXPLODE_AT, HERO_PHASES, heroExploded, heroPhaseIndex, type HeroAct } from '../lib/heroShow'
@@ -273,7 +273,9 @@ export default function Hero() {
               <a href="#configurador" className="btn-primary group">
                 Monte sua casa em 3D <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
-              <a href={`#${FOCUS_DEVELOPMENT.slug}`} className="btn-ghost">Conhecer o {FOCUS_DEVELOPMENT.name}</a>
+              <button type="button" onClick={() => presentation.open()} className="btn-ghost">
+                <Presentation size={16} aria-hidden /> Apresentar
+              </button>
             </div>
             {desktop && <div className="mt-8 max-w-xl">{sheet}</div>}
           </motion.div>

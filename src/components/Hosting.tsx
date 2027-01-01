@@ -25,9 +25,9 @@ export default function Hosting() {
         <SectionLabel>Host OS, a gestão da renda</SectionLabel>
         <div className="mt-8 grid items-center gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="display text-[clamp(44px,5.4vw,88px)]">
+            <h1 className="display text-[clamp(44px,5.4vw,88px)]">
               <SplitTitle lines={['O sistema operacional', 'da sua casa de renda.']} />
-            </h2>
+            </h1>
             <p className="mt-8 max-w-xl text-graphite">
               Host OS é a tecnologia própria da Modular Swiss para casas de temporada: um só sistema que vende em todos os canais,
               recebe os pagamentos, paga as contas, emite as notas fiscais e presta contas ao proprietário em tempo real, no app.

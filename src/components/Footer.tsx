@@ -1,6 +1,6 @@
 import { Logo } from './Primitives'
 import { SITE } from '../lib/site'
-import { SECTIONS } from '../lib/sections'
+import { AUDIENCE_PAGES, SECTIONS, sectionHref } from '../lib/sections'
 
 export default function Footer() {
   return (
@@ -17,7 +17,7 @@ export default function Footer() {
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-x-3 text-sm text-white/60 md:col-span-4" aria-label="Rodapé">
-            {[...SECTIONS.map((x) => [x.href, x.label]), ['/portal/', 'App do proprietário (demonstração)'], ['/obra/', 'Minha obra · área do cliente (demonstração)']].map(([h, l]) => (
+            {[...SECTIONS.map((x) => [sectionHref(x.href), x.label]), ...AUDIENCE_PAGES.map((x) => [x.href, x.label]), ['/portal/', 'App do proprietário (demonstração)'], ['/obra/', 'Minha obra · área do cliente (demonstração)']].map(([h, l]) => (
               <a key={h} href={h} className="flex min-h-11 items-center hover:text-white">{l}</a>
             ))}
           </nav>

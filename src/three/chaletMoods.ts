@@ -14,6 +14,11 @@ export interface MoodCfg {
 }
 
 export const MOODS: Record<MoodId, MoodCfg> = {
+  day: {
+    top: '#3F78B8', horizon: '#C9DDEA', ground: '#4E5F38', lot: '#6B7F45',
+    sun: { pos: [-34, 46, 34], color: '#FFF4E2', intensity: 3.4 },
+    hemi: ['#DCEBFA', '#5A5240', 0.9], fog: [90, 320], stars: false, mountains: '#7E93A8',
+  },
   golden: {
     top: '#5E7FA8', horizon: '#F2B47E', ground: '#3C4A2E', lot: '#5A6B3A',
     sun: { pos: [-40, 22, 30], color: '#FFC285', intensity: 3.1 },

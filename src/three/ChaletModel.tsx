@@ -62,7 +62,7 @@ function Part({ order, layer, children, drop = 7 }: { order: number; layer?: Lay
 /* Materiais                                                          */
 /* ------------------------------------------------------------------ */
 
-const MOOD_GLOW: Record<MoodId, number> = { golden: 0.55, blue: 1.25, night: 1.9 }
+const MOOD_GLOW: Record<MoodId, number> = { day: 0.12, golden: 0.55, blue: 1.25, night: 1.9 }
 
 function useMaterials(e: Est, mood: MoodId, brandColor: string) {
   const glow = MOOD_GLOW[mood]

@@ -9,7 +9,8 @@ const ChaletScene = lazy(() => import('../three/ChaletScene'))
  * fora da tela a própria cena pausa o render (useOnScreen), sem destruir o contexto WebGL.
  * Oferece fallback estático sem WebGL.
  */
-export default function SceneSlot({ className = '' }: { className?: string }) {
+/** `immersive`: palco em tela cheia do modo Apresentar (gesto livre sobre a casa, sem painel por cima) */
+export default function SceneSlot({ className = '', immersive = false }: { className?: string; immersive?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [webgl] = useState(() => typeof window !== 'undefined' && hasWebGL())
@@ -36,7 +37,7 @@ export default function SceneSlot({ className = '' }: { className?: string }) {
       {webgl ? (
         visible && (
           <Suspense fallback={<Fallback />}>
-            <ChaletScene still={still} />
+            <ChaletScene still={still} immersive={immersive} />
           </Suspense>
         )
       ) : (

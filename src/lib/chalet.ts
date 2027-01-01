@@ -143,6 +143,12 @@ export const chaletStore = {
     state = { ...state, buildId: state.buildId + 1 }
     emit()
   },
+  /** estado de fábrica: nada do cliente anterior permanece (terreno, nome, acabamentos, link) */
+  clear() {
+    state = { ...CHALET_DEFAULT, step: 'modelo', mood: 'golden', exploded: false, plan: false, buildId: state.buildId + 1, touched: false }
+    emit()
+    syncUrl(CHALET_DEFAULT.terrain)
+  },
   /** recomeça o projeto; o terreno informado pelo cliente é mantido */
   reset() {
     const { terrain, site } = state

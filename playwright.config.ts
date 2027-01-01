@@ -14,6 +14,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // tablet na horizontal: o aparelho usado para apresentar ao cliente
+    { name: 'tablet', use: { ...devices['Galaxy Tab S4 landscape'], viewport: { width: 1180, height: 820 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {

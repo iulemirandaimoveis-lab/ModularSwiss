@@ -27,7 +27,7 @@ const SHOTS: Record<ChaletStepId | 'exploded', { az: number; el: number; d: numb
   exploded: { az: 0.7, el: 0.2, d: 1.45, ty: 6.5, tz: -2 },
 }
 
-export default function ChaletScene({ still = false }: { still?: boolean }) {
+export default function ChaletScene({ still = false, immersive = false }: { still?: boolean; immersive?: boolean }) {
   const s = useChalet()
   const e = useMemo(() => chaletEstimate(s), [s])
   const tech = useMemo(() => activeTech(s), [s])
@@ -59,13 +59,13 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
       }}
-      style={{ touchAction: 'pan-y' }}
+      style={{ touchAction: immersive ? 'none' : 'pan-y' }}
     >
       <color attach="background" args={[mood.horizon]} />
       <CaptureBridge bg={mood.horizon} />
       <fog attach="fog" args={[mood.horizon, mood.fog[0], mood.fog[1]]} />
       <PerspectiveCamera makeDefault fov={34} near={0.5} far={600} position={[80, 60, 90]} />
-      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} plan={s.plan ? planBox : null} still={still} model={s.model} fog={mood.fog} />
+      <Director step={s.exploded ? 'exploded' : s.step} span={lay.width} plan={s.plan ? planBox : null} still={still} model={s.model} fog={mood.fog} immersive={immersive} />
 
       <SkyDome top={mood.top} horizon={mood.horizon} />
       {mood.stars && <Stars radius={260} depth={40} count={software ? 600 : 2500} factor={5} fade speed={software ? 0 : 0.4} />}
@@ -130,21 +130,23 @@ export default function ChaletScene({ still = false }: { still?: boolean }) {
  * Diretor de câmera: cada etapa tem um enquadramento cinematográfico.
  * A câmera voa até ele; se o usuário girar, a transição cede o controle.
  */
-function Director({ step, span, plan, still, model, fog }: { step: ChaletStepId | 'exploded'; span: number; plan: Box | null; still: boolean; model: string; fog: [number, number] }) {
+function Director({ step, span, plan, still, model, fog, immersive }: { step: ChaletStepId | 'exploded'; span: number; plan: Box | null; still: boolean; model: string; fog: [number, number]; immersive: boolean }) {
   const controls = useRef<OrbitImpl>(null)
 
   // OrbitControls força touch-action: none no elemento de eventos; no celular a página precisa
   // continuar rolando com o dedo sobre o palco (gesto vertical rola, horizontal gira a casa)
   const events = useThree((st) => st.events)
   const gl = useThree((st) => st.gl)
+  // no modo Apresentar nada rola por trás do palco: o dedo gira a casa em qualquer direção
+  const gesture = immersive ? 'none' : 'pan-y'
   useEffect(() => {
     const targets = [events.connected, gl.domElement].filter((x): x is HTMLElement => x instanceof HTMLElement)
-    const apply = () => targets.forEach((el) => { if (el.style.touchAction !== 'pan-y') el.style.touchAction = 'pan-y' })
+    const apply = () => targets.forEach((el) => { if (el.style.touchAction !== gesture) el.style.touchAction = gesture })
     apply()
     const mo = new MutationObserver(apply)
     targets.forEach((el) => mo.observe(el, { attributes: true, attributeFilter: ['style'] }))
     return () => mo.disconnect()
-  }, [events.connected, gl])
+  }, [events.connected, gl, gesture])
   const { camera, size, scene } = useThree()
   // celular/tablet: pinça para aproximar; no desktop a roda continua rolando a página (zoom só em tela cheia)
   const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, [])
@@ -199,10 +201,10 @@ function Director({ step, span, plan, still, model, fog }: { step: ChaletStepId 
   // no desktop o painel cobre ~420 px à direita: desloca o eixo óptico para centralizar a casa na área livre
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera
-    if (size.width >= 1024) cam.setViewOffset(size.width, size.height, 210, 0, size.width, size.height)
+    if (size.width >= 1024 && !immersive) cam.setViewOffset(size.width, size.height, 210, 0, size.width, size.height)
     else cam.clearViewOffset()
     return () => cam.clearViewOffset()
-  }, [camera, size.width, size.height])
+  }, [camera, size.width, size.height, immersive])
 
   useFrame((_, dt) => {
     const c = controls.current

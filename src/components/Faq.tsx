@@ -7,7 +7,7 @@ import { SectionLabel, SplitTitle } from './Primitives'
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <section id="faq" className="bg-paper py-28">
+    <section id="faq" className="bg-paper py-20 md:py-24">
       <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionLabel>Perguntas frequentes</SectionLabel>
@@ -23,7 +23,7 @@ export default function Faq() {
                 <button
                   onClick={() => setOpen(isOpen ? null : i)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-6 py-7 text-left"
+                  className="flex w-full items-center justify-between gap-6 py-5 text-left"
                 >
                   <span className="text-xl font-medium tracking-tight md:text-2xl">{f.q}</span>
                   <motion.span animate={{ rotate: isOpen ? 45 : 0 }} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${isOpen ? 'border-accent bg-accent text-white' : 'border-ink/20'}`}>

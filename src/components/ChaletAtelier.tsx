@@ -3,7 +3,7 @@ import { chaletDoc } from '../lib/studyShare'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import {
-  AlertTriangle, Check, ChevronLeft, ChevronRight, Info, LandPlot, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, SunDim, Sunset,
+  AlertTriangle, Check, ChevronLeft, ChevronRight, Info, LandPlot, Layers, Link2, Maximize2, Minimize2, Moon, RotateCcw, Sun, SunDim, Sunset,
 } from 'lucide-react'
 import SceneSlot from './SceneSlot'
 import { chaletLayout, clearances, type ChaletLayout } from '../lib/chaletLayout'
@@ -18,7 +18,7 @@ import { activeTech, buildCode, chaletEstimate, chaletStore, techSpec, monogram,
 import { EASE } from '../lib/motion'
 import { brl, compactBrl } from '../lib/site'
 
-const MOOD_ICON: Record<MoodId, ReactNode> = { golden: <Sunset size={14} />, blue: <SunDim size={14} />, night: <Moon size={14} /> }
+const MOOD_ICON: Record<MoodId, ReactNode> = { day: <Sun size={15} />, golden: <Sunset size={15} />, blue: <SunDim size={15} />, night: <Moon size={14} /> }
 
 export default function ChaletAtelier() {
   const s = useChalet()
@@ -71,7 +71,7 @@ export default function ChaletAtelier() {
 
   return (
     <div className="relative" style={{ '--brand': s.brandColor } as CSSProperties}>
-      <div className="container-x pb-28 pt-8 md:pt-10">
+      <div className="container-x pb-20 pt-4">
         <div
           ref={studio}
           onKeyDown={onKey}
@@ -91,7 +91,7 @@ export default function ChaletAtelier() {
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={`${e.model.id}-${e.terrain.id}`} initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }} transition={{ duration: 0.6, ease: EASE }}>
-                  <div className="text-xl font-semibold tracking-[-0.045em] md:mt-2 md:text-6xl">{e.model.name}</div>
+                  <div className="text-xl font-semibold tracking-[-0.045em] md:mt-2 md:text-4xl 2xl:text-6xl">{e.model.name}</div>
                   <div className="mt-1 hidden text-sm text-white/70 md:block">{e.model.tagline}, silhueta {e.silhouette.name}</div>
                 </motion.div>
               </AnimatePresence>
@@ -108,14 +108,7 @@ export default function ChaletAtelier() {
               >
                 {MOOD_ICON[s.mood]}
               </Tool>
-              <div className="hidden rounded-full border border-white/15 bg-ink/60 p-1 backdrop-blur-md sm:flex" role="radiogroup" aria-label="Luz da cena">
-                {MOODS.map((m) => (
-                  <button key={m.id} role="radio" aria-checked={s.mood === m.id} title={m.name} aria-label={m.name} onClick={() => chaletStore.ui({ mood: m.id })} className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors ${s.mood === m.id ? 'text-ink' : 'text-white/70 hover:text-white'}`}>
-                    {s.mood === m.id && <motion.span layoutId="mood-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
-                    <span className="relative">{MOOD_ICON[m.id]}</span>
-                  </button>
-                ))}
-              </div>
+              <MoodPicker mood={s.mood} className="hidden sm:flex" />
               <Tool label={s.exploded ? 'Fechar a casa' : 'Ver a casa por dentro'} active={s.exploded} onClick={() => chaletStore.ui({ exploded: !s.exploded, plan: false })}><Layers size={15} /></Tool>
               <Tool label={s.plan ? 'Voltar à vista da casa' : 'Ver a implantação no terreno'} active={s.plan} onClick={() => chaletStore.ui({ plan: !s.plan, exploded: false })}><LandPlot size={15} /></Tool>
               <Tool label="Remontar" onClick={() => chaletStore.rebuild()}><RotateCcw size={15} /></Tool>
@@ -208,6 +201,20 @@ export default function ChaletAtelier() {
   )
 }
 
+/** troca da luz da cena: Dia, Pôr do sol, Anoitecer e Noite */
+export function MoodPicker({ mood, className = 'flex' }: { mood: MoodId; className?: string }) {
+  return (
+    <div className={`rounded-full border border-white/15 bg-ink/60 p-1 backdrop-blur-md ${className}`} role="radiogroup" aria-label="Luz da cena">
+      {MOODS.map((m) => (
+        <button key={m.id} type="button" role="radio" aria-checked={mood === m.id} title={m.name} aria-label={m.name} onClick={() => chaletStore.ui({ mood: m.id })} className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors ${mood === m.id ? 'text-ink' : 'text-white/75 hover:text-white'}`}>
+          {mood === m.id && <motion.span layoutId="mood-pill" className="absolute inset-0 rounded-full bg-paper" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
+          <span className="relative">{MOOD_ICON[m.id]}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 const STEP_TITLES: Record<ChaletStepId, string> = {
   modelo: 'Escolha o projeto',
   silhueta: 'Escolha o formato do telhado',
@@ -220,7 +227,7 @@ const STEP_TITLES: Record<ChaletStepId, string> = {
 
 /* ------------------------------------------------------------------ */
 
-function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string }) {
+export function StepBody({ step, s, e, code }: { step: ChaletStepId; s: ChaletState; e: ReturnType<typeof chaletEstimate>; code: string }) {
   const lay = useMemo(() => chaletLayout(e, activeTech(s)), [e, s])
   switch (step) {
     case 'modelo':

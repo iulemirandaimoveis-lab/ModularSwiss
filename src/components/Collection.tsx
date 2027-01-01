@@ -3,18 +3,9 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { CHALET_MODELS, DEVELOPMENTS, LINES, QUADRADO_MODELS, modelNeed, roomsLabel, SILHOUETTES, type ChaletModel, type LineId } from '../data/chalets'
 import { CHALET_DEFAULT, chaletEstimate, chaletStore } from '../lib/chalet'
 import { compactBrl } from '../lib/site'
+import { MODEL_PHOTO } from '../data/photos'
 import { EASE } from '../lib/motion'
 import { SectionLabel, SplitTitle } from './Primitives'
-
-/** Fotografia de cada modelo: renders da Linha Chalés e fachadas do Bougainvillea (Linha Quadrados). */
-const PHOTO: Record<ChaletModel['id'], { src: string; small: string; alt: string }> = {
-  refugio: { src: '/images/chales/chale-refugio.webp', small: '/images/chales/chale-refugio-640.webp', alt: 'Chalé Refúgio ao entardecer: fachada em A de vidro e madeira, chaminé de pedra e piscina elevada' },
-  ampliado: { src: '/images/chales/chale-ampliado.webp', small: '/images/chales/chale-ampliado-640.webp', alt: 'Chalé Ampliado: volume central em A com pé-direito duplo, alas laterais e piscina' },
-  resort: { src: '/images/chales/chale-resort.webp', small: '/images/chales/chale-resort-640.webp', alt: 'Chalé Resort em quatro lotes: volume em A, alas envidraçadas, fogo de chão e piscina de borda infinita' },
-  'q-padrao': { src: '/images/empreendimentos/bougainville/padrao-fachada.webp', small: '/images/empreendimentos/bougainville/padrao-fachada.webp', alt: 'Residência Padrão em dois pavimentos, steel frame com revestimento grafite, madeira e pedra' },
-  'q-dupla': { src: '/images/empreendimentos/bougainville/dupla-fachada.webp', small: '/images/empreendimentos/bougainville/dupla-fachada.webp', alt: 'Residência Dupla com volume superior em balanço e garagem para três carros' },
-  'q-esquina': { src: '/images/empreendimentos/bougainville/esquina-fachada.webp', small: '/images/empreendimentos/bougainville/esquina-fachada.webp', alt: 'Residência Esquina em quatro lotes, com piscina e paisagismo' },
-}
 
 const LINE_ORDER = (['chale', 'quadrado'] as const).map((id) => LINES.find((l) => l.id === id)!)
 const BY_LINE: Record<LineId, ChaletModel[]> = { chale: CHALET_MODELS, quadrado: QUADRADO_MODELS }
@@ -56,11 +47,11 @@ export default function Collection() {
   }
 
   return (
-    <section id="colecao" className="bg-paper py-24 md:py-28">
+    <section id="colecao" className="bg-paper py-20 md:py-24">
       <div className="container-x">
-        <SectionLabel>Coleção</SectionLabel>
+        <SectionLabel>Projetos</SectionLabel>
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <h2 className="display text-[clamp(40px,6.5vw,104px)] lg:col-span-7">
+          <h2 className="display text-[clamp(40px,5.4vw,84px)] lg:col-span-7">
             <SplitTitle lines={['Uma casa para', 'cada terreno.']} />
           </h2>
           <div className="lg:col-span-5">
@@ -97,7 +88,7 @@ export default function Collection() {
           <p className="sr-only" aria-live="polite">{LINES.find((l) => l.id === line)!.detail}</p>
           <div
             ref={listRef}
-            className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0"
+            className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               {models.map((m, i) => (
@@ -117,7 +108,7 @@ export default function Collection() {
           <p className="mt-3 text-xs text-stone md:hidden">Deslize para ver os {models.length} modelos.</p>
         </div>
 
-        <div className="mt-14 flex flex-col gap-5 rounded-[24px] bg-ink px-6 py-7 text-paper md:flex-row md:items-center md:justify-between md:px-10">
+        <div className="mt-8 flex flex-col gap-5 rounded-[24px] bg-ink px-6 py-7 text-paper md:flex-row md:items-center md:justify-between md:px-10">
           <p className="max-w-xl text-lg leading-snug tracking-tight">
             Já tem um lote em vista ou um terreno seu? Informe onde vai construir e veja quais projetos cabem nas medidas reais.
           </p>
@@ -135,7 +126,7 @@ export default function Collection() {
 
 function ModelPlate({ m }: { m: ChaletModel }) {
   const e = fromPrice(m)
-  const photo = PHOTO[m.id]
+  const photo = MODEL_PHOTO[m.id]
   const noun = m.line === 'chale' ? 'este chalé' : 'esta residência'
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-ink/8">

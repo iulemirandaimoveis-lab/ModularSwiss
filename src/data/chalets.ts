@@ -21,7 +21,7 @@ export type GlassId = 'lowe' | 'acustico' | 'eletrocromico'
 export type TechId = 'solar' | 'automacao' | 'piscina' | 'lareira' | 'wellness' | 'firepit' | 'agua' | 'climatizacao' | 'ev'
 export type LandscapeId = 'altitude' | 'tropical'
 export type LedId = '2700' | '3000' | '4000'
-export type MoodId = 'golden' | 'blue' | 'night'
+export type MoodId = 'day' | 'golden' | 'blue' | 'night'
 
 export interface Development {
   id: DevelopmentId
@@ -371,6 +371,7 @@ export const BRAND_ACCENTS = [
 ]
 
 export const MOODS: { id: MoodId; name: string }[] = [
+  { id: 'day', name: 'Dia' },
   { id: 'golden', name: 'Pôr do sol' },
   { id: 'blue', name: 'Anoitecer' },
   { id: 'night', name: 'Noite' },
