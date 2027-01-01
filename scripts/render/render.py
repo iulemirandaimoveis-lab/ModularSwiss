@@ -160,8 +160,8 @@ for mat in list(bpy.data.materials):
         foliage(mat)
     elif key in ("led", "flame") and p:
         p.inputs["Base Color"].default_value = (0, 0, 0, 1)
-        p.inputs["Emission Color"].default_value = (1, 0.36, 0.07, 1)
-        p.inputs["Emission Strength"].default_value = (2.2 if key == "led" else 3) * (1 if DUSK else 0.4)
+        p.inputs["Emission Color"].default_value = (1, 0.24, 0.02, 1)
+        p.inputs["Emission Strength"].default_value = (1.1 if key == "led" else 1.3) * (1 if DUSK else 0.4)
     elif p:
         # a luz interna vem de luminárias reais, não de emissão no material
         p.inputs["Emission Strength"].default_value = 0
@@ -187,6 +187,15 @@ for v in L["volumes"]:
 f = L.get("frame")
 if f:
     warm(V(0, 3.3, L["houseZ"] + f["L"] * 0.1), (f["W"] * 0.45, f["L"] * 0.6), 4.2 * f["W"] * f["L"] * K)
+
+# em casa estreita o totem da marca tapa a entrada
+if L["width"] <= 8:
+    bpy.context.view_layer.update()
+    spot = V(*L["totem"])
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        c = sum((o.matrix_world @ Vector(b) for b in o.bound_box), Vector()) / 8
+        if (c.xy - spot.xy).length < 0.5 and c.z < 2.3:
+            bpy.data.objects.remove(o)
 
 # ---------------------------------------------------------------- terreno e entorno
 box = L["lotBox"]
@@ -331,8 +340,10 @@ if A.cam == "fachada":
     pos, tgt = V(-W * 0.2, EYE, max(z + 3.5, face + dist)), V(W * 0.02, top * 0.42, 0)
 else:
     cam.data.lens = 38
-    dist = (W / 2 + 3) / (18 / cam.data.lens) * max(1, 1.35 / aspect)
-    pos, tgt = V(-dist * 0.52, dist * 0.2 + 2, dist * 0.92), V(0, top * 0.36, 0)
+    # casas estreitas e altas: a altura também precisa caber, com folga para deck e piscina
+    ext = max(W / 2 + 3, (top + 7.5) * 0.5 * max(aspect, 1.35))
+    dist = ext / (18 / cam.data.lens) * max(1, 1.35 / aspect) + deck["d"] / 2
+    pos, tgt = V(-dist * 0.52, dist * 0.2 + 2, dist * 0.92), V(0, top * 0.34, deck["z"] * 0.35)
 cam.location = pos
 cam.rotation_euler = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
 if A.cam == "fachada":

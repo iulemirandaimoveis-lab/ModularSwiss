@@ -541,7 +541,7 @@ export default function ChaletModel({
         </Part>
       )}
 
-      {tech.has('firepit') && <FireLounge order={6} buildId={buildId} mats={mats} position={[deck.w / 2 - 2.4, BASE_H + 0.2, deck.z + 0.2]} glow={glow} />}
+      {tech.has('firepit') && <FireLounge order={6} buildId={buildId} mats={mats} {...fireSpot(lay, tech)} glow={glow} />}
 
       <Totem key={`totem-${buildId}`} buildId={buildId} name={brandName} color={brandColor} mats={mats} position={lay.totem} />
 
@@ -550,7 +550,20 @@ export default function ChaletModel({
   )
 }
 
-function FireLounge({ order, buildId, mats, position, glow }: { order: number; buildId: number; mats: Mats; position: [number, number, number]; glow: number }) {
+/** lugar do fogo de chão sem invadir a piscina: à direita com sofá em L; em deck pequeno, versão compacta */
+function fireSpot({ deck, pool }: ChaletLayout, tech: Set<TechId>): { position: [number, number, number]; compact: boolean } {
+  const y = BASE_H + 0.2
+  const right = deck.w / 2
+  if (!tech.has('piscina') || pool.at !== 'frente') return { position: [right - 2.4, y, deck.z + 0.2], compact: false }
+  // borda de pedra da piscina: 35 cm
+  const edge = pool.x + pool.w / 2 + 0.35
+  if (right - edge >= 3.3) return { position: [Math.max(right - 2.4, edge + 1.95), y, deck.z + 0.2], compact: false }
+  // a esquerda do deck é do spa quando ele existe; então o fogo vai para o jardim da frente
+  if (tech.has('wellness')) return { position: [right - 1.2, 0, deck.z + deck.d / 2 + 2.1], compact: true }
+  return { position: [(-right + pool.x - pool.w / 2 - 0.35) / 2, y, deck.z + 0.3], compact: true }
+}
+
+function FireLounge({ order, buildId, mats, position, compact, glow }: { order: number; buildId: number; mats: Mats; position: [number, number, number]; compact: boolean; glow: number }) {
   const light = useRef<THREE.PointLight>(null)
   const flame = useRef<THREE.Mesh>(null)
   useFrame((s) => {
@@ -570,8 +583,8 @@ function FireLounge({ order, buildId, mats, position, glow }: { order: number; b
         </mesh>
         <pointLight ref={light} position={[0, 0.9, 0]} color="#FF8A3D" distance={7} decay={2} />
         {/* sofá em L */}
-        <B s={[2.6, 0.42, 0.8]} p={[0, 0.21, -1.4]} m={mats.fabric} />
-        <B s={[0.8, 0.42, 2.2]} p={[-1.5, 0.21, -0.7]} m={mats.fabric} />
+        <B s={[compact ? 1.8 : 2.6, 0.42, compact ? 0.65 : 0.8]} p={[0, 0.21, compact ? -1.25 : -1.4]} m={mats.fabric} />
+        {!compact && <B s={[0.8, 0.42, 2.2]} p={[-1.5, 0.21, -0.7]} m={mats.fabric} />}
       </group>
     </Part>
   )
