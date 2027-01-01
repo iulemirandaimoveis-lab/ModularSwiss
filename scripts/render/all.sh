@@ -7,7 +7,7 @@ OUT=${1:-render-out}; PY=${PYTHON:-python3}; S=${SAMPLES:-64}
 mkdir -p "$OUT"
 node scripts/render/export.mjs "$OUT"
 r() { "$PY" scripts/render/render.py "$OUT" "$1" "$OUT/$2.png" --cam aerea --samples "$S" --w "$3" --h "$4"; }
-r ampliado hero 2000 1125
+r ampliado hero 1600 900
 r ampliado hero-retrato 900 1200
 for m in refugio ampliado resort q-padrao q-dupla q-esquina; do r $m $m 1280 800; done
 "$PY" - "$OUT" <<'P'

@@ -214,6 +214,17 @@ function AFrameLayer({ g, mats, tech, layer }: FrameProps) {
     return Array.from({ length: n - 1 }, (_, i) => -W / 2 + ((i + 1) * W) / n)
   }, [W])
 
+  // vão livre sob o telhado numa altura, já descontados forro e pórticos: nada do interior atravessa a cobertura
+  const span = (y: number) => {
+    const k = Math.max(0, (y - knee) / (rh - knee))
+    const [x0, x1] = [-W / 2 + k * (rx + W / 2) + 0.45, W / 2 - k * (W / 2 - rx) - 0.45]
+    return { x: (x0 + x1) / 2, w: Math.max(0.4, x1 - x0) }
+  }
+  const mez = span(2.9)
+  const rail = span(3.9)
+  const mirrorW = Math.min(1.9, W * 0.24)
+  const mirrorX = Math.min(W * 0.2, span(2.45).x + span(2.45).w / 2 - mirrorW / 2 - 0.1)
+
   const shapes = useMemo(() => ({ glass: profileShape(g, 0.12), wall: profileShape(g, 0), inner: profileShape(g, 0.25) }), [g])
 
   if (layer === 'base')
@@ -241,9 +252,9 @@ function AFrameLayer({ g, mats, tech, layer }: FrameProps) {
         {/* cumeeira */}
         <B s={[0.2, 0.32, L + 1.6]} p={[rx, rh - 0.3, 0.6]} m={mats.glulam} />
         {/* mezanino */}
-        <B s={[W - 0.6, 0.18, L * 0.42]} p={[0, 2.8, -L / 2 + (L * 0.42) / 2 + 0.1]} m={mats.slab} />
-        <B s={[0.16, 2.8, 0.16]} p={[-W / 2 + 1.4, 1.4, -L / 2 + L * 0.42]} m={mats.frame} />
-        <B s={[0.16, 2.8, 0.16]} p={[W / 2 - 1.4, 1.4, -L / 2 + L * 0.42]} m={mats.frame} />
+        <B s={[mez.w, 0.18, L * 0.42]} p={[mez.x, 2.8, -L / 2 + (L * 0.42) / 2 + 0.1]} m={mats.slab} />
+        <B s={[0.16, 2.8, 0.16]} p={[mez.x - mez.w / 2 + 0.2, 1.4, -L / 2 + L * 0.42]} m={mats.frame} />
+        <B s={[0.16, 2.8, 0.16]} p={[mez.x + mez.w / 2 - 0.2, 1.4, -L / 2 + L * 0.42]} m={mats.frame} />
       </group>
     )
 
@@ -277,9 +288,9 @@ function AFrameLayer({ g, mats, tech, layer }: FrameProps) {
         <B s={[2.6, 0.42, 0.95]} p={[-0.4, 0.21, 0.6]} m={mats.fabric} />
         <B s={[1.2, 0.3, 0.7]} p={[-0.4, 0.15, 1.9]} m={mats.dark} />
         <B s={[2.2, 0.9, 0.8]} p={[0.6, 0.45, -L / 2 + L * 0.42 + 1.2]} m={mats.interior} />
-        <Mirror w={Math.min(2.4, W * 0.28)} h={1.5} at={[W * 0.2, 1.65, -L / 2 + 0.16]} mats={mats} />
+        <Mirror w={mirrorW} h={1.5} at={[mirrorX, 1.65, -L / 2 + 0.16]} mats={mats} />
         {/* guarda-corpo de vidro do mezanino */}
-        <B s={[W - 3, 1, 0.03]} p={[0, 3.4, -L / 2 + L * 0.42 + 0.1]} m={mats.glass} cast={false} />
+        <B s={[rail.w, 1, 0.03]} p={[rail.x, 3.4, -L / 2 + L * 0.42 + 0.1]} m={mats.glass} cast={false} />
 
         {/* chaminé em pedra natural */}
         {tech.has('lareira') && (
